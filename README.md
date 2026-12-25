@@ -1,0 +1,51 @@
+# Hamster Escape Simulator
+
+By day, you're a well-behaved pet hamster. When your human falls asleep, you sneak out of the cage, search the bedroom for food, and carry it home in your cheeks before dawn. Store enough to get through the winter.
+
+**[Play it here](https://charlie5188.github.io/hamster-escape/)**
+
+It's a free 3D game that runs in the browser. There is nothing to install.
+
+![The title screen](docs/title.jpg)
+
+## Languages
+
+English, 日本語, 简体中文 and 繁體中文. The game picks one from your browser settings. You can change it in the top-right corner of the title screen or the pause screen.
+
+To link to a specific language, add `?lang=en`, `?lang=ja`, `?lang=zh` or `?lang=tw` to the address.
+
+## Controls
+
+| Key | Action |
+| --- | --- |
+| W A S D | Move. Keep going to climb or crawl in |
+| Mouse | Look around |
+| V | Switch between hamster view and third person |
+| E | Stuff cheeks, dig, scratch the glass. Hold to drag furniture |
+| Shift | Run |
+| Space | Jump. Hold to stand and look around |
+| C | Lie flat to dodge the flashlight |
+| Q | Spit one item out |
+| Esc | Pause |
+
+On a phone or tablet, use the on-screen buttons.
+
+## Saving
+
+The game saves every morning, in your browser only. If you leave in the middle of a day, you start again from that morning.
+
+## Run it locally
+
+Browsers block some files when you open `index.html` directly, so start a small web server in this folder:
+
+```bash
+python3 -m http.server 8000
+```
+
+Then open http://localhost:8000.
+
+## Credits
+
+- [three.js](https://threejs.org) r128, MIT License (`lib/LICENSE-three.txt`)
+- Fonts: [ZCOOL KuaiLe](https://github.com/googlefonts/zcool-kuaile), [Huninn](https://github.com/justfont/Huninn) and [Mochiy Pop One](https://github.com/fontdasu/Mochiypop), SIL Open Font License 1.1 (`fonts/OFL.txt`)
+- Some wood and bark textures: [Poly Haven](https://polyhaven.com), CC0
