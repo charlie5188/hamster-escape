@@ -33,10 +33,13 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 7px;border-radius:7px;background:var(--ink);color:var(--plum);font:600 14px/1 system-ui,sans-serif;box-shadow:0 3px 0 #b9a98c;text-shadow:none}
 [hidden]{display:none!important}
 
-/* 眼皮：昼夜切换、被抓、开场都用"闭眼 / 睁眼"，保持第一人称 */
+/* 眼皮：昼夜切换、被抓、开场都用"闭眼 / 睁眼"：不管哪种视角，这都是仓鼠自己的眼皮 */
 .lid{position:fixed;left:-10%;width:120%;height:56%;background:#0d0918;transition:transform .8s cubic-bezier(.6,0,.3,1);pointer-events:none}
 #lidT{top:0;border-radius:0 0 50% 50%/0 0 18% 18%;transform:translateY(-104%)}
 #lidB{bottom:0;border-radius:50% 50% 0 0/18% 18% 0 0;transform:translateY(104%)}
+/* 鼠眼里被摸舒服了：眼皮慢慢垂下来一点，停手就睁开。要写在 .shut 前面，黑屏时让它 */
+.doze #lidT{transform:translateY(-66%);transition-duration:2.6s}
+.doze #lidB{transform:translateY(84%);transition-duration:2.6s}
 .shut #lidT,.shut #lidB{transform:none}
 #card{position:fixed;inset:0;display:grid;place-content:center;text-align:center;padding:24px;opacity:0;transition:opacity .5s;pointer-events:none}
 .shut #card{opacity:1;transition-delay:.55s}
@@ -56,9 +59,10 @@ kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 
 #acts{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 .act{position:relative;overflow:hidden;display:flex;align-items:center;gap:9px;padding:7px 15px 7px 8px;border-radius:12px;background:#1d1630d9;font-size:16px}
 .act.off{opacity:.75;padding-left:15px}
+.act em{font-style:normal;font-size:14px;color:var(--seed);white-space:nowrap}
 .act i{position:absolute;left:0;bottom:0;height:4px;background:var(--coral);width:0}
 #seeds{position:absolute;left:max(18px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));display:flex;gap:3px;filter:drop-shadow(0 1px 4px #0009)}
-#seeds{align-items:center;gap:4px}#seeds i{display:grid;place-items:center;width:26px;height:32px;border-radius:9px;border:2px dashed #fff3dc55}#seeds i.f{border:0;background:#1d1630b8;width:calc(var(--n)*30px - 4px)}#seeds svg{width:22px;height:26px}
+#seeds{align-items:center;gap:4px}#seeds i{display:grid;place-items:center;width:26px;height:32px;border-radius:9px;border:2px dashed #fff3dc55}#seeds i.w{border:2px solid var(--seed);background:#f0c87926}#seeds i.f{border:0;background:#1d1630b8;width:calc(var(--n)*30px - 4px)}#seeds svg{width:22px;height:26px}
 #hurt{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse 72% 74% at 50% 50%,#c8141400 34%,#c4161680 72%,#96080cf0 100%)}#hurt.dich{background:radial-gradient(ellipse 72% 74% at 50% 50%,#1f261b00 34%,#1f261b99 72%,#141a11f2 100%)}
 #fear{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse 62% 66% at 50% 50%,#0000 38%,#1a0610d9 82%,#120309 100%)}#flash{position:absolute;inset:0;opacity:0;background:#fff}
 #squeeze{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse 34% 60% at 50% 50%,#0000 40%,#0d0918 100%)}
@@ -78,12 +82,14 @@ kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 
 .panel{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:20px;padding:24px max(6vw,24px);pointer-events:none}
 .panel>*{pointer-events:auto}
 #title,#end{background:linear-gradient(90deg,#1d1630cc,#1d163000 58%)}
+#log{background:#1d1630e0}#deeds{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,auto);gap:12px 40px;font-size:17px}#deeds li{display:flex;align-items:center;gap:12px;color:#fff3dc9c}#deeds li:before{content:"";flex:none;box-sizing:border-box;width:18px;height:18px;border-radius:50%;border:2px dashed #fff3dc66}#deeds li.on{color:var(--ink)}#deeds li.on:before{border:0;background:var(--seed);box-shadow:inset 0 0 0 5px #7a5422}
+#pin{position:absolute;left:max(18px,env(safe-area-inset-left));top:max(18px,env(safe-area-inset-top));padding:8px 14px;border-radius:12px;background:#1d1630d9;color:var(--seed);font-size:15px;max-width:44vw;opacity:0;transition:opacity .35s}#pin.on{opacity:1}
 #endH,#endP,.pre{white-space:pre-line}
 .panel h1,.panel h2{margin:0;font-size:clamp(38px,6.4vw,52px);line-height:1.05;text-shadow:0 3px 18px #0008;max-width:7em}
 .panel p{margin:0;max-width:21em;text-shadow:0 1px 8px #000a}
 .go{padding:13px 30px;border-radius:14px;background:var(--coral);color:#2a0f14;font-weight:700;font-size:18px;box-shadow:0 5px 0 #a63f35}
 .go:hover{background:#ff9077}.go:active{transform:translateY(4px);box-shadow:0 1px 0 #a63f35}
-.two{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px}#fresh{min-height:44px;padding:0 6px;background:none;font-size:15px;text-shadow:0 1px 6px #000a;text-decoration:underline;text-underline-offset:5px;text-decoration-color:#fff3dc88}#fresh:hover{text-decoration-color:currentColor}
+.two .lk{margin-left:-6px}.two{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px}.lk,#fresh{min-height:44px;padding:0 6px;background:none;font-size:15px;text-shadow:0 1px 6px #000a;text-decoration:underline;text-underline-offset:5px;text-decoration-color:#fff3dc88}.lk:hover,#fresh:hover{text-decoration-color:currentColor}
 .go:disabled{background:#8d6d73;box-shadow:none;cursor:default}
 .coat{display:flex;align-items:center;gap:10px;margin:-4px 0 0 -4px}#coats{display:flex}.coat b{white-space:nowrap;font-weight:600;text-shadow:0 1px 6px #000a}
 #coats button{width:44px;height:44px;padding:0;background:none;display:grid;place-items:center;border-radius:50%}
@@ -93,7 +99,7 @@ kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 
 .keys span:nth-child(odd){display:flex;gap:4px}
 /* 日语、英语的句子长：标题小一号，好让它在电脑上还是一行，不把下面的按键挤出屏幕 */
 :lang(ja) .panel h1,:lang(en) .panel h1{font-size:clamp(30px,3.6vw,44px);max-width:none;line-height:1.14;text-wrap:balance}:lang(en) .panel h2,:lang(ja) .panel h2{max-width:11em}:lang(en) .panel p,:lang(ja) .panel p{max-width:26em}
-#thought,h2,#card p{text-wrap:balance}:lang(ja) :is(#thought,#card p,.panel p,.sw){word-break:auto-phrase;overflow-wrap:anywhere}
+#thought,h2,#card p,#pin{text-wrap:balance}:lang(ja) :is(#thought,#card p,.panel p,.sw,#pin){word-break:auto-phrase;overflow-wrap:anywhere}
 /* 首页：左边只放“是什么、选谁、开始”，按键缩成底下一行最基本的。其余动作玩到时会自己提示，完整的表在暂停画面，不用开玩前先背 */
 .bar{display:flex;flex-direction:column;align-items:flex-start;gap:16px}
 .mini{display:flex;flex-wrap:wrap;gap:10px 24px;font-size:15px;text-shadow:0 1px 6px #000a}.mini span{display:flex;align-items:center;gap:4px;white-space:nowrap}.mini i{font-style:normal;margin-left:5px}
@@ -105,14 +111,19 @@ kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 
 @media(min-width:1240px){.mini{flex:none;gap:10px 22px}}
 /* 暂停：左边压暗放按键，右边留亮，切视角时当场看得见画面变了 */
 #pause{background:linear-gradient(90deg,#1d1630f2,#1d1630c4 34%,#1d163012 60%)}
-.eyes{display:flex;align-items:center;gap:0;padding:3px;border-radius:13px;background:#fff3dc2b;margin-right:44px;position:relative}
-.eyes button{min-height:40px;padding:0 18px;border-radius:10px;background:none;font-size:16px}
-.eyes button:hover{background:#fff3dc1f}.eyes button[aria-pressed=true]{background:var(--ink);color:var(--plum);font-weight:600}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px}.turn{display:flex;align-items:center;gap:10px;font-size:15px;text-shadow:0 1px 6px #000a}.eyes{margin-right:44px}.touch .eyes{margin-right:0}
+.seg{display:flex;align-items:center;gap:0;padding:3px;border-radius:13px;background:#fff3dc2b;position:relative}.spd button{padding:0 14px!important}
+.seg button{min-height:40px;padding:0 18px;border-radius:10px;background:none;font-size:16px}
+.seg button:hover{background:#fff3dc1f}.seg button[aria-pressed=true]{background:var(--ink);color:var(--plum);font-weight:600}
 .eyes kbd{position:absolute;left:calc(100% + 12px)}
 .touchonly,#pad{display:none}
 .touch .touchonly{display:block}.touch :is(.keys,.mini),.touch #acts kbd,.touch .eyes kbd{display:none}.touch .act{padding-left:15px}
 .touch #hud:not([hidden])~#pad{display:block}
-.touch #low{bottom:218px}
+.touch #low{bottom:296px; /* 高过按钮提示，两行也不会叠在一起 */transform:none;left:0;right:0;margin:0 auto}
+/* 手机上：按钮提示贴着右边，就在「动手」上方，不挡中间。镜头在身后时仓鼠占了画面下半截，心里话移到它头顶上面 */
+.touch #acts{position:fixed;right:14px;bottom:206px;max-width:min(66vw,300px);flex-direction:column;align-items:flex-end;gap:6px}
+.touch.tp #low{bottom:49%}
+@media(orientation:portrait){.touch.tp.gaze #low{bottom:auto;top:116px}} /* 抬头看他：字别盖住他的脸 */
 #pad button{padding:0;white-space:nowrap;position:fixed;border-radius:50%;background:#fff3dc2e;border:2px solid #fff3dcaa;display:grid;place-items:center;touch-action:none;font-size:16px;font-weight:600;text-shadow:0 1px 4px #0009}
 #bAct{right:22px;bottom:34px;width:84px;height:84px}#bStand{right:118px;bottom:26px;width:62px;height:62px}#bSpit{right:30px;bottom:130px;width:62px;height:62px}#bFlat{right:104px;bottom:100px;width:62px;height:62px}#bView{right:14px;top:max(64px,calc(env(safe-area-inset-top) + 52px));width:44px;height:44px;border:0!important;border-radius:12px!important;background:#1d163099!important;font-size:13px!important}
 /* 暂停：只给触屏，电脑上按 Esc。玩的时候语言菜单收起来，正好用它空出的位置；闭眼过场时停不下来，就先不显示 */
@@ -120,8 +131,9 @@ kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 
 #stick{position:fixed;width:112px;height:112px;margin:-56px 0 0 -56px;border-radius:50%;border:2px solid #fff3dc88;pointer-events:none}
 #stick i{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:#fff3dcaa}
 .touch #seeds{bottom:auto;top:66px}.touch #seeds i{height:28px;width:22px}.touch #seeds i.f{width:calc(var(--n)*26px - 4px)}
-@media(max-width:640px){#title,#end{background:linear-gradient(0deg,#1d1630e6,#1d163000 62%)}#pause{background:linear-gradient(0deg,#1d1630f2,#1d1630c4 40%,#1d163026 72%)}.panel{justify-content:flex-end;padding-bottom:36px;gap:16px}:lang(en) .pre{font-size:15px}:lang(ja) .coat,:lang(en) .coat{flex-wrap:wrap;gap:0}:lang(ja) .coat b,:lang(en) .coat b{flex-basis:100%;padding-left:6px}}
+@media(max-width:640px){#deeds{grid-template-columns:auto;gap:9px;font-size:16px}#log{justify-content:center!important}.touch #pin{top:104px}#title,#end{background:linear-gradient(0deg,#1d1630e6,#1d163000 62%)}#pause{background:linear-gradient(0deg,#1d1630f2,#1d1630c4 40%,#1d163026 72%)}.panel{justify-content:flex-end;padding-bottom:36px;gap:16px}:lang(en) .pre{font-size:15px}:lang(ja) .coat,:lang(en) .coat{flex-wrap:wrap;gap:0}:lang(ja) .coat b,:lang(en) .coat b{flex-basis:100%;padding-left:6px}}
 /* 手机横过来只有三百多像素高 */
+@media(max-height:500px){.touch #low,.touch.tp #low{bottom:auto;top:58px}}
 @media(max-height:400px){.panel{gap:12px}#title{padding-bottom:92px;gap:10px}#title h1{font-size:34px!important;max-width:none!important}:lang(en) #title h1,:lang(ja) #title h1{font-size:28px!important}#title .bar{bottom:6px}}
 @media(prefers-reduced-motion:reduce){.lid{transition-duration:.2s}}
 </style>
@@ -137,6 +149,7 @@ kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 
       <path id="ewhite" fill="#fff3dc"/><g clip-path="url(#ec)"><circle id="iris" cx="24" cy="14" r="8" fill="#6b4a3a"/><circle cx="24" cy="14" r="4" fill="#1d1630"/></g>
       <path id="elid" fill="none" stroke="#fff3dc" stroke-width="2.6" stroke-linecap="round"/></svg><b id="mood" data-t>醒了</b></div>
   </div>
+  <div id="pin" role="status"></div>
   <div id="low"><div id="thought" role="status"></div><div id="acts"></div></div>
   <div id="seeds" role="img" aria-label="腮帮子空着"></div>
 </div>
@@ -153,7 +166,7 @@ kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 
 等主人睡着，就溜出去找吃的，
 天亮前带回窝，攒够过冬的粮。</p>
   <div class="coat"><div id="coats" role="radiogroup" data-ta aria-label="花色"></div><b id="coatN"></b></div>
-  <div class="two"><button class="go" id="play" data-t disabled>正在铺木屑…</button><button id="fresh" data-t hidden>从第 1 天重新开始</button></div>
+  <div class="two"><button class="go" id="play" data-t disabled>正在铺木屑…</button><button id="fresh" data-t hidden>从第 1 天重新开始</button><button class="lk logB" id="logT" hidden></button></div>
   <div class="bar">
     <div class="mini"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><i data-t>走</i></span><span><kbd data-t>鼠标</kbd><i data-t>看</i></span><span><kbd>Shift</kbd><i data-t>跑</i></span><span><kbd data-t>空格</kbd><i data-t>跳</i></span><span><kbd>E</kbd><i data-t>动手</i></span><span><kbd>Esc</kbd><i data-t>暂停</i></span></div>
     <button class="sw" role="switch" aria-checked="false"><i></i><span data-t>像真仓鼠一样分不清红色</span></button>
@@ -161,8 +174,9 @@ kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 
 “跳”按住不放，是站起来张望。</p>
   </div>
 </section>
-<section class="panel" id="pause" hidden><h2 data-t>先装死一会儿</h2><button class="go" id="resume" data-t>继续</button>
-  <div class="eyes" role="group" data-ta aria-label="视角"><button data-tp="0" data-t aria-pressed="true">鼠眼</button><button data-tp="1" data-t aria-pressed="false">看着自己</button><kbd>V</kbd></div>
+<section class="panel" id="pause" hidden><h2 data-t>先装死一会儿</h2><div class="two"><button class="go" id="resume" data-t>继续</button><button class="lk logB"></button></div>
+  <div class="row">  <div class="seg eyes" role="group" data-ta aria-label="视角"><button data-tp="0" data-t aria-pressed="true">鼠眼</button><button data-tp="1" data-t aria-pressed="false">看着自己</button><kbd>V</kbd></div>
+  <div class="turn"><span data-t>转头</span><div class="seg spd" role="group" data-ta aria-label="转头快慢"><button data-k="0.6" data-t aria-pressed="false">慢</button><button data-k="1" data-t aria-pressed="true">中</button><button data-k="1.6" data-t aria-pressed="false">快</button></div></div></div>
   <div class="keys">
     <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span data-t>走；顶着往前，就会爬、会钻</span>
     <span><kbd data-t>鼠标</kbd></span><span data-t>看</span>
@@ -173,7 +187,8 @@ kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 
     <span><kbd>Q</kbd></span><span data-t>吐出一样</span>
   </div>
   <button class="sw" role="switch" aria-checked="false"><i></i><span data-t>像真仓鼠一样分不清红色</span></button></section>
-<section class="panel" id="end" hidden><h2 id="endH"></h2><p id="endP"></p><button class="go" id="again" data-t>再住一次笼子</button></section>
+<section class="panel" id="end" hidden><h2 id="endH"></h2><p id="endP"></p><div class="two"><button class="go" id="again" data-t>再住一次笼子</button><button class="lk" id="back" data-t hidden>回到今天早上</button><button class="lk logB"></button></div></section>
+<section class="panel" id="log" hidden><h2 data-t>坏事清单</h2><ul id="deeds"></ul><button class="go" id="logX" data-t>返回</button></section>
 <label id="langs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3.600 6 3.600 9s-.6 6-3.600 9c-3-3-3.600-6-3.600-9S9 6 12 3z"/></svg><select id="lang" aria-label="Language"><option value="zh" lang="zh-CN">简体中文</option><option value="tw" lang="zh-TW">繁體中文</option><option value="ja" lang="ja">日本語</option><option value="en" lang="en">English</option></select></label>
 <button id="mute" data-ta aria-label="静音" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="waves" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg></button>
 
@@ -192,6 +207,7 @@ kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 
 <script src="sense.js"></script>
 <script src="litter.js"></script>
 <script src="look.js"></script>
+<script src="cast.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

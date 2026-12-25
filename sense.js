@@ -48,7 +48,7 @@ const Sense = (() => {
    原型捷径：气味不受风和门缝影响，会穿过家具（被挡住的部分画得很淡）。 */
 const Nose = (() => {
   const HO = 4, K = 2, M = 24, N = 54, calm = matchMedia('(prefers-reduced-motion: reduce)').matches, C = (x, a, b) => Math.min(b, Math.max(a, x)), sm = x => { x = C(x, 0, 1); return x * x * (3 - 2 * x); };
-  const KIND = { cheese: [190, '#ffd257'], cookie: [150, '#f4b273'], berry: [125, '#ff97a6'], peanut: [105, '#f2c787'], worm: [125, '#ffcf7a'], almond: [95, '#e9b28c'], sprout: [75, '#e6dc8e'], seed: [60, '#ff8a3d'] }; // 瓜子用暖橙：米色在米色的垫料上看不见，绿色又像毒气
+  const KIND = { cheese: [190, '#ffd257'], cookie: [150, '#f4b273'], berry: [125, '#ff97a6'], peanut: [105, '#f2c787'], worm: [125, '#ffcf7a'], almond: [95, '#e9b28c'], sprout: [75, '#e6dc8e'], seed: [60, '#ff8a3d'], wind: [420, '#9fd4e6'] }; // 瓜子用暖橙：米色在米色的垫料上看不见，绿色又像毒气
   const sc = new T.Scene(), a = new T.Vector3(), b = new T.Vector3(), n0 = new T.Vector3(), slots = [], pt = Array.from({ length: M }, () => new T.Vector3());
   const U = { tD: { value: null }, nf: { value: new T.Vector2() }, res: { value: new T.Vector2() }, t: { value: 0 }, pj: { value: new T.Vector2() }, ho: { value: Array.from({ length: HO }, () => new T.Vector4()) }, hr: { value: new Array(HO).fill(3) } };
   for (let i = 0; i < K; i++) {
@@ -158,6 +158,6 @@ const Track = (() => {
   // 返回脚边有没有老路（用来给第一次的提示）
   function tick(dt, x, y, z, lv, k, tz) { now += dt; const u = m.uniforms; u.tz.value = tz; u.t.value = now; u.al.value = lv * k; u.R.value = 13 + 25 * Math.min(1, lv); u.me.value.set(x, y, z); const o = k > .5 ? near(x, y, z, 7) : null; return !!o && now - o.t > 8 && o.d > 60; }
   function fade(n) { for (const o of marks) { if (!o) continue; o.s *= n; if (o.s < .16) { o.s = 0; cell.delete(o.k); } write(o); } }
-  Post.over.push((ren, to, cam, depth) => { const u = m.uniforms; if (u.al.value < .02 || !cell.size) return; u.tD.value = depth; u.nf.value.set(cam.near, cam.far); u.res.value.set(to.width, to.height); ren.setRenderTarget(to); ren.render(sc, cam); });
+  Post.over.push((ren, to, cam, depth) => { const u = m.uniforms; if ((u.al.value < .02 || !cell.size) && !Post.warming) return; u.tD.value = depth; u.nf.value.set(cam.near, cam.far); u.res.value.set(to.width, to.height); ren.setRenderTarget(to); ren.render(sc, cam); });
   return { begin, step, tick, fade, clear() { fade(0); last.set(1e9, 0, 0); }, marks };
 })();

@@ -116,6 +116,6 @@ void RE_Thin(const in IncidentLight directLight,const in GeometricContext geomet
     [L.uVol.value, L.uRoom.value] = V.day; set(true);
   }
   const nor = new T.Vector3(); let on = false, bed, sidesP, chipM; const curl0 = World.M.curl;
-  function set(v) { on = v; L.uVK.value = v ? 1 : 0; swaps.forEach(([q, a, b]) => q.material = v ? b : a); extra.forEach(q => q.visible = v); hide.forEach(q => q.visible = !v); World.mush.light.castShadow = v; World.M.curl = v ? chipM : curl0; /* 底面的侧壁往里收一点，让位给贴着玻璃的那层刨花 */ const k = v ? .62 : 0; sidesP[0].position.z = -k; sidesP[2].position.x = k; sidesP[3].position.x = -k; bedding.refresh(); }
+  function set(v) { on = v; L.uVK.value = v ? 1 : 0; swaps.forEach(([q, a, b]) => q.material = v ? b : a); extra.forEach(q => q.visible = v); hide.forEach(q => { q.visible = !v; q.userData.off = v; }); extra.forEach(q => q.userData.off = !v); /* off：这一套不用，预热时跳过 */ World.mush.light.castShadow = v; World.M.curl = v ? chipM : curl0; /* 底面的侧壁往里收一点，让位给贴着玻璃的那层刨花 */ const k = v ? .62 : 0; sidesP[0].position.z = -k; sidesP[2].position.x = k; sidesP[3].position.x = -k; bedding.refresh(); }
   const api = { L, load, set, real, tex, get on() { return on; } }; return api;
 })();

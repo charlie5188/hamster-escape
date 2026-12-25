@@ -83,7 +83,16 @@ const Models = ({ M, mesh, group, box, cyl, ball, lathe, extr, put, std }) => {
   // ---------- 主人：玩偶一样的脸。黑豆眼和仓鼠是一对 ----------
   const SK = '#f4c9ab', BL = '#eea291', HR = '#454147', HL = '#645e64' /* 墨色偏灰：跟木头、仓鼠的棕色拉开 */, dark = std('#2a1a18', { roughness: .1 }), shine = new T.MeshBasicMaterial({ color: 0xffffff });
   const skin = solid({ vertexColors: true, roughness: .62, emissive: col('#d98f72'), emissiveIntensity: .07 }, 'float n=vn(vO*2.5);K*=.97+.05*n;K+=vec3(.12,.03,.02)*pow(max(0.,1.-abs(normalize(vNormal).z)),3.);');
-  let headG, hairG, face, hair; const hairFlow = { value: V(0, 0, 0) }; // hairFlow：头一动，发丝往反方向飘
+  const MOOD = {
+    calm: { b0: 0, b1: 0, b2: 0, lid: 0, dr: 0, joy: 0, sz: 1, w: 1.5, c: .32, u: 0, d: 0, k: 0 }, // 平静
+    surprise: { b0: .65, b1: 1, b2: .75, lid: 0, sz: 1.12, w: .72, c: 0, u: .5, d: .75, k0: 420 }, // 惊讶：只有它是一下子跳出来的
+    relief: { b0: .95, b1: .5, b2: -.35, lid: .22, dr: .2, w: 1.35, c: .36 }, // 松一口气
+    smirk: { b0: .15, b1: .4, b2: .3, lid: .16, w: 1.25, c: .62, k: .3 }, // 忍着笑
+    tender: { b0: .75, b1: .35, b2: -.25, lid: .18, dr: .24, w: 1.2, c: .42 }, // 舍不得：眉心抬起来，嘴角还是往上的，不能像要哭
+    sleepy: { b0: .35, b1: .1, b2: -.45, lid: .46, dr: .3, w: 1, c: .2 }, // 困
+    shut: { b0: .6, b1: .2, b2: -.3, lid: 1, dr: .15, w: 1.1, c: .3 } // 闭着眼：呼一口气，或者睡着了
+  }, ZN = 33, ZS = .5, ZX = -8, ZY = -10;
+  let headG, hairG, face, hair, zMap; const hairFlow = { value: V(0, 0, 0) }; // hairFlow：头一动，发丝往反方向飘
   function mkHead(awake) {
     if (!headG) {
       const two = f => [-1, 1].flatMap(f);
@@ -120,19 +129,56 @@ const Models = ({ M, mesh, group, box, cyl, ball, lathe, extr, put, std }) => {
         for (let i = 0; i <= NA; i++) for (let j = 0; j < R1; j++) { const k = i * R1 + j, u = Math.min(j, NT - 1); a.fromBufferAttribute(hairG.attributes.position, i * R1 + u); b.fromBufferAttribute(hairG.attributes.position, i * R1 + u + 1).sub(a); n.fromBufferAttribute(N, k); b.addScaledVector(n, -b.dot(n)).normalize(); M.set([b.x, b.y, b.z], k * 3); }
         hairG.setAttribute('comb', new T.BufferAttribute(M, 3)); }
       hair = furred(hairG, { n: LITE ? 11000 : 52000, w: LITE ? .2 : .085, clump: .5, gather: .12, up: .05, lie: 1, gloss: .7, rad: 14, lod: 2.4, flow: hairFlow });
-      // 五官贴着脸的真实曲面放，不会浮起来也不会陷进去
-      const probe = new T.Mesh(headG, new T.MeshBasicMaterial({ side: T.DoubleSide })), rc = new T.Raycaster(); probe.updateMatrixWorld(); face = (x, y) => { rc.set(V(x, y, 30), V(0, 0, -1)); const h = rc.intersectObject(probe)[0]; return h ? { p: h.point, n: h.face.normal } : { p: V(x, y, 9), n: V(0, 0, 1) }; };
+      /* 五官贴着脸的真实曲面放，不会浮起来也不会陷进去。眉毛、嘴每帧都会动，不能每次都去量脸，
+         所以先把脸的正面量成一张高度表 zMap（半厘米一格），要哪一点直接查 */
+      { const p = headG.attributes.position, ix = headG.index.array; zMap = new Float32Array(ZN * ZN).fill(-99); for (let t = 0; t < ix.length; t += 3) { const [a, b, c] = [ix[t], ix[t + 1], ix[t + 2]], ax = p.getX(a), ay = p.getY(a), bx = p.getX(b) - ax, by = p.getY(b) - ay, cx = p.getX(c) - ax, cy = p.getY(c) - ay, d = bx * cy - cx * by; if (d < 1e-7) continue; const lo = (v, o) => Math.max(0, Math.ceil((v - o) / ZS)), hi = (v, o) => Math.min(ZN - 1, Math.floor((v - o) / ZS)); for (let j = lo(ay + Math.min(0, by, cy), ZY); j <= hi(ay + Math.max(0, by, cy), ZY); j++) for (let i = lo(ax + Math.min(0, bx, cx), ZX); i <= hi(ax + Math.max(0, bx, cx), ZX); i++) { const x = ZX + i * ZS - ax, y = ZY + j * ZS - ay, u = (x * cy - cx * y) / d, v = (bx * y - x * by) / d; if (u >= -1e-4 && v >= -1e-4 && u + v <= 1.0001) zMap[j * ZN + i] = Math.max(zMap[j * ZN + i], p.getZ(a) + u * (p.getZ(b) - p.getZ(a)) + v * (p.getZ(c) - p.getZ(a))); } } }
+      const zAt = (x, y) => { const a = clamp((x - ZX) / ZS, 0, ZN - 1.001), b = clamp((y - ZY) / ZS, 0, ZN - 1.001), i = a | 0, j = b | 0, q = (m, n) => zMap[n * ZN + m]; return lerp(lerp(q(i, j), q(i + 1, j), a - i), lerp(q(i, j + 1), q(i + 1, j + 1), a - i), b - j); };
+      face = (x, y) => { const z = zAt(x, y), n = V(zAt(x - .4, y) - zAt(x + .4, y), zAt(x, y - .4) - zAt(x, y + .4), .8).normalize(); return { p: V(x, y, z), n }; };
     }
-    const h = new T.Group(); mesh(headG, skin, h); { const [q, s] = hair.children, c = new T.Mesh(q.geometry, q.material); c.castShadow = c.receiveShadow = true; h.add(c, s.userData.twin()); } const eyes = [], line = std('#4d3029', { roughness: .6 });
-    [-1, 1].forEach(s => {
+    const h = new T.Group(); mesh(headG, skin, h); { const [q, s] = hair.children, c = new T.Mesh(q.geometry, q.material); c.castShadow = c.receiveShadow = true; h.add(c, s.userData.twin()); } const line = std('#4d3029', { roughness: .6 });
+    const paint = (g, f) => { const p = g.attributes.position, c = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) { const k = f(i); c.set([k.r, k.g, k.b], i * 3); } g.setAttribute('color', new T.BufferAttribute(c, 3)); return g; };
+    // 一根能随时改形状的软条：给它脸面上的几个点 [x, y]，就贴着脸重新铺一遍，两头是圆的
+    const rod = (n, r, mat) => { const S = 7, g = new T.BufferGeometry(), P = new Float32Array((n + 1) * (S + 1) * 3), N = new Float32Array(P.length), ix = []; for (let i = 0; i < n; i++) for (let j = 0; j < S; j++) { const a = i * (S + 1) + j, b = a + S + 1; ix.push(a, b, a + 1, b, b + 1, a + 1); } g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('normal', new T.BufferAttribute(N, 3)); g.setIndex(ix); const m = mesh(g, mat, h); m.castShadow = false; m.frustumCulled = false; const t = V(), b = V();
+      return { m, lay(pts, off) { const L = pts.length - 1, at = u => { const f = u * L, i = Math.min(L - 1, f | 0), k = f - i, q = j => pts[clamp(j, 0, L)]; return [0, 1].map(c => { const [a, b, d, e] = [q(i - 1)[c], q(i)[c], q(i + 1)[c], q(i + 2)[c]]; return .5 * (2 * b + (d - a) * k + (2 * a - 5 * b + 4 * d - e) * k * k + (3 * b - a - 3 * d + e) * k * k * k); }); }, C = Array.from({ length: n + 1 }, (_, i) => { const q = face(...at(i / n)); q.p.addScaledVector(q.n, off); return q; });
+        C.forEach((q, i) => { t.subVectors(C[Math.min(n, i + 1)].p, C[Math.max(0, i - 1)].p).normalize(); b.crossVectors(q.n, t).normalize(); const w = r * Math.sqrt(Math.max(0, 1 - Math.abs(i / n * 2 - 1) ** 7)); for (let j = 0; j <= S; j++) { const a = j / S * TAU, c = Math.cos(a), s = Math.sin(a), k = (i * (S + 1) + j) * 3; for (const [d, e] of [[0, 'x'], [1, 'y'], [2, 'z']]) { N[k + d] = q.n[e] * c + b[e] * s; P[k + d] = q.p[e] + N[k + d] * w; } } }); g.attributes.position.needsUpdate = g.attributes.normal.needsUpdate = true; } }; };
+    const eyes = [-1, 1].map(s => {
       const f = face(s * 4.7, -.9), e = group(h, f.p.x, f.p.y, f.p.z); e.quaternion.setFromUnitVectors(V(0, 0, 1), f.n.clone().lerp(V(0, 0, 1), .45).normalize());
-      const o = group(e); ball(1, dark, o, 0, 0, 0, 1.3, 1.75, .62); ball(.45, shine, o, .38, .66, .5, 1, 1, .4).castShadow = false; ball(.2, shine, o, -.42, -.7, .5, 1, 1, .4).castShadow = false;
-      const a = mesh(new T.TorusGeometry(1.35, .2, 10, 32, Math.PI * .84).rotateZ(Math.PI * .08), line, e, 0, 0, .12, false); a.scale.y = .72; eyes.push([o, a]);
-      tube([[3.4, 3.1], [4.7, 3.55], [6, 3]].map(([x, y]) => { const q = face(s * x, y); return q.p.addScaledVector(q.n, .06); }), .27, std(HR, { roughness: .6 }), h, 12);
+      const o = group(e), eye = ball(1, dark, o, 0, 0, 0, 1.3, 1.75, .62), hi = ball(.45, shine, o, .38, .66, .5, 1, 1, .4); hi.castShadow = false; ball(.2, shine, o, -.42, -.7, .5, 1, 1, .4).castShadow = false;
+      const a = mesh(new T.TorusGeometry(1.35, .2, 10, 32, Math.PI * .84).rotateZ(Math.PI * .08), line, e, 0, 0, .12, false); a.scale.y = .72;
+      /* 上眼皮：眼珠从上面平平地切掉一截，切口上压一道睫毛线。试过真的做一片肉色眼皮盖下来，鼓鼓的像青蛙；
+         只把眼珠整个压扁也不行，“困”和“心软”看起来都像在眯眼瞪人 */
+      const bp = eye.geometry.attributes.position, b0 = bp.array.slice(), l = mesh(new T.SphereGeometry(1, 20, 8), line, o, 0, 0, 0, false);
+      return { s, o, a, l, hi, bp, b0, cut: 0, brow: rod(14, .27, std(HR, { roughness: .6 })) };
     });
-    tube([-1.5, -.8, 0, .8, 1.5].map(x => { const q = face(x, -5.5 + x * x * .32); return q.p.addScaledVector(q.n, .04); }), .17, std('#a65a4d', { roughness: .6 }), h, 20);
-    // o：0 闭 … 1 睁；joy：笑成两道弯。睡着是朝下的弯，笑是朝上的弯
-    h.setLids = (o, joy) => eyes.forEach(([b, a]) => { const open = !joy && o > .24; b.visible = open; b.scale.y = clamp(.32 + o * .9, .4, 1); a.visible = !open; a.rotation.z = joy ? 0 : Math.PI; a.position.y = joy ? -.5 : .3; }); h.setLids(awake ? .8 : 0); return h;
+    const lip = rod(22, .17, std('#a65a4d', { roughness: .6 })), MW = 14, MH = 5; // 张开的嘴：上沿和下沿之间铺一片，里面深，下半截是舌头
+    const maw = mesh(paint(new T.PlaneGeometry(1, 1, MW, MH), i => col('#7c3735').lerp(col('#dd8078'), clamp(((i / (MW + 1) | 0) / MH - .45) * 2.4, 0, 1))), skin, h); maw.castShadow = false; maw.frustumCulled = false;
+    /* ---------- 表情 ----------
+       只有六种，而且都很小：玩具一样的脸配真人的细表情会吓人。让人觉得他活着的是变化的那一下和停顿，不是表情有多细。
+       b 眉毛里端、中间、外端各抬多高；lid 上眼皮盖住多少（1 是闭上，画成一道弯），dr 外眼角耷拉多少（不耷拉就像在瞪人）；joy 眼睛笑弯；
+       嘴：w 半宽，c 嘴角往上弯多少，u、d 张开时往上、往下多大，k 哪边嘴角更高 */
+    const now = { b0: 0, b1: 0, b2: 0, lid: 0, dr: 0, joy: 0, sz: 1, w: 1.5, c: .32, u: 0, d: 0, k: 0 }, vel = {}, KEY = Object.keys(now); let to = MOOD.calm, name = 'calm', mt = 0, clock = Math.random() * 9, wink = 2, gx = 0, gy = 0, sx = 0, sy = 0, sT = 0, talk = 0, drawn = '';
+    function draw(shut = 0) {
+      const n = now, lid = Math.max(n.lid, shut), joy = n.joy > .5, off = joy || lid > .9, q = v => v.toFixed(3), key = [...KEY.map(k => q(n[k])), q(shut), q(gx), q(gy), q(talk)].join(); if (key === drawn) return; drawn = key;
+      eyes.forEach(q => { const { s, o, a, l, hi, bp, b0, brow } = q; o.visible = !off; a.visible = off; a.rotation.z = joy ? 0 : Math.PI; a.position.y = joy ? -.5 : -.35; o.scale.set(n.sz, n.sz, 1); o.position.set(gx * .5, gy * .5, 0);
+        if (q.cut !== lid + n.dr) { q.cut = lid + n.dr; const E = 1 - 2 * lid; for (let i = 0; i < bp.count; i++) { const x = b0[i * 3], y = b0[i * 3 + 1], e = E + (.16 * (1 - x * x) - n.dr * s * x) * (lid > .02 ? 1 : 0); bp.setY(i, Math.min(y, e)); } bp.needsUpdate = true; l.visible = lid > .05; const w = Math.sqrt(Math.max(.1, 1 - E * E)); l.position.set(0, (E + .1) * 1.75, .3); l.scale.set(1.3 * w + .16, .13, .36 * w + .1); l.rotation.z = -s * Math.atan(n.dr * 1.35); const hy = Math.min(.66, E * 1.75 - .5); hi.position.y = hy; hi.visible = hy > -.35; } /* 高光跟着眼皮往下让 */ const x = s * n.k * .5; brow.lay([[3.4, 2.45 + n.b0], [4.7, 2.9 + n.b1 + x], [6, 2.35 + n.b2 + x]].map(([x, y]) => [s * x, y]), .06); });
+      const open = talk * .55, w = n.w * (1 - open * .25), Y = (x, k) => -5.5 + n.c * x * x * (1 + n.k * Math.sign(x)) + k * Math.pow(Math.max(0, 1 - (x / w) ** 2), .6), u = n.u, d = n.d + open; lip.lay([-1, -.6, -.2, .2, .6, 1].map(t => [t * w, Y(t * w, u)]), .04);
+      maw.visible = u + d > .06; if (maw.visible) { const P = maw.geometry.attributes.position, N = maw.geometry.attributes.normal; for (let i = 0; i <= MW; i++) { const x = (i / MW * 2 - 1) * w; for (let j = 0; j <= MH; j++) { const y = lerp(Y(x, u), Y(x, -d), j / MH), f = face(x, y), k = j * (MW + 1) + i; P.setXYZ(k, f.p.x + f.n.x * .05, f.p.y + f.n.y * .05, f.p.z + f.n.z * .05); N.setXYZ(k, f.n.x, f.n.y, f.n.z); } } P.needsUpdate = N.needsUpdate = true; }
+    }
+    h.mood = (m, now2) => { if (m === name) return; name = m; to = MOOD[m]; mt = 0; if (now2) { Object.assign(now, MOOD.calm, to); draw(); } };
+    h.say = d => { h.sayT = d; }; h.sayT = 0; // 说话：嘴一张一合这么多秒
+    // gx、gy：眼睛比头先转过去多少。人看东西是眼睛先到、头再跟上；头转到底了，眼睛还能再看过去一点
+    h.tick = (dt, ex = 0, ey = 0) => {
+      clock += dt; mt += dt; const g = { ...MOOD.calm, ...to }, K = to.k0 || 150, D = 2 * Math.sqrt(K) * .8;
+      if (name === 'relief') { g.lid = mt < 1 ? 1 : .24; g.d = mt < 1.1 ? .5 : 0; } // 先闭上眼呼出一口气，再睁开看你
+      if (name === 'smirk') { const q = (clock * .37) % 1; g.joy = mt > .5 && q < .34 ? 1 : 0; g.c += Math.sin(clock * 17) * .05 * (q < .34 ? 1 : .3); } // 憋着笑：嘴角一直在抖，隔一会儿眼睛就弯了
+      if (name === 'sleepy') g.lid += Math.sin(clock * .9) * .1;
+      for (const k of KEY) { let v = vel[k] || 0; const n = Math.max(1, Math.ceil(dt / .012)), d = dt / n; for (let i = 0; i < n; i++) { v += ((g[k] - now[k]) * K - v * D) * d; now[k] += v * d; } vel[k] = v; } now.w = Math.max(.3, now.w); now.u = Math.max(0, now.u); now.d = Math.max(0, now.d);
+      if ((sT -= dt) < 0) { sT = .6 + Math.random() * 2.2; sx = (Math.random() - .5) * .22; sy = (Math.random() - .5) * .14; } const e = 1 - Math.exp(-dt * 22); gx = lerp(gx, clamp(ex * .95 + sx, -.62, .62), e); gy = lerp(gy, clamp(-ey * .8 + sy, -.5, .45), e);
+      h.sayT = Math.max(0, h.sayT - dt); talk = lerp(talk, h.sayT > 0 ? Math.max(0, .35 + .5 * Math.sin(clock * 19) + .3 * Math.sin(clock * 7.3)) : 0, 1 - Math.exp(-dt * 26));
+      if ((wink -= dt) < -.16) wink = Math.random() < .2 ? .12 : 1.8 + Math.random() * 3.6; draw(wink < 0 ? Math.sin(clamp(-wink / .16, 0, 1) * Math.PI) * 1.2 : 0);
+    };
+    // 直接摆一个睁眼程度，不走表情（睡着的头、拍照用）。o：0 闭 … 1 睁；joy：笑成两道弯
+    h.setLids = (o, joy) => { name = ''; to = { lid: o > .24 ? clamp((.95 - o) * .8, 0, .7) : 1, joy: joy ? 1 : 0 }; Object.assign(now, MOOD.calm, to); draw(); }; h.setLids(awake ? .85 : 0); return h;
   }
 
   return { house, stump, arch, pot, wheel, mkHead, hairFlow, skin, SK, BL, HR };
