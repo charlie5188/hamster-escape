@@ -21,9 +21,9 @@ To link to a specific language, add `?lang=en`, `?lang=ja`, `?lang=zh` or `?lang
 | W A S D | Move. Keep going to climb or crawl in |
 | Mouse | Look around |
 | V | Switch between hamster view and third person |
-| E | Stuff cheeks, dig, scratch the glass. Hold to drag furniture |
+| E | Use what's nearby: stuff cheeks, drink, dig, climb onto a hand. Hold to drag furniture |
 | Shift | Run |
-| Space | Jump. Hold to stand and look around |
+| Space | Jump, or climb out through the roof hatch. Hold to stand and look around |
 | C | Lie flat to dodge the flashlight |
 | Q | Spit one item out |
 | Esc | Pause |

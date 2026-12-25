@@ -39,8 +39,8 @@ const Sculpt = (() => {
     let d = 1e9, r = 0, g = 0, b = 0, f = 0; for (const p of P) { const e = prim(p, x, y, z), q = Math.max((p.ck ?? p.k ?? k) * .8, .05); if (p.sub) { if (p.paint) { const t = clamp(.5 - e / q, 0, 1); r = lerp(r, p.col.r, t); g = lerp(g, p.col.g, t); b = lerp(b, p.col.b, t); f = lerp(f, p.fur, t); } continue; } const t = d > 1e8 ? 1 : clamp(.5 + .5 * (d - e) / q, 0, 1); r = lerp(r, p.col.r, t); g = lerp(g, p.col.g, t); b = lerp(b, p.col.b, t); f = lerp(f, p.fur, t); d = Math.min(d, e); }
     out[0] = r; out[1] = g; out[2] = b; out[3] = f;
   }
-  function mesh(P, { s = .3, k = .5, disp, extra = 0 } = {}) {
-    const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (const p of P) if (!p.sub) for (let i = 0; i < 3; i++) { lo[i] = Math.min(lo[i], p.c[i] - p.b - s * 2 - extra); hi[i] = Math.max(hi[i], p.c[i] + p.b + s * 2 + extra); }
+  function mesh(P, { s = .3, k = .5, disp, extra = 0, box } = {}) { // box：[下角, 上角]，只算这一小块
+    const lo = box ? [...box[0]] : [1e9, 1e9, 1e9], hi = box ? [...box[1]] : [-1e9, -1e9, -1e9]; if (!box) for (const p of P) if (!p.sub) for (let i = 0; i < 3; i++) { lo[i] = Math.min(lo[i], p.c[i] - p.b - s * 2 - extra); hi[i] = Math.max(hi[i], p.c[i] + p.b + s * 2 + extra); }
     const n = lo.map((v, i) => Math.ceil((hi[i] - v) / s) + 1), [nx, ny, nz] = n, D = new Float32Array(nx * ny * nz), at = (i, j, l) => i + nx * (j + ny * l), F = (x, y, z) => field(P, k, x, y, z, disp);
     const Q = 5; for (let l = 0; l < nz; l += Q) for (let j = 0; j < ny; j += Q) for (let i = 0; i < nx; i += Q) { // 离表面远的整块跳过
       const c = F(lo[0] + (i + 2) * s, lo[1] + (j + 2) * s, lo[2] + (l + 2) * s), far = Math.abs(c) > s * Q * 1.9 + extra; for (let c3 = l; c3 < Math.min(l + Q, nz); c3++) for (let b = j; b < Math.min(j + Q, ny); b++) for (let a = i; a < Math.min(i + Q, nx); a++) D[at(a, b, c3)] = far ? c : F(lo[0] + a * s, lo[1] + b * s, lo[2] + c3 * s);
@@ -56,7 +56,7 @@ const Sculpt = (() => {
     for (let i = 0; i < V.length; i += 3) { let x = V[i], y = V[i + 1], z = V[i + 2], a, b, c; for (let q = 0; q < 2; q++) { a = F(x + e, y, z) - F(x - e, y, z); b = F(x, y + e, z) - F(x, y - e, z); c = F(x, y, z + e) - F(x, y, z - e); const w = Math.hypot(a, b, c) || 1; a /= w; b /= w; c /= w; const d = clamp(F(x, y, z), -s * .5, s * .5) * .9; x -= a * d; y -= b * d; z -= c * d; } V[i] = x; V[i + 1] = y; V[i + 2] = z; N[i] = a; N[i + 1] = b; N[i + 2] = c; shade(P, k, x, y, z, o); K[i] = o[0]; K[i + 1] = o[1]; K[i + 2] = o[2]; U[i / 3] = o[3]; }
     const G = new T.BufferGeometry(); G.setAttribute('position', new T.Float32BufferAttribute(V, 3)); G.setAttribute('normal', new T.BufferAttribute(N, 3)); G.setAttribute('color', new T.BufferAttribute(K, 3)); G.setAttribute('fur', new T.BufferAttribute(U, 1)); G.setIndex(I); return G;
   }
-  return { E, C, X, mesh };
+  return { E, C, X, mesh, field };
 })();
 
 // 纹理长在物体里：glsl 里改 K（颜色）、hgt（凹凸，厘米）、rgh（粗糙度增减）

@@ -117,7 +117,7 @@ const Lang = (() => {
     ['塞进腮帮子', '塞進臉頰', 'ほお袋に詰める', 'Stuff in cheeks'], ['塞进腮帮子：{0}', '塞進臉頰：{0}', 'ほお袋に詰める：{0}', 'Stuff in cheeks: {0}'], ['腮帮子装不下{0}', '臉頰裝不下{0}', '{0}はほお袋に入りきらない', 'Cheeks too full for {0}'], ['腮帮子塞不下了', '臉頰塞不下了', 'ほお袋がいっぱい', 'Cheeks are full'],
     ['偷偷再塞：{0}', '偷偷再塞：{0}', 'こっそり、もう1つ：{0}', 'Sneak one more: {0}'], ['钻出门缝', '鑽出門縫', 'ドアのすき間から出る', 'Slip through the door'],
     ['顶开天窗', '頂開天窗', '天窓を押し上げる', 'Push the hatch open'], ['再顶开一点', '再頂開一點', 'もう少し押し上げる', 'Push it wider'],
-    ['钻出去', '鑽出去', '外に出る', 'Squeeze out'], ['钻回笼子', '鑽回籠子', 'ケージに戻る', 'Squeeze back in'], ['腮帮子卡住了，吐一样', '臉頰卡住了，吐一樣', 'ほお袋がつかえた。1つ出す', 'Cheeks stuck. Spit one out'],
+    ['钻出去', '鑽出去', '外に出る', 'Squeeze out'], ['上跑轮', '上滾輪', '回し車に乗る', 'Hop on the wheel'], ['钻回笼子', '鑽回籠子', 'ケージに戻る', 'Squeeze back in'], ['腮帮子卡住了，吐一样', '臉頰卡住了，吐一樣', 'ほお袋がつかえた。1つ出す', 'Cheeks stuck. Spit one out'],
     ['咬破袋子', '咬破袋子', '袋をかじる', 'Chew the bag open'], ['接着咬', '繼續咬', '続きをかじる', 'Keep chewing'], ['抽一张纸巾', '抽一張面紙', 'ティッシュを1枚引き抜く', 'Pull out a tissue'],
     ['睡到天黑', '睡到天黑', '夜まで寝る', 'Sleep until dark'], ['睡到天亮', '睡到天亮', '朝まで寝る', 'Sleep until morning'], ['哪儿也不去，睡到天亮', '哪裡也不去，睡到天亮', 'どこにも行かず、朝まで寝る', 'Stay in and sleep until morning'], ['等天亮', '等天亮', '朝を待つ', 'Wait for morning'],
     ['太高了，会摔懵', '太高了，會摔昏頭', '高すぎる。落ちたら目を回す', 'Too high. The fall would stun me'], ['钻出门缝，不回来了', '鑽出門縫，不回來了', 'すき間から出て、もう戻らない', 'Slip out and never come back'],
