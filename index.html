@@ -94,6 +94,15 @@ kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 
 /* 日语、英语的句子长：标题小一号，好让它在电脑上还是一行，不把下面的按键挤出屏幕 */
 :lang(ja) .panel h1,:lang(en) .panel h1{font-size:clamp(30px,3.6vw,44px);max-width:none;line-height:1.14;text-wrap:balance}:lang(en) .panel h2,:lang(ja) .panel h2{max-width:11em}:lang(en) .panel p,:lang(ja) .panel p{max-width:26em}
 #thought,h2,#card p{text-wrap:balance}:lang(ja) :is(#thought,#card p,.panel p,.sw){word-break:auto-phrase;overflow-wrap:anywhere}
+/* 首页：左边只放“是什么、选谁、开始”，按键缩成底下一行最基本的。其余动作玩到时会自己提示，完整的表在暂停画面，不用开玩前先背 */
+.bar{display:flex;flex-direction:column;align-items:flex-start;gap:16px}
+.mini{display:flex;flex-wrap:wrap;gap:10px 24px;font-size:15px;text-shadow:0 1px 6px #000a}.mini span{display:flex;align-items:center;gap:4px;white-space:nowrap}.mini i{font-style:normal;margin-left:5px}
+@media(min-width:641px){
+#title{padding-bottom:112px;gap:26px;background:linear-gradient(0deg,#1d1630d9,#1d163000 24%),linear-gradient(90deg,#1d1630b8,#1d163000 52%)}
+#title .bar{position:absolute;left:max(6vw,24px);right:max(6vw,24px);bottom:22px;flex-direction:row;align-items:center;justify-content:space-between;gap:6px 28px}
+#title h1{font-size:clamp(38px,5vw,84px);line-height:1.1}:lang(en) #title h1,:lang(ja) #title h1{font-size:clamp(34px,4.6vw,78px);line-height:1.1;max-width:9.6em}:lang(ja) #title h1{max-width:7.2em}
+}
+@media(min-width:1240px){.mini{flex:none;gap:10px 22px}}
 /* 暂停：左边压暗放按键，右边留亮，切视角时当场看得见画面变了 */
 #pause{background:linear-gradient(90deg,#1d1630f2,#1d1630c4 34%,#1d163012 60%)}
 .eyes{display:flex;align-items:center;gap:0;padding:3px;border-radius:13px;background:#fff3dc2b;margin-right:44px;position:relative}
@@ -101,15 +110,19 @@ kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 
 .eyes button:hover{background:#fff3dc1f}.eyes button[aria-pressed=true]{background:var(--ink);color:var(--plum);font-weight:600}
 .eyes kbd{position:absolute;left:calc(100% + 12px)}
 .touchonly,#pad{display:none}
-.touch .touchonly{display:block}.touch .keys,.touch #acts kbd,.touch .eyes kbd{display:none}.touch .act{padding-left:15px}
+.touch .touchonly{display:block}.touch :is(.keys,.mini),.touch #acts kbd,.touch .eyes kbd{display:none}.touch .act{padding-left:15px}
 .touch #hud:not([hidden])~#pad{display:block}
 .touch #low{bottom:218px}
 #pad button{padding:0;white-space:nowrap;position:fixed;border-radius:50%;background:#fff3dc2e;border:2px solid #fff3dcaa;display:grid;place-items:center;touch-action:none;font-size:16px;font-weight:600;text-shadow:0 1px 4px #0009}
 #bAct{right:22px;bottom:34px;width:84px;height:84px}#bStand{right:118px;bottom:26px;width:62px;height:62px}#bSpit{right:30px;bottom:130px;width:62px;height:62px}#bFlat{right:104px;bottom:100px;width:62px;height:62px}#bView{right:14px;top:max(64px,calc(env(safe-area-inset-top) + 52px));width:44px;height:44px;border:0!important;border-radius:12px!important;background:#1d163099!important;font-size:13px!important}
+/* 暂停：只给触屏，电脑上按 Esc。玩的时候语言菜单收起来，正好用它空出的位置；闭眼过场时停不下来，就先不显示 */
+#pad #bPause{right:66px;top:max(12px,env(safe-area-inset-top));width:44px;height:44px;border:0;border-radius:12px;background:#1d163099}#bPause svg{width:22px;height:22px}.shut #bPause{display:none}
 #stick{position:fixed;width:112px;height:112px;margin:-56px 0 0 -56px;border-radius:50%;border:2px solid #fff3dc88;pointer-events:none}
 #stick i{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:#fff3dcaa}
 .touch #seeds{bottom:auto;top:66px}.touch #seeds i{height:28px;width:22px}.touch #seeds i.f{width:calc(var(--n)*26px - 4px)}
 @media(max-width:640px){#title,#end{background:linear-gradient(0deg,#1d1630e6,#1d163000 62%)}#pause{background:linear-gradient(0deg,#1d1630f2,#1d1630c4 40%,#1d163026 72%)}.panel{justify-content:flex-end;padding-bottom:36px;gap:16px}:lang(en) .pre{font-size:15px}:lang(ja) .coat,:lang(en) .coat{flex-wrap:wrap;gap:0}:lang(ja) .coat b,:lang(en) .coat b{flex-basis:100%;padding-left:6px}}
+/* 手机横过来只有三百多像素高 */
+@media(max-height:400px){.panel{gap:12px}#title{padding-bottom:92px;gap:10px}#title h1{font-size:34px!important;max-width:none!important}:lang(en) #title h1,:lang(ja) #title h1{font-size:28px!important}#title .bar{bottom:6px}}
 @media(prefers-reduced-motion:reduce){.lid{transition-duration:.2s}}
 </style>
 </head>
@@ -132,7 +145,7 @@ kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 
 <div id="card"><h2 id="cardH"></h2><p id="cardP"></p></div>
 
 <div id="pad"><div id="stick" hidden><i></i></div>
-  <button id="bStand" data-ta data-t aria-label="跳，按住站起来">跳</button><button id="bFlat" data-t>趴平</button><button id="bView" data-t aria-pressed="false">视角</button><button id="bSpit" data-t hidden>吐</button><button id="bAct" data-t>动手</button></div>
+  <button id="bStand" data-ta data-t aria-label="跳，按住站起来">跳</button><button id="bFlat" data-t>趴平</button><button id="bView" data-t aria-pressed="false">视角</button><button id="bSpit" data-t hidden>吐</button><button id="bAct" data-t>动手</button><button id="bPause" data-ta aria-label="暂停"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M8.500 6v12M15.500 6v12"/></svg></button></div>
 
 <section class="panel" id="title">
   <h1 data-t>仓鼠越狱模拟器</h1>
@@ -141,22 +154,24 @@ kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 
 天亮前带回窝，攒够过冬的粮。</p>
   <div class="coat"><div id="coats" role="radiogroup" data-ta aria-label="花色"></div><b id="coatN"></b></div>
   <div class="two"><button class="go" id="play" data-t disabled>正在铺木屑…</button><button id="fresh" data-t hidden>从第 1 天重新开始</button></div>
+  <div class="bar">
+    <div class="mini"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><i data-t>走</i></span><span><kbd data-t>鼠标</kbd><i data-t>看</i></span><span><kbd>Shift</kbd><i data-t>跑</i></span><span><kbd data-t>空格</kbd><i data-t>跳</i></span><span><kbd>E</kbd><i data-t>动手</i></span><span><kbd>Esc</kbd><i data-t>暂停</i></span></div>
+    <button class="sw" role="switch" aria-checked="false"><i></i><span data-t>像真仓鼠一样分不清红色</span></button>
+    <p class="touchonly pre" data-t>左半屏拖动走路，推到底是跑；右半屏拖动看四周。
+“跳”按住不放，是站起来张望。</p>
+  </div>
+</section>
+<section class="panel" id="pause" hidden><h2 data-t>先装死一会儿</h2><button class="go" id="resume" data-t>继续</button>
+  <div class="eyes" role="group" data-ta aria-label="视角"><button data-tp="0" data-t aria-pressed="true">鼠眼</button><button data-tp="1" data-t aria-pressed="false">看着自己</button><kbd>V</kbd></div>
   <div class="keys">
     <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span data-t>走；顶着往前，就会爬、会钻</span>
     <span><kbd data-t>鼠标</kbd></span><span data-t>看</span>
-    <span class="v"><kbd>V</kbd></span><span class="v" data-t>换视角：鼠眼，或看着自己</span>
     <span><kbd>E</kbd></span><span data-t>塞进腮帮子、刨、挠玻璃、按住拖家具</span>
     <span><kbd>Shift</kbd></span><span data-t>跑</span>
     <span><kbd data-t>空格</kbd></span><span data-t>跳，按住是站起来张望</span>
     <span><kbd>C</kbd></span><span data-t>趴平躲手电；钻进裤腿、拖鞋更安全</span>
     <span><kbd>Q</kbd></span><span data-t>吐出一样</span>
   </div>
-  <button class="sw" role="switch" aria-checked="false"><i></i><span data-t>像真仓鼠一样分不清红色</span></button>
-  <p class="touchonly pre" data-t>左半屏拖动走路，推到底是跑；右半屏拖动看四周。
-“跳”按住不放，是站起来张望。</p>
-</section>
-<section class="panel" id="pause" hidden><h2 data-t>先装死一会儿</h2><button class="go" id="resume" data-t>继续</button>
-  <div class="eyes" role="group" data-ta aria-label="视角"><button data-tp="0" data-t aria-pressed="true">鼠眼</button><button data-tp="1" data-t aria-pressed="false">看着自己</button><kbd>V</kbd></div>
   <button class="sw" role="switch" aria-checked="false"><i></i><span data-t>像真仓鼠一样分不清红色</span></button></section>
 <section class="panel" id="end" hidden><h2 id="endH"></h2><p id="endP"></p><button class="go" id="again" data-t>再住一次笼子</button></section>
 <label id="langs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3.600 6 3.600 9s-.6 6-3.600 9c-3-3-3.600-6-3.600-9S9 6 12 3z"/></svg><select id="lang" aria-label="Language"><option value="zh" lang="zh-CN">简体中文</option><option value="tw" lang="zh-TW">繁體中文</option><option value="ja" lang="ja">日本語</option><option value="en" lang="en">English</option></select></label>

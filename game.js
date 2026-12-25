@@ -1084,18 +1084,21 @@ cv.addEventListener('pointermove', e => {
   const q = touches[e.pointerId]; if (q) { const dx = e.clientX - q.x, dy = e.clientY - q.y; if (q.left) { const d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 46); stick.x = dx / d * k; stick.y = dy / d * k; $('stick').firstElementChild.style.transform = `translate(${stick.x * 46}px,${stick.y * 46}px)`; } else { look(dx, dy, .0052); q.x = e.clientX; q.y = e.clientY; } return; }
   if (drag && !locked) { look(e.clientX - drag.x, e.clientY - drag.y, .004); drag = { x: e.clientX, y: e.clientY }; }
 });
-const lift = e => { const q = touches[e.pointerId]; if (q?.left) { stick.x = stick.y = 0; stick.on = false; $('stick').hidden = true; $('stick').firstElementChild.style.transform = ''; } delete touches[e.pointerId]; drag = null; key.act = false; };
+const unstick = () => { stick.x = stick.y = 0; stick.on = false; $('stick').hidden = true; $('stick').firstElementChild.style.transform = ''; };
+const lift = e => { const q = touches[e.pointerId]; if (q?.left) unstick(); delete touches[e.pointerId]; drag = null; key.act = false; };
 cv.addEventListener('pointerup', lift); cv.addEventListener('pointercancel', lift);
 const pad = (id, k) => { const b = $(id); b.addEventListener('pointerdown', e => { e.preventDefault(); key[k] = true; if (k === 'stand') P.tap = true; }); for (const n of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(n, () => key[k] = false); };
+// 点一下的按钮。左手按着走路时，右手点按钮是“第二根手指”，手机浏览器不会给它发 click，要自己听抬起；万一两个都来了，只算一次
+const tap = (id, f) => { const b = $(id); let t = -1e4; b.addEventListener('click', () => { if (performance.now() - t > 500) f(); }); b.addEventListener('pointerup', e => { if (e.pointerType === 'touch' && !e.isPrimary) { t = performance.now(); f(); } }); };
 const eyes = document.querySelectorAll('.eyes button'); eyes.forEach(b => b.onclick = () => { if (!!+b.dataset.tp !== S.tp) swap(); });
-// 暂停画面的按键表直接用首页那一份，不另写，免得两边对不上。换视角在上面已经是按钮，表里就不重复
-{ const q = document.querySelector('#title .keys').cloneNode(true); q.querySelectorAll('.v').forEach(x => x.remove()); document.querySelector('.eyes').after(q, document.querySelector('#title .touchonly').cloneNode(true)); }
-pad('bAct', 'act'); pad('bStand', 'stand'); pad('bFlat', 'flat'); $('bView').onclick = swap;
-function swap() { if (S.mode !== 'play' && S.mode !== 'pause') return; /* 暂停时也能换：看着按键表按一下，右边画面当场就变 */ S.tp = !S.tp; S.seen.add('view'); S.viewT = 0; showOpts(); keepOpts(); if (S.wheel && !S.wheelOut) P.yaw = S.tp ? .35 : P.by; else if (!S.tp) P.yaw = P.by; } $('bSpit').addEventListener('click', spit);
+// 触屏的说明首页和暂停用同一份，不另写，免得两边对不上
+document.querySelector('#pause .keys').after(document.querySelector('#title .touchonly').cloneNode(true));
+pad('bAct', 'act'); pad('bStand', 'stand'); pad('bFlat', 'flat'); tap('bView', swap); tap('bSpit', spit); tap('bPause', () => { if (S.mode === 'play') pause(); });
+function swap() { if (S.mode !== 'play' && S.mode !== 'pause') return; /* 暂停时也能换：看着按键表按一下，右边画面当场就变 */ S.tp = !S.tp; S.seen.add('view'); S.viewT = 0; showOpts(); keepOpts(); if (S.wheel && !S.wheelOut) P.yaw = S.tp ? .35 : P.by; else if (!S.tp) P.yaw = P.by; }
 document.querySelectorAll('.sw').forEach(b => b.onclick = () => { S.dich = !S.dich; showOpts(); keepOpts(); });
 function showOpts() { eyes.forEach(b => b.setAttribute('aria-pressed', !!+b.dataset.tp === S.tp)); $('bView').setAttribute('aria-pressed', S.tp); document.querySelectorAll('.sw').forEach(x => x.setAttribute('aria-checked', !!S.dich)); }
 if (matchMedia('(pointer: coarse)').matches) document.body.classList.add('touch');
-function pause() { S.mode = 'pause'; A.score(0, 'off'); $('hud').hidden = true; $('pause').hidden = false; for (const k in key) key[k] = false; }
+function pause() { S.mode = 'pause'; A.score(0, 'off'); $('hud').hidden = true; $('pause').hidden = false; for (const k in key) key[k] = false; for (const k in touches) delete touches[k]; unstick(); /* 手指还按着摇杆就暂停的话，回来不能自己接着走 */ }
 $('resume').onclick = () => { $('pause').hidden = true; $('hud').hidden = false; S.mode = 'play'; cv.focus(); lock(); A.start(); };
 function mute() { const on = A.toggle(); $('waves').style.display = on ? '' : 'none'; $('mute').setAttribute('aria-pressed', !on); }
 $('mute').onclick = () => { mute(); if (S.mode === 'play') cv.focus(); };
