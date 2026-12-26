@@ -86,7 +86,7 @@ const Models = ({ M, mesh, group, box, cyl, ball, lathe, extr, put, std }) => {
   }
 
   // ---------- 主人的头在 girl.js ----------
-  const { mkHead, hairFlow, skin, SK, BL, HR } = Girl({ mesh, group, std });
+  const girl0 = Girl({ mesh, group, std }), { hairFlow, skin, SK, BL, HR } = girl0, mkHead = VRM.on ? VRM.mkHead : girl0.mkHead; // 试验：头换成 VRoid 模型的
 
   return { house, stump, arch, pot, wheel, mkHead, hairFlow, skin, SK, BL, HR };
 };

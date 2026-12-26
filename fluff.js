@@ -127,8 +127,33 @@ diffuseColor.rgb*=vec3(1.05,1.22,1.5)*(.98+.12*fb-.09*fo-.055*dt)*mix(vec3(.6,.6
     return kit(g, solid({ vertexColors: true, roughness: 1 }, 'K*=.7+.3*vn(vO*8.);'), { n: LITE ? 5000 : 17000, w: LITE ? .06 : .036, seg: 3, clump: .16, gather: .5, up: .8, lie: .7, gloss: .3, rad: 3.4, lod: 2.4, least: .12, pre: curl(.03, 12) })();
   }
 
-  // ---------- 大叶子：一片光滑的弯面，中间一道主脉、两边一排侧脉鼓起来 ----------
-  const leafG = (() => { const P = [], I = [], a = 30, b = 12; for (let i = 0; i <= a; i++) for (let j = 0; j <= b; j++) { const t = i / a, v = j / b * 2 - 1, w = 3.75 * Math.pow(Math.sin(Math.PI * Math.pow(t, .82)), .85) + .16 * (1 - t), x = v * w, y = 17 * t - Math.abs(v) * .5 * t; P.push(x, y, -y * y * .03 + Math.abs(x) * .32 + .16 * Math.sin(t * 15) * Math.abs(v) * v * v); if (i < a && j < b) { const o = i * (b + 1) + j; I.push(o, o + 1, o + b + 1, o + 1, o + b + 2, o + b + 1); } } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); return g; })();
-  const leafM = () => solid({ color: col('#5d8f58'), side: T.DoubleSide, roughness: .42 }, 'float v=abs(vO.x),q=vO.y-v*1.05,s=abs(fract(q*.62)-.5)*2.;float side=smoothstep(.16,.0,1.-s)*smoothstep(.1,.5,v),mid=smoothstep(.2,.05,v);K*=.8+.3*vn(vec3(vO.x*.8,vO.y*.5,2.));K*=mix(vec3(1.),vec3(1.5,1.42,1.2),max(mid*.8,side*.3));K*=mix(vec3(1.),vec3(1.12,1.1,.8),smoothstep(6.,17.,vO.y)*.6);hgt=-side*.05+mid*.1+vn(vO*3.)*.02;rgh=vn(vO*1.4)*.16;');
-  return { shreds, worms, moss, dust, flora, scrunchie, leafG, leafM };
+  // ---------- 绿植 ----------
+  /* 绿植：一盆的叶子和茎并成一个网格，只画一次（以前一片叶子画一次）。
+     一片叶子 = 一根细茎 + 沿着中脉慢慢垂下去的叶面；叶面顺着中脉折成浅浅的 V，边上有一点波浪。
+     list：{ p 从哪长出来, yaw 朝哪边, a0 一开始离竖直多少（弧度）, a1 到叶尖时倒了多少, st 茎长, len 叶长, w 半宽, tw 拧多少, heart 心形 }
+     vines：垂下来的藤，一串点 */
+  function plant(list, vines = [], seed = 5) {
+    const P = [], L = [], I = [], r = dice(seed), V = (...a) => new T.Vector3(...a), A = V(), S = V(), N = V(), o = V();
+    const tube = (pts, r0, r1) => { const n = pts.length - 1, b = P.length / 3; pts.forEach((p, i) => { A.subVectors(pts[Math.min(n, i + 1)], pts[Math.max(0, i - 1)]).normalize(); S.crossVectors(A, Math.abs(A.y) > .9 ? o.set(1, 0, 0) : o.set(0, 1, 0)).normalize(); N.crossVectors(S, A); const q = r0 + (r1 - r0) * i / n; for (let j = 0; j <= 6; j++) { const a = j / 6 * TAU; P.push(p.x + (S.x * Math.cos(a) + N.x * Math.sin(a)) * q, p.y + (S.y * Math.cos(a) + N.y * Math.sin(a)) * q, p.z + (S.z * Math.cos(a) + N.z * Math.sin(a)) * q); L.push(0, -1, 0); if (i < n && j < 6) { const k = b + i * 7 + j; I.push(k, k + 7, k + 1, k + 1, k + 7, k + 8); } } }); };
+    vines.forEach(v => tube(new T.CatmullRomCurve3(v.map(q => V(...q))).getPoints(26), .2, .12));
+    for (const { p, yaw, a0, a1, st, len, w, tw = 0, heart } of list) {
+      const na = heart ? 14 : 22, nb = 10, c = V(...p), H = V(Math.sin(yaw), 0, Math.cos(yaw)), W0 = V(Math.cos(yaw), 0, -Math.sin(yaw)), sd = r(), stem = [c.clone()], at = t => A.copy(H).multiplyScalar(Math.sin(t)).setY(Math.cos(t));
+      for (let i = 1; i <= 8; i++) { c.addScaledVector(at(a0 * (.55 + .45 * i / 8)), st / 8); stem.push(c.clone()); } tube(stem, heart ? .13 : .42, heart ? .1 : .26);
+      const b = P.length / 3; for (let i = 0; i <= na; i++) { const t = i / na, th = a0 + (a1 - a0) * t * t * (heart ? 1 : .6 + .4 * t); if (i) c.addScaledVector(at(th), len / na); at(th); const e = tw * t; S.copy(W0).multiplyScalar(Math.cos(e)).addScaledVector(N.crossVectors(W0, A), Math.sin(e)); N.crossVectors(S, A).normalize();
+        const wd = w * (heart ? 1.35 * Math.pow(t, .32) * Math.pow(1 - t, .8) * 1.25 : Math.pow(Math.sin(Math.PI * Math.pow(t, .78)), .78) * (1 - .12 * t)) + .02;
+        for (let j = 0; j <= nb; j++) { const u = j / nb * 2 - 1, au = Math.abs(u), back = heart ? -.32 * w * au * au * (1 - t) * (1 - t) * 1.6 : 0, up = wd * (.3 * au - .16 * au * au) + (heart ? .03 : .045) * wd * au * au * Math.sin(t * (heart ? 9 : 17) + u * 2 + sd * 9); P.push(c.x + S.x * u * wd - N.x * up + A.x * back, c.y + S.y * u * wd - N.y * up + A.y * back, c.z + S.z * u * wd - N.z * up + A.z * back); L.push(u, t, sd); if (i < na && j < nb) { const k = b + i * (nb + 1) + j; I.push(k, k + 1, k + nb + 1, k + 1, k + nb + 2, k + nb + 1); } } }
+    }
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('lf', new T.Float32BufferAttribute(L, 3)); g.setIndex(I); g.computeVertexNormals(); return g;
+  }
+  /* 叶子的颜色画在叶子自己的坐标上（vL：左右、从叶柄到叶尖、哪一片）：中脉和侧脉发亮，两脉之间有一道道浅绿，背面灰一点；
+     光从背后照过来会透成黄绿色——窗边那盆就靠这个显得是活的 */
+  const plantM = (deep, lite) => {
+    const m = solid({ side: T.DoubleSide, roughness: .46, envMapIntensity: .6 }, `if(vL.y<0.){K=${v3('#7d9a55')};}else{float u=abs(vL.x),q=vL.y*9.-u*1.9,f=abs(fract(q)-.5)*2.,vein=smoothstep(.86,1.,f)*smoothstep(1.,.5,u),mid=smoothstep(.07,.02,u),band=smoothstep(.25,.75,1.-f)*smoothstep(.06,.3,u)*smoothstep(.95,.6,u);
+      K=mix(${v3(deep)},${v3(lite)},band*.42+.16*vn(vec3(vL.xy*7.,vL.z*9.))+.2*smoothstep(.6,1.,vL.y));K*=.82+.36*vL.z;K=mix(K,${v3('#cfdc9a')},max(mid*.75,vein*.3));K=mix(K,${v3('#b9b765')},smoothstep(.93,1.,u)*.5);hgt=(mid*-.5+vein*-.25+.35*sin(f*1.57))*.09;rgh=vn(vec3(vL.xy*5.,vL.z))*.14;if(!gl_FrontFacing){K=mix(K,${v3('#a9bf95')},.38);rgh+=.25;}}`), old = m.onBeforeCompile;
+    m.onBeforeCompile = s => { old(s); s.vertexShader = 'attribute vec3 lf;varying vec3 vL;\n' + s.vertexShader.replace('#include <begin_vertex>', 'vL=lf;\n#include <begin_vertex>'); s.fragmentShader = 'varying vec3 vL;\n' + s.fragmentShader.replace('#include <lights_physical_pars_fragment>', `#include <lights_physical_pars_fragment>
+void RE_Leaf(const in IncidentLight directLight,const in GeometricContext geometry,const in PhysicalMaterial material,inout ReflectedLight reflectedLight){RE_Direct_Physical(directLight,geometry,material,reflectedLight);reflectedLight.directDiffuse+=directLight.color*material.diffuseColor*vec3(1.5,1.7,.5)*clamp(-dot(geometry.normal,directLight.direction),0.,1.)*.7;}
+#undef RE_Direct
+#define RE_Direct RE_Leaf`); }; m.customProgramCacheKey = () => 'plant' + deep + lite; return m;
+  };
+  return { shreds, worms, moss, dust, flora, scrunchie, plant, plantM };
 })();

@@ -203,7 +203,7 @@ if(gl_FrontFacing)diffuseColor.rgb=vec3(.42,.44,.46);float bd=length((vB-vec3(-1
   }
 
   // ---------- 主人盘腿坐着：散步时她就是一座山 ----------
-  const lap2 = [raster(World.person.freeze(World.person.POSE.cross(LAP)), { soft: true }), disc(-8, 30, 11, 90)], sitter = on => lap2.forEach(s => s.on = on); sitter(false);
+  const lap2 = [raster(World.person.freeze(World.person.POSE.cross(LAP)), { soft: true }), disc(-8, 28.5, 13, 90) /* 身子。要比裙子的腰口大一圈，不然会从腰口漏进裙子里 */], sitter = on => lap2.forEach(s => s.on = on); sitter(false);
 
   // ---------- 吃的 ----------
   const foodM = solid({ vertexColors: true, roughness: .62 }, 'float n=fbm(vO*2.4);K*=.8+.36*n;hgt=n*.07;'), berryM = solid({ vertexColors: true, roughness: .3 }, 'vec3 q=vec3(atan(vO.z,vO.x)*2.4,vO.y*2.6,0.);q.x+=step(1.,mod(q.y,2.))*.5;float d=length(fract(q.xy)-.5);K=mix(K,vec3(.93,.72,.3),smoothstep(.16,.1,d)*step(vO.y,1.));hgt=-smoothstep(.3,.1,d)*.05;');

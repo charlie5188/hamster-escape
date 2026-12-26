@@ -17,11 +17,11 @@ const Load = (() => {
   // 让页面画一帧。标签页在后台、窗口被挡住时没有「下一帧」，定时器也会被拖慢到一秒一次，所以自己发消息数着：最多等 60 毫秒
   const next = () => new Promise(r => { const c = new MessageChannel(), t = performance.now(); let ok = document.hidden; requestAnimationFrame(() => ok = true); c.port1.onmessage = () => { if (ok || performance.now() - t > 60) { c.port1.close(); r(); } else c.port2.postMessage(0); }; c.port2.postMessage(0); });
   const script = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('没取到 ' + src)); document.body.append(s); });
-  const COST = { 'hamster.js': 5, 'world.js': 19, 'room.js': 4, 'game.js': 3 }; // 哪些脚本一装上就要搭模型，各占多少
+  const COST = { 'hamster.js': 5, 'vrm.js': 2 /* 等她的模型下完，1.6 MB */, 'world.js': 19, 'room.js': 4, 'game.js': 3 }; // 哪些脚本一装上就要搭模型，各占多少
   let last = 0; // 上一段实际用了多久，用来估这台机器有多快
   async function run(list) {
     const sum = list.reduce((a, f) => a + (COST[f] || .5), 0); let n = 0, slow = 1;
-    try { for (const f of list) { const c = COST[f] || .5; n += c; go(n / sum * .36, c * .11 * slow); await next(); const t = performance.now(); await script(f); last = performance.now() - t; if (f === 'hamster.js') slow = Math.min(8, Math.max(1, last / 470)); } }
+    try { for (const f of list) { const c = COST[f] || .5; n += c; go(n / sum * .36, c * .11 * slow); await next(); const t = performance.now(); await script(f); if (f === 'vrm.js') await VRM.ready; last = performance.now() - t; if (f === 'hamster.js') slow = Math.min(8, Math.max(1, last / 470)); } }
     catch (e) { fail(e); }
   }
   function fail(e) { console.error(e); say('没加载出来，点这里重试'); go(1); const b = $('play'); b.disabled = false; b.onclick = () => location.reload(); }

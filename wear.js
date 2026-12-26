@@ -175,7 +175,8 @@ const Wear = (() => {
   // ---------- 靠垫和枕头：四个角尖、中间鼓，边上一圈滚边 ----------
   const pilY = (a, b, t) => t * Math.pow(Math.max(0, (1 - a ** 4) * (1 - b ** 4)), .55) * (.86 + .14 * Math.cos(a * 1.5) * Math.cos(b * 1.5));
   function pillow(w, d, t, m, { pipe, dent, button, wr = .35 } = {}) { // 平放：w 左右，d 前后，t 半厚
-    const g = new T.Group(), n = 56, P = [], Q = [], I = [], o1 = n + 1, edge = (a, b) => [a * w * (1 - .055 * (1 - b * b)), b * d * (1 - .055 * (1 - a * a))];
+    const g = new T.Group(); g.userData.top = (x, z) => pilY(clamp(x / w, -1, 1), clamp(z / d, -1, 1), t) - (dent ? dent(x, z) : 0); /* 上表面有多高 */
+    const n = 56, P = [], Q = [], I = [], o1 = n + 1, edge = (a, b) => [a * w * (1 - .055 * (1 - b * b)), b * d * (1 - .055 * (1 - a * a))];
     for (const s of [1, -1]) for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { const a = Math.sin((i / n - .5) * Math.PI), b = Math.sin((j / n - .5) * Math.PI), [x, z] = edge(a, b), r = Math.max(Math.abs(a), Math.abs(b)), y = pilY(a, b, t) + wr * (pleat(Math.atan2(b, a) * 9 + Math.sin(r * 5)) - .5) * ss(.55, .85, r) * ss(1, .9, r); P.push(x, s * y - (s > 0 && dent ? dent(x, z) : 0), z); Q.push((a + 1) * w, (b + 1) * d, 0); if (i < n && j < n) { const o = (s > 0 ? 0 : o1 * o1) + j * o1 + i; s > 0 ? I.push(o, o + o1, o + 1, o + 1, o + o1, o + o1 + 1) : I.push(o, o + 1, o + o1, o + o1, o + 1, o + o1 + 1); } }
     const G = new T.BufferGeometry(); G.setAttribute('position', new T.Float32BufferAttribute(P, 3)); G.setAttribute('cu', new T.Float32BufferAttribute(Q, 3)); G.setIndex(I); G.computeVertexNormals(); mk(G, m, g);
     if (pipe) { const L = []; for (let k = 0; k < 4; k++) for (let i = 0; i < 12; i++) { const q = i / 6 - 1, [a, b] = [[q, -1], [1, q], [-q, 1], [-1, -q]][k], [x, z] = edge(a, b); L.push(V(x, 0, z)); } mk(new T.TubeGeometry(new T.CatmullRomCurve3(L, true, 'centripetal'), 160, .42, 8, true), pipe, g); }
@@ -203,7 +204,7 @@ const Wear = (() => {
   }
 
   // ---------- 主人的睡衣：条纹顺着袖子和裤腿走，有领子、扣子、胸袋、滚边 ----------
-  const PB = v3('#7899bd'), pj = (n, ex = '') => fabric({ color: col('#f1f1ea'), roughness: .95 }, `float sp=smoothstep(.36,.42,abs(fract(vC.y*${n.toFixed(1)}+.5)-.5)*2.);K=mix(${PB},K,sp);K*=.9+.07*vn(vO*5.)+.03*ln(vC.x*24.)+.02*ln(vC.y*${(n * 90).toFixed(0)}.);hgt+=.012*vn(vO*7.);${ex}`);
+  const PB = v3('#9fb7cf'), pj = (n, ex = '') => fabric({ color: col('#f1f1ea'), roughness: .95 }, `float sp=smoothstep(.2,.27,abs(fract(vC.y*${n.toFixed(1)}+.5)-.5)*2.);K=mix(${PB},K,sp);K*=.9+.07*vn(vO*5.)+.03*ln(vC.x*24.)+.02*ln(vC.y*${(n * 90).toFixed(0)}.);hgt+=.012*vn(vO*7.);${ex}`);
   const hem = (q, b = 2.6) => `{float q=${q};K=mix(K,${PB}*(.93+.07*vn(vO*5.)),smoothstep(${b},${(b - .06).toFixed(2)},q));K=mix(K,vec3(.93,.92,.86),smoothstep(.06,-.02,abs(q-${b})-.2));hgt+=smoothstep(.12,-.02,abs(q-${b})-.2)*.07;}`;
   const sleeve = (P, up, o = {}) => { const L = new T.CatmullRomCurve3(P.map(q => V(...q)), false, 'centripetal').getLength(); return new T.Mesh(tube(P, o.S || [[0, 5.9, 5.9], [.22, 5.5, 5.5], [.55, 4.9, 4.9], [.9, 4.7, 4.6], [1, 4.6, 4.4]], { up, nu: 70, nv: 44, open: [0, 4.5], wr: (l, a, u) => ((o.f ?? .55) * bump(u, o.b ?? .5, .16) * (pleat(l * .75 + Math.cos(a - .6) * 1.3) - .5) + (o.c ?? .3) * bump(u, .87, .11) * (pleat(l * .9 + Math.sin(a) * 1.1) - .5)) }), pj(o.n || 7, hem(`${L.toFixed(1)}-vC.x`))); };
   function torso() {
