@@ -91,7 +91,7 @@ const World = (() => {
   bx(RX * 2, RH, 6, wallM, 0, RH / 2, -RZ - 3); bx(6, RH, RZ * 2, wallM, RX + 3, RH / 2, 0); bx(RX * 2 + 12, 6, RZ * 2 + 12, M.white, 0, RH + 3, 0);
   bx(DOOR.x0 + RX, RH, 6, wallM, (DOOR.x0 - RX) / 2, RH / 2, RZ + 3); bx(RX - DOOR.x1, RH, 6, wallM, (RX + DOOR.x1) / 2, RH / 2, RZ + 3); bx(DOOR.x1 - DOOR.x0, RH - 204, 6, wallM, (DOOR.x0 + DOOR.x1) / 2, (RH + 204) / 2, RZ + 3);
   const dw = DOOR.x1 - DOOR.x0, dx = (DOOR.x0 + DOOR.x1) / 2, doorM = std('#e9dfcd', { roughness: .45 });
-  // 门是一整扇能转的（起夜那晚他要走出去），往走廊那边开，不扫到屋里的东西。走廊只有几块暖色的平面：只从门口看得到一眼，而且远处本来就是糊的
+  // 门是一整扇能转的（起夜那晚她要走出去），往走廊那边开，不扫到屋里的东西。走廊只有几块暖色的平面：只从门口看得到一眼，而且远处本来就是糊的
   const doorG = group(room, DOOR.x1, 0, RZ + 3); box(dw, 200, 5, doorM, doorG, -dw / 2, 104, 0, .5); [[150, 78], [54, 68]].forEach(([y, h]) => { box(dw - 24, h, 2, doorM, doorG, -dw / 2, y, -2.6, .9); box(dw - 34, h - 10, 2, doorM, doorG, -dw / 2, y, -3.1, .9); });
   ball(3.2, M.chrome, doorG, 9 - dw, 100, -8); cyl(1.4, 1.4, 6, M.chrome, doorG, 9 - dw, 100, -4).rotation.x = Math.PI / 2;
   const hall = group(room, dx, 0, RZ + 6), hallM = (a, b) => new T.MeshBasicMaterial({ fog: false, map: tex(8, 128, (g, w, h) => { const k = g.createLinearGradient(0, 0, 0, h); k.addColorStop(0, a); k.addColorStop(1, b); g.fillStyle = k; g.fillRect(0, 0, w, h); }), color: new T.Color(1.5, 1.3, 1.1) }), hwM = hallM('#c98a4c', '#8d5a30'), hfM = hallM('#5f3a20', '#b77a45');
@@ -248,13 +248,13 @@ const World = (() => {
     let c = 0; const [cx, cz] = [CAGE.x, CAGE.z], cr = (p, q, k) => (k - p) / (q - p); if ((a.y - 41) * (b.y - 41) < 0) { const t = cr(a.y, b.y, 41), x = lerp(a.x, b.x, t) - cx, z = lerp(a.z, b.z, t) - cz; if (Math.abs(x) < 53 && Math.abs(z) < 29) c += Math.min(6, Math.max(0, HATCH.x0 + 4 - x, x - HATCH.x1 + 4, HATCH.z0 + 4 - z, z - HATCH.z1 + 4) * .6); }
     const f = cz + 28; if ((a.z - f) * (b.z - f) < 0) { const t = cr(a.z, b.z, f), x = lerp(a.x, b.x, t) - cx, y = lerp(a.y, b.y, t); if (Math.abs(x) < 53 && y < 46) c += Math.min(6, (46 - y) * .5); } return c;
   };
-  // 睡着的他：被子一直拉到下巴，两只手抓着被沿。下巴到被子之间不能空着，不然就露出一截长脖子
+  // 睡着的她：被子一直拉到下巴，两只手抓着被沿。下巴到被子之间不能空着，不然就露出一截长脖子
   const sleeper = mkHead(false); sleeper.position.set(124, 67.4, -127); sleeper.rotation.set(-1.15, 0, 0); scene.add(sleeper);
   const tuck = group(scene, 124, 50, -100); {
     mesh(Sculpt.mesh([E([0, 5.4, 4], [27, 10.4, 19], '#fff'), E([0, 8.2, -4.6], [17, 6.8, 9.4], '#fff', { k: 6 }), X([0, 3.2, 2], [58, 3, 13], 2.8, '#fff', { k: 7 }), X([-60.4, -5, 2], [2.4, 9, 13], 2.2, '#fff', { k: 7 })], { s: 1.5, k: 6, extra: 1.6, disp: (x, y, z) => -1.1 * (Wear.pleat(x * .16 + Math.sin(z * .2) * 1.1 + z * .07) - .5) }), M.quilt, tuck);
     const hy = x => 6.2 + 9.4 * Math.exp(-x * x / 330), P = [[-62.4, -13, -12], [-62.2, -4, -12.2], ...[-56, -40, -26, -15, -7, 0, 7, 15, 26, 40, 57].map(x => [x, hy(x) - .4, -12.4 + 1.2 * Math.exp(-x * x / 200)])]; // 翻出来的一道白被头
     mesh(Wear.tube(P, [[0, 4.6, 1.5], [.5, 4.9, 1.9], [1, 4.6, 1.5]], { up: [0, 1, -.35], nu: 120, nv: 30, e: 2.6, wr: (l, a) => .35 * (Wear.pleat(l * .28 + Math.cos(a)) - .5) }), Wear.fabric({ color: col('#f6f0e4') }, `float a=vC.y*6.2832;K*=.94+.06*vn(vO*5.);K=mix(K,${v3('#7899bd')},smoothstep(.06,-.02,abs(abs(sin(a))-.62)-.05));hgt+=vn(vO*.6)*.12;`), tuck);
-    const fist = Sculpt.mesh([E([0, .2, -.6], [4.5, 2.2, 3], SK), ...[-3.2, -1.1, 1.1, 3.2].flatMap((x, i) => { const l = [4.4, 5, 4.9, 4.1][i]; return [C([x, .7, .6], [x * 1.05, .5, l - 1.6], 1.34, 1.3, SK, { k: .3 }), C([x * 1.05, .5, l - 1.6], [x * 1.05, -1.1, l], 1.3, 1.2, SK, { k: .2 }), E([x * 1.05, -1.3, l + .1], [1.15, 1.1, 1.1], BL, { k: .2, ck: 1.2 })]; })], { s: .28, k: .5 }); tuck.fists = [-1, 1].map(q => { const h = mesh(fist, Mod.skin, tuck, q * 12.6, hy(12.6) + 1.7, -11.6); h.rotation.set(.12, q * -.16, q * -.3);  return h; });
+    const fist = Sculpt.mesh([E([0, -.5, -.5], [3.85, 1.7, 1.6], SK), E([0, -2.6, -1.1], [3.7, 3, 1.5], SK, { k: 1.4 }), ...[-2.9, -.98, .98, 2.85].flatMap((x, i) => { const l = [3.5, 4.3, 4.2, 3.2][i], q = x * 1.08; return [C([x, .7, .4], [q, .9, l], 1.1, .98, SK, { k: .28 }), C([q, .9, l], [q, -1.5, l + 1], .98, .78, SK, { k: .2 }), E([q, -1.8, l + 1.05], [.76, .92, .76], BL, { k: .2, ck: 1.3 })]; })], { s: .26, k: .5 }); tuck.fists = [-1, 1].map(q => { const h = mesh(fist, Mod.skin, tuck, q * 12.6, hy(12.6) + 1.7, -11.6); h.rotation.set(.12, q * -.16, q * -.3);  return h; });
   }
 
   // ---------- 仓鼠 ----------

@@ -207,7 +207,7 @@ const Wear = (() => {
   const hem = (q, b = 2.6) => `{float q=${q};K=mix(K,${PB}*(.93+.07*vn(vO*5.)),smoothstep(${b},${(b - .06).toFixed(2)},q));K=mix(K,vec3(.93,.92,.86),smoothstep(.06,-.02,abs(q-${b})-.2));hgt+=smoothstep(.12,-.02,abs(q-${b})-.2)*.07;}`;
   const sleeve = (P, up, o = {}) => { const L = new T.CatmullRomCurve3(P.map(q => V(...q)), false, 'centripetal').getLength(); return new T.Mesh(tube(P, o.S || [[0, 5.9, 5.9], [.22, 5.5, 5.5], [.55, 4.9, 4.9], [.9, 4.7, 4.6], [1, 4.6, 4.4]], { up, nu: 70, nv: 44, open: [0, 4.5], wr: (l, a, u) => ((o.f ?? .55) * bump(u, o.b ?? .5, .16) * (pleat(l * .75 + Math.cos(a - .6) * 1.3) - .5) + (o.c ?? .3) * bump(u, .87, .11) * (pleat(l * .9 + Math.sin(a) * 1.1) - .5)) }), pj(o.n || 7, hem(`${L.toFixed(1)}-vC.x`))); };
   function torso() {
-    const g = new T.Group(), S = [[0, 5.7, 5.2], [.07, 9.6, 6.4], [.14, 12.9, 8], [.27, 14.2, 9.8], [.48, 13.6, 9.9], [.7, 14.7, 11], [.88, 16.5, 12.2], [1, 16.6, 11.8]], P = [[0, .9, -2.1], [0, -10, -2.8], [0, -24, -2.4], [0, -43, -1.9]], L = 43.9;
+    const g = new T.Group(), S = [[0, 4.7, 4.5], [.07, 8.7, 5.9], [.14, 11.6, 7.4], [.27, 12.4, 9], [.48, 12, 9], [.7, 13.4, 10.2], [.88, 15.8, 11.8], [1, 16.2, 11.6]], P = [[0, .9, -2.1], [0, -10, -2.8], [0, -24, -2.4], [0, -43, -1.9]], L = 43.9;
     /* 领口：正面真的开一道浅衩，里面是脖子和胸口的皮肤（body.js 的脖子一直长到胸口），不是画在衣服上的一块肉色。
        衩口上宽下窄，和领圈接的地方是圆的，领子才能顺着翻过去，不折出一个角 */
     const SD = 5.4, sec = prof(S), hw = l => l >= SD ? 0 : 2.9 * Math.pow(1 - l / SD, .7) + 1.2 * Math.exp(-l / .8), slit = l => { const h = hw(Math.max(0, l)); return h ? Math.asin(Math.pow(h / sec(Math.max(0, l) / L)[0], 1.125)) : 0; };

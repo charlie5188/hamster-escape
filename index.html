@@ -123,7 +123,7 @@ kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 
 /* 手机上：按钮提示贴着右边，就在「动手」上方，不挡中间。镜头在身后时仓鼠占了画面下半截，心里话移到它头顶上面 */
 .touch #acts{position:fixed;right:14px;bottom:206px;max-width:min(66vw,300px);flex-direction:column;align-items:flex-end;gap:6px}
 .touch.tp #low{bottom:49%}
-@media(orientation:portrait){.touch.tp.gaze #low{bottom:auto;top:116px}} /* 抬头看他：字别盖住他的脸 */
+@media(orientation:portrait){.touch.tp.gaze #low{bottom:auto;top:116px}} /* 抬头看她：字别盖住她的脸 */
 #pad button{padding:0;white-space:nowrap;position:fixed;border-radius:50%;background:#fff3dc2e;border:2px solid #fff3dcaa;display:grid;place-items:center;touch-action:none;font-size:16px;font-weight:600;text-shadow:0 1px 4px #0009}
 #bAct{right:22px;bottom:34px;width:84px;height:84px}#bStand{right:118px;bottom:26px;width:62px;height:62px}#bSpit{right:30px;bottom:130px;width:62px;height:62px}#bFlat{right:104px;bottom:100px;width:62px;height:62px}#bView{right:14px;top:max(64px,calc(env(safe-area-inset-top) + 52px));width:44px;height:44px;border:0!important;border-radius:12px!important;background:#1d163099!important;font-size:13px!important}
 /* 暂停：只给触屏，电脑上按 Esc。玩的时候语言菜单收起来，正好用它空出的位置；闭眼过场时停不下来，就先不显示 */
@@ -200,6 +200,7 @@ kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 
 <script src="fluff.js"></script>
 <script src="hamster.js"></script>
 <script src="post.js"></script>
+<script src="girl.js"></script>
 <script src="models.js"></script>
 <script src="body.js"></script>
 <script src="world.js"></script>

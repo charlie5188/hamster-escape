@@ -56,7 +56,7 @@ const Sculpt = (() => {
     for (let i = 0; i < V.length; i += 3) { let x = V[i], y = V[i + 1], z = V[i + 2], a, b, c; for (let q = 0; q < 2; q++) { a = F(x + e, y, z) - F(x - e, y, z); b = F(x, y + e, z) - F(x, y - e, z); c = F(x, y, z + e) - F(x, y, z - e); const w = Math.hypot(a, b, c) || 1; a /= w; b /= w; c /= w; const d = clamp(F(x, y, z), -s * .5, s * .5) * .9; x -= a * d; y -= b * d; z -= c * d; } V[i] = x; V[i + 1] = y; V[i + 2] = z; N[i] = a; N[i + 1] = b; N[i + 2] = c; shade(P, k, x, y, z, o); K[i] = o[0]; K[i + 1] = o[1]; K[i + 2] = o[2]; U[i / 3] = o[3]; }
     const G = new T.BufferGeometry(); G.setAttribute('position', new T.Float32BufferAttribute(V, 3)); G.setAttribute('normal', new T.BufferAttribute(N, 3)); G.setAttribute('color', new T.BufferAttribute(K, 3)); G.setAttribute('fur', new T.BufferAttribute(U, 1)); G.setIndex(I); return G;
   }
-  return { E, C, X, mesh, field };
+  return { E, C, X, mesh, field, prim };
 })();
 
 // 纹理长在物体里：glsl 里改 K（颜色）、hgt（凹凸，厘米）、rgh（粗糙度增减）
