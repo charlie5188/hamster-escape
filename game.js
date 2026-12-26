@@ -89,6 +89,9 @@ const FOOD = { seed: { n: '瓜子', s: 1, v: 1 }, worm: { n: '面包虫干', s: 
 const ROT = ['cheese', 'berry'], bedDay = n => n > 1 && n % 4 === 0; // 放不住的；每四天换一次垫料
 const worth = l => l.reduce((a, k) => a + FOOD[k].v, 0), names = l => Object.entries(l.reduce((o, k) => (o[k] = (o[k] || 0) + 1, o), {})).sort((a, b) => FOOD[b[0]].v - FOOD[a[0]].v).map(([k, n]) => tr(FOOD[k].n) + (n > 1 ? `${Lang.gap}×${n}` : '')).join(Lang.sep);
 const S = { mode: 'title', phase: 'day', day: 1, t: 0, night: 0, wake: 0, cover: 0, gap: 0, bite: 0, drag: null, dug: 0, cheeks: 0, pats: 0, petDays: 0, gifts: [], hugs: 0, hugDay: 0, giveDay: false, named: false, spoke: false, worry: false, life: null, zone: 'cage', wheel: false, wheelT: 0, wheelOut: 0, squeeze: null, den: null, sip: null, daze: null, fling: null, stuff: null, gv: null, rev: 0, calls: 0, fed: 0, coat: 'caramel', hid: false, tp: true, stage: null, own: { f: {}, /* 首页还没进任何状态，镜头就已经在读它 */ st: 'sleep', t: 0 }, seen: new Set(), buzz: 99, visited: false, bag: [], stash: [], haul: [], trust: 0, stress: .3, guard: false, outN: 0, baited: false, pailT: 0, nut: { p: 0, open: false, clip: false }, showAt: 0, walk: null, hang: null, roll: 0, landed: false, big: null, ev: 'phone', evL: '', peed: false, boom: 0, sky: null, gift: false, stuck: 0, sens: 1, tissue: 3, trips: 0, caughtN: 0, snack: false };
+/* 走多快、跑多快（厘米一秒）。真仓鼠一窜就出去了，所以起跑那一下再快三成，零点几秒后落回来。
+   LOUD：走和跑中间的一条线，过了才算在跑（地板会响、耳朵顾不上听）；改速度时要一起挪，不然走路也会吵醒她 */
+const WALK = 26, RUN = 64, LOUD = 36;
 const P = { x: 0, z: 0, y: 0, yaw: Math.PI / 2, pitch: 0, h: EYE, f: 14, vy: 0, step: 0, speed: 0, grip: 0, lift: 0, bump: 0, dig: 0, cl: CL, cg: 0, scr: 0, cp: 0, cr: 0, hp: 0, buf: 0, f0: 0, spT: 1, air: false, fear: 0, by: Math.PI / 2, tk: 0, wa: 0, shake: 0, flat: 0, dist: 15, py: 0, back: 0 };
 const CHEW = 14; // 坚果袋总共要咬多少秒
 const BUSY = ['grab', 'sniff', 'ride', 'fetch', 'swap', 'peer', 'home']; // 她正抱着你、或者正动你的家：这时没有什么可按的
@@ -429,7 +432,7 @@ const SRC = { him: [118, 62, -112], door: [122, 40, 165], home: [cx - 43, B + 9,
 let stepT = 0, dripT = 4, wheelT = 0;
 function hear(k, loud, fn, at) { if (at) SRC[k] = at; A.from(k, fn, !loud); if (loud) { Sense.hear(SRC[k], loud); if (SRC[k] && k !== 'me') P.heard = { x: SRC[k][0], z: SRC[k][2], v: Math.min(1, .4 + loud), t: 1.6 }; } } // P.heard：耳朵和头会转向最近一次响动
 function listen(dt) { // 停下来才听得清；跑起来只剩自己的脚步声
-  const busy = P.speed > 24 ? 0 : P.speed > 1.5 ? .35 : S.hang || S.climb || S.drag || P.dig > .1 ? .2 : P.h > 6 ? 1 : .85; P.ear = lerp(P.ear ?? .5, busy, Math.min(1, dt * (busy > (P.ear ?? .5) ? 1.6 : 5)));
+  const busy = P.speed > LOUD ? 0 : P.speed > 1.5 ? .35 : S.hang || S.climb || S.drag || P.dig > .1 ? .2 : P.h > 6 ? 1 : .85; P.ear = lerp(P.ear ?? .5, busy, Math.min(1, dt * (busy > (P.ear ?? .5) ? 1.6 : 5)));
   const yaw = third() ? P.yaw : cam.rotation.y; for (const k in SRC) { const q = SRC[k], dx = q[0] - P.x, dz = q[2] - P.z, d = Math.hypot(dx, dz), a = yaw - Math.atan2(-dx, -dz); A.place(k, Math.sin(a) * .85 * Math.min(1, d / 25), (.5 + .7 * P.ear) / (1 + d / 260), Math.cos(a) < 0 ? 5200 + 5000 * (1 + Math.cos(a)) : 12000); }
   if (S.mode !== 'play') return;
   if (S.zone === 'room' && S.phase === 'night' && (dripT -= dt) < 0) { dripT = rnd(5, 7.5); hear('home', .42, A.drip); }
@@ -939,7 +942,7 @@ function win() { // 真的走了。不清存档：平时几分钟就能碰上，
 const near = (x, z, r) => { const dx = P.x - x, dz = P.z - z, d = Math.hypot(dx, dz); return d < r && (d < 3 || (-Math.sin(F()) * -dx - Math.cos(F()) * -dz) / d > .1); };
 const sips = () => S.zone === 'cage' && (near(cx - 43, cz + 1, 11) || Math.hypot(P.x - cx + 43, P.z - cz - 1) < 7.5) ? Math.hypot(P.x - cx + 41, P.z - cz - 1) : 99; // 离水嘴多近。贴到跟前就不挑朝向
 const onSoil = () => S.zone === 'cage' && P.f - soil.height(P.x - cx, P.z - cz) < 1.2 && !inBox(L(...FIX.bath), P.x, P.z);
-function nearItem() { let b = null, bd = 3.4; if (onSoil() && !inNest()) for (const t of ITEMS) { const dx = clamp(P.x - cx, t.x - t.hx, t.x + t.hx) - (P.x - cx), dz = clamp(P.z - cz, t.z - t.hz, t.z + t.hz) - (P.z - cz), d = Math.hypot(dx, dz); if (d < bd && (-Math.sin(F()) * dx - Math.cos(F()) * dz) > d * .35) { bd = d; b = t; } } return b; }
+function nearItem() { let b = null, bd = 4.2 /* 走得快了，按 E 的同时往后退，一帧就退出去将近一厘米，得留出来 */; if (onSoil() && !inNest()) for (const t of ITEMS) { const dx = clamp(P.x - cx, t.x - t.hx, t.x + t.hx) - (P.x - cx), dz = clamp(P.z - cz, t.z - t.hz, t.z + t.hz) - (P.z - cz), d = Math.hypot(dx, dz); if (d < bd && (-Math.sin(F()) * dx - Math.cos(F()) * dz) > d * .35) { bd = d; b = t; } } return b; }
 /* 什么时候要按键：走过去只会发生一件事的（钻、爬、上下跑轮、喝水、蹭手、回窝吐粮），走过去就行，也可以按 E；
    要取舍的（吃的占腮帮子）、会出声的（顶天窗、拖家具）、回不了头的（睡觉、出门缝），只能按 E。
    为什么走过去还不够：第三人称的方向是相对镜头的，要让身子正好对着水嘴、手心走上去很难。按 E 就自己转身走过去（go），不用对准。
@@ -973,7 +976,7 @@ function sipping(dt, m, vx) {
 }
 function denning(dt, vx, vz) {
   const q = S.den, d = q.d, k = ez(q.t / .5), two = d.ends.length > 1; q.t += dt; P.flat = lerp(P.flat, 0, Math.min(1, dt * 9)); S.lay = false; P.vy = 0;
-  let t = d.cv.getTangentAt(q.s / d.L); const go = vx * t.x + vz * t.z, v = q.t > .5 && Math.abs(go) > .25 ? 13 * Math.sign(go) * (1 - S.cheeks * .045) : 0, lo = d.inn, hi = two ? d.L - d.inn : d.inn, s0 = q.s;
+  let t = d.cv.getTangentAt(q.s / d.L); const go = vx * t.x + vz * t.z, v = q.t > .5 && Math.abs(go) > .25 ? 18 * Math.sign(go) * (1 - S.cheeks * .045) : 0, lo = d.inn, hi = two ? d.L - d.inn : d.inn, s0 = q.s;
   q.s = clamp(q.s + v * dt, lo, hi); const out = v < 0 && q.s <= lo || v > 0 && two && q.s >= hi; q.push = out ? q.push + dt : 0; if (q.push > .12) return leaveDen();
   const real = Math.abs(q.s - s0) / dt, p = d.cv.getPointAt(q.s / d.L); t = d.cv.getTangentAt(q.s / d.L); const was = Math.floor(P.step / Math.PI); P.speed = lerp(P.speed, real, Math.min(1, dt * 12)); P.step += real * dt * .62; if (Math.floor(P.step / Math.PI) !== was && real > 3) A.step('cloth');
   P.x = lerp(q.x, p.x, k); P.z = lerp(q.z, p.z, k); P.f = lerp(q.f, d.y, k); P.h = lerp(P.h, 2.9, Math.min(1, dt * 7)); P.y = P.f + P.h;
@@ -1257,7 +1260,7 @@ function move(dt) {
   if (S.wheel) { // 跑得越久，惯性留下的掩护越长，封顶 13 秒
     // 上来时镜头会转，手里还按着原来那个键：没换方向之前都算在跑，不然一上来就被判成要走
     if (wheelLock && S.wheelT < .1) wheelLock = { x: r, y: f }; else if (wheelLock && (S.wheelT > .5 && !tp || m < .2 || r * wheelLock.x + f * wheelLock.y < .7 * Math.min(1, m))) wheelLock = null;
-    const along = wheelLock || (tp ? vz < .6 * Math.min(1, m) : vx > .5 * Math.min(1, m)), go = !S.wheelOut && m > .2 && along; wheelAway = !along && m > .3 ? wheelAway + dt : 0; wheelIdle = m < .2 ? wheelIdle + dt : 0; if (go) { S.cover = Math.max(S.cover - dt, Math.min(13 + 5 * S.rev, S.cover + dt * (run ? 4.4 : 3.2))); if (S.cover >= 13) S.rev = Math.min(1, S.rev + dt / (run ? 2 : 3.6)); /* 满了还跑：越转越急 */ P.step += dt * 15 * (1 + S.rev * .6); P.speed = 40; if (S.rev > .3) { once('rev', '越转越快了……腿快跟不上了。', 3); if (!calm) P.shake = Math.max(P.shake, .03 + S.rev * .07); } } else { S.cover = Math.max(0, S.cover - dt); P.speed = 0; }
+    const along = wheelLock || (tp ? vz < .6 * Math.min(1, m) : vx > .5 * Math.min(1, m)), go = !S.wheelOut && m > .2 && along; wheelAway = !along && m > .3 ? wheelAway + dt : 0; wheelIdle = m < .2 ? wheelIdle + dt : 0; if (go) { S.cover = Math.max(S.cover - dt, Math.min(13 + 5 * S.rev, S.cover + dt * (run ? 4.4 : 3.2))); if (S.cover >= 13) S.rev = Math.min(1, S.rev + dt / (run ? 2 : 3.6)); /* 满了还跑：越转越急 */ P.step += dt * 15 * (1 + S.rev * .6); P.speed = 44 + 18 * S.rev; if (S.rev > .3) { once('rev', '越转越快了……腿快跟不上了。', 3); if (!calm) P.shake = Math.max(P.shake, .03 + S.rev * .07); } } else { S.cover = Math.max(0, S.cover - dt); P.speed = 0; }
     // 上去和下来都用零点几秒转过去，不硬切：现在是走着走着就上去的，画面突然一甩会懵。转完鼠标就归玩家
     const out = S.wheelOut > 0, k = Math.min(1, dt * 10), face = out ? Math.PI : -Math.PI / 2; S.wheelT += dt; if (out) { S.wheelOut += dt; P.speed = 0; }
     P.x = lerp(P.x, cx - 30, k); P.z = lerp(P.z, cz - (out ? 4.5 : 13), k); if (out || S.wheelT < .5) { P.by += angle((out && !tp && !S.wheelTurn ? P.yaw : face) - P.by) * k; if (!tp) { if (!out || S.wheelTurn) P.yaw += angle(face - P.yaw) * k; } else if (!out) P.yaw += angle(.35 - P.yaw) * k; P.pitch = lerp(P.pitch, tp ? P.pitch : 0, k); } else if (!tp) P.by = face;
@@ -1269,8 +1272,8 @@ function move(dt) {
   if (S.roll > 0) { // 动作本身在 hamster.js 的 bathe；这里管挪到沙盆中间、扬沙、压出窝
     const b = Hamster.BATH - S.roll, k = Math.min(1, dt * 4); S.roll -= dt; P.speed = 0; P.h = lerp(P.h, S.roll > .3 ? 2 : EYE, Math.min(1, dt * 9)); P.y = P.f + P.h; P.x = lerp(P.x, clamp(P.x, cx - 37, cx - 27), k); P.z = lerp(P.z, clamp(P.z, cz + 14, cz + 16), k); P.by += angle((Math.sin(P.by) < 0 ? -1 : 1) * Math.PI / 2 - P.by) * k; if (b < .5) World.sandPress(P.x - cx, P.z - cz, .02); else if (b < 2.4) World.sandPress(P.x - cx, P.z - cz, .05);
     if ((sandT -= dt) < 0) { const hit = [.8, 1.4, 2.62, 3.2].some(h => Math.abs(b - h) < .07); sandT = b < .5 ? .09 : hit ? .05 : .16; puff(P.x + rnd(-2, 2), P.f + .7, P.z + rnd(-2, 2), hit ? 6 : 2, World.M.sand, hit ? 12 : 7); if (b < .5 || hit) A.dig(); else A.cloth(); } return; } if (S.sip) return sipping(dt, m, vx); reach(dt);
-  const cage = S.zone === 'cage', slow = (1 - S.cheeks * .045) * (1 - .4 * ez(((P.hill || 0) - .4) / .5)) /* 上陡坡是一步一步爬的 */, v = (S.lay ? 4.5 : rear ? 8 : run ? 42 : 18) * slow * Math.min(1, m), hd = tp ? m > .05 ? Math.atan2(-vx, -vz) : P.by : P.yaw, s = Math.sin(hd), c = Math.cos(hd), ox = P.x, oz = P.z;
-  const digs = P.dig > .3; let blocked = null; if (tp) f = Math.min(1, m); // 从这里往下，f 都是“往身体前方使多大劲”
+  const cage = S.zone === 'cage', slow = (1 - S.cheeks * .045) * (1 - .4 * ez(((P.hill || 0) - .4) / .5)) /* 上陡坡是一步一步爬的 */, dash = run && m > .3 && !S.lay && !rear && !S.drag ? (P.rt = (P.rt || 0) + dt) : (P.rt = 0), v0 = (S.lay ? 4.5 : rear ? 8 : run ? RUN * (1 + .3 * Math.exp(-dash / .16)) : WALK) * slow * Math.min(1, m), v = P.air ? Math.min(v0, 50) /* 跳得多远不跟着变，不然原来要垫脚的地方一跳就过去了 */ : v0, hd = tp ? m > .05 ? Math.atan2(-vx, -vz) : P.by : P.yaw, s = Math.sin(hd), c = Math.cos(hd), ox = P.x, oz = P.z;
+  if (dash && dash <= dt && !P.vy) Hamster.bump(3); const digs = P.dig > .3; let blocked = null; if (tp) f = Math.min(1, m); // 从这里往下，f 都是“往身体前方使多大劲”
   S.ahead = !S.drag && P.vy > -25 ? climbable(-s, -c, 4.6) : null; if (P.air && S.ahead && S.ahead.top - P.f0 > P.cl) S.ahead = null; S.cloth = !cage && (!P.vy || P.air) && !S.ahead && !!(Room.soft(P.x - s * 3.4, P.z - c * 3.4, P.f) || Room.soft(P.x - s * 2.6, P.z - c * 2.6, P.f)); hangT = S.cloth && (f > .3 || up) ? hangT + dt : Math.max(0, hangT - dt * .6);
   const mm = Math.max(.01, Math.min(1, m)), into2 = !cage && m > .3 && !digs && !P.air && denIn(vx / mm, vz / mm); if (into2) { S.ahead = S.cloth = null; hangT = climbT = 0; if ((denT += dt) > .1) { denT = 0; return enterDen(into2.d, into2.i); } } else denT = 0;
   if (cage && !digs && walkInto(dt, vx / mm, vz / mm, m)) return;
@@ -1280,26 +1283,26 @@ function move(dt) {
   if (P.air && P.vy < 8 && P.vy > -60 && !digs && !S.drag && (m > .05 ? f > .3 : P.lunge)) { const h = catchable(-s, -c); if (h) return startGrab(h); }
   if (P.air && P.lunge && m < .05) { P.x -= s * 17 * dt; P.z -= c * 17 * dt; } // 站着对准台阶按空格，会往前蹦上去
   if (hangT > .18) { hangT = 0; P.air = false; S.hang = { dx: -s, dz: -c, t: 0, s: 0 }; once('hang', '布和绳子，爪子勾得住。多高都能爬。', 4.5); return; } climbT = S.ahead && f > .3 && S.ahead.d < 3.4 ? climbT + dt : Math.max(0, climbT - dt * .6); if (S.ahead && !digs && !P.air && (up || climbT > .3 && f > .3)) return startClimb(S.ahead); // 空格也能爬：很多人看到台阶会先按空格
-  if (S.drag) dragging(vx, vz, dt); else { if (m > .05 && !digs) { P.x += vx * v * dt; P.z += vz * v * dt; } const f1 = P.f; if (P.air) P.f = Math.min(P.f, P.f0 + 2.6); blocked = collide(); P.f = f1;
+  if (S.drag) dragging(vx, vz, dt); else { const f1 = P.f, go = m > .05 && !digs, n = go ? Math.max(1, Math.ceil(v * dt / 1.6)) : 1; if (P.air) P.f = Math.min(P.f, P.f0 + 2.6); for (let i = 0; i < n; i++) { if (go) { P.x += vx * v * dt / n; P.z += vz * v * dt / n; } blocked = collide() || blocked; } /* 卡顿时一帧能跑出去四厘米，分几小步走，不然会穿过薄的东西 */ P.f = f1;
     if (m < .05) wheelHold = false; const toWheel = cage && !wheelHold && !P.vy && !digs && !S.lay && m > .3 && P.f < B + 5 && Math.abs(P.x - cx + 30) < 8 && P.z - cz > -8 && P.z - cz < -7.8 + R + .8 && vz < -(tp ? .55 : .8) * Math.min(1, m) && (tp || f > .3 && c > .8); wheelIn = toWheel ? wheelIn + dt : 0; if (wheelIn > .12) return onWheel(); } // 跳只够翻上一级矮台阶：不能把跳的高度和爬的高度加在一起
   const tall = cage && blocked && blocked < 60 && blocked > P.f + P.cl && f > .3 && !S.drag && !inNest() && ground(P.x - s * 3.4, P.z - c * 3.4, 99) > P.f + P.cl; clawT -= dt; P.scr = lerp(P.scr, tall || clawT > 0 ? 1 : 0, Math.min(1, dt * 8));
   if (tall) { if ((shortT -= dt) < 0) { shortT = 9; say(P.f > B + 2 ? '还差一截。再垫高一点。' : '太高了，一次只爬得上矮的。'); } if ((scrT -= dt) < 0) { scrT = .16; A.dig(); } } else shortT = Math.min(shortT, 3);
-  const real = Math.hypot(P.x - ox, P.z - oz) / dt; P.speed = lerp(P.speed, real, Math.min(1, dt * 12));
-  const was = Math.floor(P.step / Math.PI); P.step += real * dt * .62; const hit = Math.floor(P.step / Math.PI) !== was && real > 3;
+  const real = Math.hypot(P.x - ox, P.z - oz) / dt; P.speed = lerp(P.speed, real, Math.min(1, dt * 18));
+  const was = Math.floor(P.step / Math.PI); P.step += real * dt * .62 / Math.max(1, real / 42) ** .6 /* 跑快了步子也迈大，脚步声不至于连成一片 */; const hit = Math.floor(P.step / Math.PI) !== was && real > 3;
 
   // 高度：矮的自动爬上去，悬空就掉下来
   const g = ground(P.x, P.z, P.f); if (!cage && blocked && !blocked.soft && !blocked.hatch && f > .3 && !S.ahead && !S.cloth && real < 4 && (scrT += dt) > .5) { scrT = -6; once('hard', '太滑了，抓不住。得找布，或者能垫脚的。'); }
   if (P.f < g && g - P.f > 2.4 && !P.air && cage && !S.drag && m > .05) { const h = climbable(vx / Math.hypot(vx, vz), vz / Math.hypot(vx, vz), 3); if (h) return startClimb(h); }
   if (P.air && P.vy > 0 && P.f < g && g - P.f < 1.6) P.f = g + .01; // 垫料有小坡，刚离地时别被坡面吃掉这一跳
-  if (P.f < g) { P.air = false; const up = g - P.f; P.f = Math.min(g, P.f + (up > 1.5 ? 20 : 34) * dt); P.vy = 0; if (up > 2.4 && !P.climb) { P.climb = true; A.bonk(); if (cage && g > ROOF - .5) once('roof', '到屋顶了。往上顶。'); } }
+  if (P.f < g) { P.air = false; const up = g - P.f; P.f = Math.min(g, P.f + (up > 1.5 ? 20 : 34) * Math.max(1, real / 42) * dt); P.vy = 0; if (up > 2.4 && !P.climb) { P.climb = true; A.bonk(); if (cage && g > ROOF - .5) once('roof', '到屋顶了。往上顶。'); } }
   else if (P.f > g + .9 || P.vy) { if (P.vy === 0) P.top = P.f; P.vy -= (P.vy > 0 ? 200 : 260) * dt; P.top = Math.max(P.top, P.f); if (!P.vy) P.vy = -.01; if (!cage && P.vy < -20 && clothNear()) { P.vy = -30; P.top = P.f; if (P.f > g + 4) once('slide', '爪子勾着布，刺溜滑下来。'); } P.f += P.vy * dt; if (cage && P.vy > 0 && P.f > ROOF && P.f > lidY(P.x - cx) - 4.4) { P.vy = -.01; A.bonk(); } /* 撞到天窗 */ if (P.f <= g) { P.f = g; P.vy = 0; const h = P.air; P.air = false; land(P.top - g, h); } }
-  else { P.f = lerp(P.f, g, Math.min(1, dt * 14)); P.climb = false; }
+  else { P.f = lerp(P.f, g, Math.min(1, dt * Math.max(14, real / 3))); P.climb = false; }
 
   const air = !!P.vy, surf = cage ? 'bed' : Room.surface(P.x, P.z, P.f) || (onRug() ? 'rug' : 'wood'); if (hit && !air) { A.step(surf); if (cage && run && onSoil()) puff(P.x, P.f + .5, P.z, 2, World.M.curl, 5); }
   if (!cage && real > 3 && !air && S.phase === 'night') {
-    if (surf === 'foil') { noise(run ? 85 : 32, dt); once('chips', '哗啦——！轻点！'); }
-    else if (surf === 'keys') { noise(run ? 80 : 45, dt); if (S.buzzK !== S.day) { S.buzzK = S.day; Room.screen(true); setTimeout(() => Room.screen(false), 9000); once('keys', '踩到键盘了！屏幕亮了！'); } }
-    else if (surf === 'wood') { if (real > 24) { noise(21, dt); if (S.wake > 24) once('run', '木头太响，她的呼噜都乱了。慢慢走，或者走地毯和衣服。', 5); } else if (S.cheeks > 3) noise(3 + S.cheeks * .6, dt); }
+    if (surf === 'foil') { noise(run ? 130 : 46, dt); once('chips', '哗啦——！轻点！'); }
+    else if (surf === 'keys') { noise(run ? 122 : 65, dt); if (S.buzzK !== S.day) { S.buzzK = S.day; Room.screen(true); setTimeout(() => Room.screen(false), 9000); once('keys', '踩到键盘了！屏幕亮了！'); } }
+    else if (surf === 'wood') { if (real > LOUD) { noise(32, dt); /* 吵多少按跑过的路算，和以前一样：跑得快，一秒里就响得多 */ if (S.wake > 24) once('run', '木头太响，她的呼噜都乱了。慢慢走，或者走地毯和衣服。', 5); } else if (S.cheeks > 3) noise(3 + S.cheeks * .6, dt); }
     else if (surf === 'rug' || surf === 'cloth') once('rug', '软的。跑起来也没声音。');
     if (P.x > 72 && P.z < 39 && P.f < 10) once('under', '床底下。谁也看不见我。');
   }
@@ -1341,10 +1344,10 @@ function cliff() {
   if (S.zone !== 'room' || P.vy || P.f <= HIGH || own.st === 'home') return null; if (Math.abs(S.t - cliffT) > .12) { cliffT = S.t; cliffA = falls(); } return cliffA ? { id: 'cliff', label: '太高了，会摔懵', off: true } : null;
 }
 function falls() {
-  const s = -Math.sin(F()), c = -Math.cos(F()); let x = P.x, z = P.z, y = P.f, d = 0;
+  const s = -Math.sin(F()), c = -Math.cos(F()), go = (P.rt ? RUN : WALK) * .04; /* 一步 .04 秒走多远，和 move 用同一个速度 */ let x = P.x, z = P.z, y = P.f, d = 0;
   for (; d < 6; d += .75) { x = P.x + s * d; z = P.z + c * d; if (Room.wall(x + s, z + c, P.f)) return false; if (P.f - Room.top(x, z, P.f, 2) > 3) break; } if (d >= 6) return false;
   for (let i = 0, v = 0, top = y; i < 40; i++) {
-    const nx = x + s * .72, nz = z + c * .72; if (!Room.wall(nx, nz, y)) { x = nx; z = nz; } v -= 10.4; const ny = y + v * .04, g = Room.top(x, z, y, 2.4);
+    const nx = x + s * go, nz = z + c * go; if (!Room.wall(nx, nz, y)) { x = nx; z = nz; } v -= 10.4; const ny = y + v * .04, g = Room.top(x, z, y, 2.4);
     if (ny <= g) { const w = Room.surface(x, z, g); return top - g > HIGH && w !== 'cloth' && (!!w || !onRug(x, z)); } y = ny;
     for (let k = 0; k < 8; k++) if (Room.soft(x + Math.cos(k * .785) * 3.3, z + Math.sin(k * .785) * 3.3, y, 1)) { v = -30; top = y; break; }
   } return false;
