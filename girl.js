@@ -34,7 +34,7 @@ void RE_Skin(const in IncidentLight directLight,const in GeometricContext geomet
 
   // ---------- 眼睛的尺寸 ----------
   const RX = 3.25, RY = 3.35, RZ = 2, DZ = -2.1, OW = 2.55; // 眼球半径、往里嵌多深、眼睛半宽
-  let headG, hairs, eyeAt, sockZ;
+  let headG, hairs, eyeAt, sockZ, flatZ;
   const GE = 48, GS = 7.6 / (GE - 1); // 眼窝附近的高度表
 
   function build() {
@@ -43,7 +43,9 @@ void RE_Skin(const in IncidentLight directLight,const in GeometricContext geomet
     // 眼窝：从脸上挖掉两个碗，边是软的
     const cut = [-1, 1].map((s, i) => { const { p, n, q } = eyeAt[i], e = new T.Euler().setFromQuaternion(q), c = p.clone().addScaledVector(n, .5); return E(c.toArray(), [2.95, 2.8, 1.7], '#f3bfa9', { sub: 1, paint: 1, k: .55, ck: .9, rot: [e.x, e.y, e.z] }); });
     const full = [...base, ...cut]; headG = Sculpt.mesh(full, { s: LITE ? .42 : .32, k: K0 });
-    sockZ = eyeAt.map(({ p, n, q }) => { const M = new Float32Array(GE * GE), o = V(), d = n.clone().negate(); for (let j = 0; j < GE; j++) for (let i = 0; i < GE; i++) { o.set(-3.8 + i * GS, -3.8 + j * GS, 2.5).applyQuaternion(q).add(p); let r = 0; for (let k = 0; k < 40; k++) { const e = field(full, K0, o.x + d.x * r, o.y + d.y * r, o.z + d.z * r); if (e < .006 || r > 6) break; r += Math.max(e * .85, .006); } M[j * GE + i] = 2.5 - r; } return M; });
+    { // 后脑勺和后颈的发根：头发是一层壳，低头时从背后能看进去，里面要是皮肤色就像秃了一大块。只染脸后面这半边，脖子还是皮肤
+      const p = headG.attributes.position, c = headG.attributes.color, d = col(HR).multiplyScalar(.6); for (let i = 0; i < p.count; i++) { const x = Math.abs(p.getX(i)), y = p.getY(i), z = p.getZ(i), t = ss(1.4, -.4, z + Math.max(0, -y - 2) * .22) * ss(-9.6, -8.3, y - x * .12); if (t > 0) c.setXYZ(i, lerp(c.getX(i), d.r, t), lerp(c.getY(i), d.g, t), lerp(c.getZ(i), d.b, t)); } }
+    const tab = parts => eyeAt.map(({ p, n, q }) => { const M = new Float32Array(GE * GE), o = V(), d = n.clone().negate(); for (let j = 0; j < GE; j++) for (let i = 0; i < GE; i++) { o.set(-3.8 + i * GS, -3.8 + j * GS, 2.5).applyQuaternion(q).add(p); let r = 0; for (let k = 0; k < 40; k++) { const e = field(parts, K0, o.x + d.x * r, o.y + d.y * r, o.z + d.z * r); if (e < .006 || r > 6) break; r += Math.max(e * .85, .006); } M[j * GE + i] = 2.5 - r; } return M; }); sockZ = tab(full); flatZ = tab(base); /* 没挖眼窝之前，脸在这里有多高：闭眼时眼皮落在这个高度，不然会看到一圈眼窝的边，像面具上补了两个洞 */
     hairs = mkHair();
   }
 
@@ -140,7 +142,8 @@ float rm=pow(1.-abs(dot(geometry.normal,geometry.viewDir)),3.);reflectedLight.in
   const MOOD = {
     calm: { b0: 0, b1: 0, b2: 0, lid: 0, low: 0, dr: 0, joy: 0, sz: 1, w: 1.5, c: .3, u: 0, d: 0, k: 0 }, // 平静
     surprise: { b0: .5, b1: .85, b2: .6, lid: -.12, sz: .9, w: .8, c: 0, u: .5, d: .8, k0: 420 }, // 惊讶：只有它是一下子跳出来的
-    relief: { b0: .8, b1: .4, b2: -.3, lid: .2, low: .1, dr: .1, w: 1.35, c: .36 }, // 松一口气
+    worry: { b0: 1.2, b1: .7, b2: -.35, lid: -.1, dr: .42, sz: .96, w: .6, c: -.12, u: .28, d: .5, k0: 300 }, // 慌了：在外面找到你的那一下。眉心高高抬起、外眼角往下掉；只睁大眼睛的话，从下往上看是在瞪人
+    relief: { b0: .9, b1: .5, b2: -.3, lid: .05, low: .14, dr: .2, w: 1.35, c: .36 }, // 松一口气
     smirk: { b0: .15, b1: .35, b2: .25, lid: .12, low: .22, w: 1.45, c: .5, k: .3 }, // 忍着笑
     tender: { b0: .6, b1: .3, b2: -.2, lid: .16, low: .16, dr: .12, w: 1.35, c: .42 }, // 舍不得：眉心抬起来，嘴角还是往上的，不能像要哭
     sleepy: { b0: .3, b1: .1, b2: -.4, lid: .46, dr: .16, w: 1, c: .2 }, // 困
@@ -165,7 +168,7 @@ float rm=pow(1.-abs(dot(geometry.normal,geometry.viewDir)),3.);reflectedLight.in
     }; m.customProgramCacheKey = () => 'girleye'; return [m, U.uG.value];
   }
 
-  const rimX = i => -Math.cos(i / 20 * Math.PI) * 3.3, rimY = x => 3.25 * Math.sqrt(Math.max(0, 1 - (x / 3.3) ** 2)); // 眼皮外沿：绕着眼窝的一圈
+  const rimX = i => -Math.cos(i / 20 * Math.PI) * 3.6, rimY = x => 3.55 * Math.sqrt(Math.max(0, 1 - (x / 3.6) ** 2)); // 眼皮外沿：绕着眼窝的一圈
   function mkHead(awake) {
     if (!ready) { build(); ready = true; }
     const h = new T.Group(); mesh(headG, skin, h); hairs.forEach(g => { const m = mesh(g, hairM, h); m.frustumCulled = false; }); clip(h);
@@ -177,11 +180,11 @@ float rm=pow(1.-abs(dot(geometry.normal,geometry.viewDir)),3.);reflectedLight.in
     const taper = (r, a = .5, pw = 2) => u => r * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(u < a ? (a - u) / a : (u - a) / (1 - a)), pw)), .6) + .012;
 
     const [eyeM, G] = eyeMat(), ballG = new T.SphereGeometry(1, 40, 28).scale(RX, RY, RZ);
-    const eyes = [-1, 1].map((s, i) => {
+    let shutK = 0; const eyes = [-1, 1].map((s, i) => {
       const { p, q } = eyeAt[i], e = group(h, p.x, p.y, p.z); e.quaternion.copy(q); mesh(ballG, eyeM, e, 0, 0, DZ, false);
-      const bz = (x, y, o) => DZ + (RZ + o) * Math.sqrt(Math.max(0, 1 - (x / (RX + o)) ** 2 - (y / (RY + o)) ** 2)), sz = (x, y) => { const a = clamp((x + 3.8) / GS, 0, GE - 1.001), b = clamp((y + 3.8) / GS, 0, GE - 1.001), m = a | 0, n = b | 0, z = (u, v) => sockZ[i][v * GE + u]; return lerp(lerp(z(m, n), z(m + 1, n), a - m), lerp(z(m, n + 1), z(m + 1, n + 1), a - m), b - n); };
+      const bz = (x, y, o) => DZ + (RZ + o) * Math.sqrt(Math.max(0, 1 - (x / (RX + o)) ** 2 - (y / (RY + o)) ** 2)), tz = (T0, x, y) => { const a = clamp((x + 3.8) / GS, 0, GE - 1.001), b = clamp((y + 3.8) / GS, 0, GE - 1.001), m = a | 0, n = b | 0, z = (u, v) => T0[i][v * GE + u]; return lerp(lerp(z(m, n), z(m + 1, n), a - m), lerp(z(m, n + 1), z(m + 1, n + 1), a - m), b - n); };
       const on = (x, y, o) => { const f = lz, z = f(x, y), n = V(f(x - .15, y) - f(x + .15, y), f(x, y - .15) - f(x, y + .15), .3).normalize(); return { p: V(x, y, z).addScaledVector(n, o), n }; };
-      const lz = (x, y) => { const a = bz(x, y, .12), b = sz(x, y), q = Math.max(.9 - Math.abs(a - b), 0) / .9; return Math.max(a, b) + q * q * .225; }; // 眼皮：盖在眼球上，到边上顺着眼窝长进脸里，闭眼时才看不到一个圆盘
+      const lz = (x, y) => { const a = bz(x, y, .12), b = tz(sockZ, x, y), q = Math.max(.9 - Math.abs(a - b), 0) / .9, L = Math.max(a, b) + q * q * .225; if (!shutK) return L; const r = Math.hypot(x / 3.6, y / 3.55); return lerp(L, tz(flatZ, x, y) + .16 * Math.max(0, 1 - r * r), shutK * (1 - ss(.9, 1, r))); }; // 眼皮：盖在眼球上，到边上顺着眼窝长进脸里，闭眼时才看不到一个圆盘
       return { s, e, lz, on, up: dyn(20, 7, skin, e, 1), dn: dyn(20, 5, skin, e), lash: rod(26, lashM, e, .7), hair: [0, 1, 2].map(() => rod(6, lashM, e, .8)), crease: rod(18, creaseM, e, .5), low: rod(12, creaseM, e, .5), brow: rod(16, browM, h, .55) };
     });
     { // 眼皮的颜色：外沿直接取脸上那一点的颜色（腮红也在里面），越往睫毛越粉一点，接缝才看不出来
@@ -195,22 +198,22 @@ float rm=pow(1.-abs(dot(geometry.normal,geometry.viewDir)),3.);reflectedLight.in
        嘴：w 半宽，c 嘴角往上弯多少，u、d 张开时往上、往下多大，k 哪边嘴角更高 */
     const now = { ...MOOD.calm }, vel = {}, KEY = Object.keys(now); let to = MOOD.calm, name = 'calm', mt = 0, clock = Math.random() * 9, wink = 2, gx = 0, gy = 0, sx = 0, sy = 0, sT = 0, talk = 0, drawn = '';
     function draw(shut = 0) {
-      const n = now, joy = clamp(n.joy, 0, 1), lid = Math.max(n.lid, shut, joy), qf = v => v.toFixed(3), key = [...KEY.map(k => qf(n[k])), qf(shut), qf(gx), qf(gy), qf(talk)].join(); if (key === drawn) return; drawn = key;
-      const cl = clamp(lid, 0, 1), k = x => Math.max(0, 1 - (x / OW) ** 2);
+      const n = now, joy = clamp(n.joy, 0, 1), gd = ss(.12, .55, -gy) /* 眼睛往下看时，上眼皮跟着垂一点、眉心抬起来，是低头看小东西的样子；不跟着动就成了从眉毛底下瞪人 */, lid = Math.max(n.lid, shut, joy, gd * .2 + n.lid * .4), qf = v => v.toFixed(3), key = [...KEY.map(k => qf(n[k])), qf(shut), qf(gx), qf(gy), qf(talk)].join(); if (key === drawn) return; drawn = key;
+      const cl = clamp(lid, 0, 1); shutK = ss(.35, 1, cl); const k = x => Math.max(0, 1 - (x / OW) ** 2);
       G.set(gx, gy, n.sz, lerp(2.15, -1.3, cl));
       eyes.forEach(q => {
-        const { s, on, lz } = q, shutY = x => lerp(-1.15 - .5 * k(x), -.95 + 1.15 * k(x), joy) - .12 * s * x * (1 - joy), topY = x => (1.92 - Math.min(0, lid) * 1.6) * Math.pow(k(x * (s * x > 0 ? .97 : 1.02)), .52) + .16 * s * x - .05, hi = x => lerp(topY(x), shutY(x), cl) - n.dr * s * x * (cl < .02 ? 0 : 1) * (1 - joy) * .7, lo = x => lerp(-2.12 * Math.pow(k(x), .55) + .06 * s * x + n.low * 1.5 * k(x), shutY(x), Math.max(joy, ss(.55, 1, cl)));
+        const { s, on, lz } = q, shutY = x => lerp(-1.15 - .5 * k(x), -.95 + 1.15 * k(x), joy) - .12 * s * x * (1 - joy), topY = x => (1.92 - Math.min(0, lid) * 1.6) * Math.pow(k(x * (s * x > 0 ? .97 : 1.02)), .52) + .16 * s * x - .05, hi = x => lerp(topY(x), shutY(x), cl) - (n.dr + gd * .34 * ss(0, .06, cl)) * s * x * (1 - joy) * .7, lo = x => lerp(-2.12 * Math.pow(k(x), .55) + .06 * s * x + n.low * 1.5 * k(x), shutY(x), Math.max(joy, ss(.55, 1, cl)));
         [[q.up, 7, 3.3, hi], [q.dn, 5, -3.3, lo]].forEach(([d, S, y0, f]) => { for (let i = 0; i <= 20; i++) { const x = rimX(i), yr = Math.sign(y0) * rimY(x), y1 = Math.abs(yr) < .05 ? yr : clamp(f(clamp(x, -OW, OW)), -rimY(x), rimY(x)); for (let j = 0; j <= S; j++) { const y = lerp(yr, y1, j / S), a = (i * (S + 1) + j) * 3, z = lz(x, y), nx = lz(x - .22, y) - lz(x + .22, y), ny = lz(x, y - .22) - lz(x, y + .22), l = Math.hypot(nx, ny, .44); d.P.set([x, y, z + (j ? .015 : -.05)], a); d.N.set([nx / l, ny / l, .44 / l], a); } } d.done(); });
         const lx = u => s * lerp(-2.42, 3.05, u), ly = x => { const o = s * x, w = Math.max(0, o - 2.35); return hi(clamp(x, -OW, OW)) + w * lerp(.55, -.35, cl); };
         q.lash.lay(u => { const x = lx(u); return on(x, ly(x), .05); }, u => lerp(.09, .27, ss(0, .62, u)) * (1 - ss(.72, 1, u) * .93) * lerp(1, .8, cl));
         q.hair.forEach((r, i) => { const x0 = s * [1.55, 2.12, 2.6][i], y0 = ly(x0), L = [.62, .78, .8][i], dx = s * [.36, .55, .75][i], dy = lerp([.9, .72, .42][i], [-.8, -.62, -.4][i], cl); r.lay(u => on(x0 + dx * L * u, y0 + dy * L * u + .16 * u * u * (1 - 2 * cl), .06 + .2 * u), u => .115 * (1 - u) + .01); });
-        q.crease.lay(u => { const x = s * lerp(-1.9, 2.5, u), y = topY(clamp(x, -OW, OW)) + lerp(.5, .1, cl); return { p: V(x, y, lz(x, y) - .02), n: V(0, .2, 1).normalize() }; }, u => .07 * (1 - .5 * cl) * Math.sin(Math.PI * clamp(u, 0, 1)) + .005);
+        q.crease.lay(u => { const x = s * lerp(-1.9, 2.5, u), y = topY(clamp(x, -OW, OW)) + lerp(.5, .1, cl); return on(x, y, .005); }, u => (.045 * Math.sin(Math.PI * clamp(u, 0, 1)) + .004) * (1 - shutK)); // 双眼皮那道：整条贴在皮上。以前半埋着，瞪眼时只露出中间一小截，像脸上沾了根毛
         q.low.lay(u => { const x = s * lerp(-1.2, 2.35, u); return on(x, lo(clamp(x, -OW, OW)) - .06, .02); }, u => .075 * Math.sin(Math.PI * u * .92) + .004);
-        const bx = s * n.k * .4; q.brow.lay(onFace([[2.5, 1.15 + n.b0], [4.4, 1.75 + n.b1 + bx], [6.1, 1.35 + n.b2 + bx], [7, .75 + n.b2 + bx]].map(([x, y]) => [s * x, y]), .05), u => .34 * Math.pow(Math.max(0, 1 - u), .45) * ss(-.03, .3, u) + .01);
+        const bx = s * n.k * .4; q.brow.lay(onFace([[2.5, 1.4 + n.b0 + gd * .7], [4.4, 1.8 + n.b1 + bx + gd * .3], [6.1, 1.3 + n.b2 + bx], [7, .66 + n.b2 + bx]].map(([x, y]) => [s * x, y]), .05), u => .34 * Math.pow(Math.max(0, 1 - u), .45) * ss(-.03, .3, u) + .01);
       });
       const open = talk * .6, w = n.w * (1 - open * .25), Y = (x, k) => -7 + n.c * x * x * .62 * (1 + n.k * Math.sign(x)) + k * Math.pow(Math.max(0, 1 - (x / w) ** 2), .6), u = n.u + open * .15, d = n.d + open, X7 = [-1, -.6, -.2, .2, .6, 1];
       lip.lay(onFace(X7.map(t => [t * w, Y(t * w, u)]), .03), taper(.115, .5, 5));
-      low.lay(onFace(X7.map(t => [t * w * .52, Y(t * w * .52, -d) - .3]), -.05), taper(.24));
+      low.lay(onFace(X7.map(t => [t * w * .52, Y(t * w * .52, -d) - .3]), -.05), u => taper(.2)(u) * ss(.62, 1.1, w)); // 下唇的影子：嘴缩成“o”时不画，不然像下巴上沾了东西
       maw.visible = u + d > .06; if (maw.visible) { const P = maw.geometry.attributes.position, N = maw.geometry.attributes.normal; for (let i = 0; i <= MW; i++) { const x = (i / MW * 2 - 1) * w; for (let j = 0; j <= MH; j++) { const y = lerp(Y(x, u), Y(x, -d), j / MH), f = face(x, y), k = j * (MW + 1) + i; P.setXYZ(k, f.p.x + f.n.x * .04, f.p.y + f.n.y * .04, f.p.z + f.n.z * .04); N.setXYZ(k, f.n.x, f.n.y, f.n.z); } } P.needsUpdate = N.needsUpdate = true; }
     }
     h.mood = (m, now2) => { if (m === name) return; name = m; to = MOOD[m]; mt = 0; if (now2) { Object.assign(now, MOOD.calm, to); draw(); } };
@@ -218,7 +221,7 @@ float rm=pow(1.-abs(dot(geometry.normal,geometry.viewDir)),3.);reflectedLight.in
     // ex、ey：眼睛比头先转过去多少。人看东西是眼睛先到、头再跟上；头转到底了，眼睛还能再看过去一点
     h.tick = (dt, ex = 0, ey = 0) => {
       clock += dt; mt += dt; const g = { ...MOOD.calm, ...to }, K = to.k0 || 150, D = 2 * Math.sqrt(K) * .8;
-      if (name === 'relief') { g.lid = mt < 1 ? 1 : .2; g.d = mt < 1.1 ? .5 : 0; } // 先闭上眼呼出一口气，再睁开看你
+      if (name === 'relief') { g.lid = mt < .8 ? 1 : .05; g.joy = mt > 1.45 && mt < 3.4 ? 1 : 0; g.d = mt < 1 ? .5 : 0; } // 先闭上眼呼出一口气，睁开看你一眼，再笑出来。半睁着眼笑像在得意，不像松了口气
       if (name === 'smirk') { const q = (clock * .37) % 1; g.joy = mt > .5 && q < .34 ? 1 : 0; g.c += Math.sin(clock * 17) * .04 * (q < .34 ? 1 : .3); } // 憋着笑：嘴角一直在抖，隔一会儿眼睛就弯了
       if (name === 'sleepy') g.lid += Math.sin(clock * .9) * .1;
       for (const k of KEY) { let v = vel[k] || 0; const n = Math.max(1, Math.ceil(dt / .012)), d = dt / n; for (let i = 0; i < n; i++) { v += ((g[k] - now[k]) * K - v * D) * d; now[k] += v * d; } vel[k] = v; } now.w = Math.max(.3, now.w); now.u = Math.max(0, now.u); now.d = Math.max(0, now.d);

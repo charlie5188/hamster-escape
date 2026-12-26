@@ -67,7 +67,7 @@ const Room = (() => {
   patches.push([-6 + 112 - 13, 112 + 19, 92 - 16, 92 + 16, 0, 'foil']);
 
   // ---------- 笼子 ↔ 地面：主人搭在笼边的毛巾，出门回家都走这里 ----------
-  const towelM = solid({ color: col('#e9a08c'), roughness: 1, side: T.DoubleSide }, 'float w=vn(vO*8.);float s=smoothstep(.0,.25,sin(vO.y*1.25+1.))*step(vO.y,24.)*step(15.,vO.y);K=mix(K,vec3(.9,.82,.7),s);K*=.72+.42*w;hgt=w*.1;');
+  const towelM = solid({ color: col('#e9a08c'), roughness: 1, side: T.DoubleSide }, 'float w=vn(vO*8.);float s=smoothstep(.0,.25,sin(vO.y*1.25+1.))*step(vO.y,24.)*step(15.,vO.y);K=mix(K,vec3(.9,.82,.7),s);float ff=1.-smoothstep(.25,1.1,length(fwidth(vO*8.)));K*=.93+(w-.5)*.26*(.35+.65*ff);hgt=w*.05*ff;'); /* 远了绒圈比像素还小，花纹和凹凸要收掉，不然满屏噪点 */
   drape([[-72, 42.5, cz], [-62, 42.7, cz], [-57.6, 42.2, cz], [-56.6, 38, cz], [-56.4, 26, cz], [-56.2, 11, cz]], 21, [0, 0, 1], towelM, { amp: .45, fr: 11 }); slab(-58, -56, cz - 10, cz + 10, 42.3, { lo: 9, soft: true });
 
   // ---------- 纸箱：开口背对床，能躲手电 ----------
@@ -138,7 +138,7 @@ if(gl_FrontFacing)diffuseColor.rgb=vec3(.42,.44,.46);float bd=length((vB-vec3(-1
     });
   }
   const TB = { x: 20, z: -140 }; { const g = group(room, TB.x, 0, TB.z); box(24, 9, 13, std('#e8b7a0', { roughness: .7 }), g, 0, 4.5, 0, .4); box(12, .1, 4, M.black, g, 0, 9, 0, .04); slab(TB.x - 12, TB.x + 12, TB.z - 6.5, TB.z + 6.5, 9, { snd: 'paper' }); }
-  const tisM = std('#fffdf8', { roughness: 1, side: T.DoubleSide }), tisS = [0, 1, 2].map(i => { const m = drape([[TB.x + (i - 1) * 2, 9, TB.z], [TB.x + (i - 1) * 3, 13.6 - i, TB.z + 1.5], [TB.x + (i - 1) * 4, 11.4, TB.z + 5.6], [TB.x + (i - 1) * 4.5, 4.4 - i * .5, TB.z + 8]], 7, [1, 0, .1 * (i - 1)], tisM, { amp: .6, fr: 8 }); return m; });
+  const tisM = std('#fffdf8', { roughness: 1, side: T.DoubleSide }), tisS = [0, 1, 2].map(i => { const m = drape([[TB.x + (i - 1) * 2, 9, TB.z], [TB.x + (i - 1) * 3, 13.6 - i, TB.z + 1.5], [TB.x + (i - 1) * 4, 11.2, TB.z + 7.1], [TB.x + (i - 1) * 4.5, 4.4 - i * .5, TB.z + 8.8]], 7, [1, 0, .1 * (i - 1)], tisM, { amp: .6, fr: 8 }); return m; });
   const tissue = n => tisS.forEach((m, i) => m.visible = i < n);
 
   // ---------- 漫画堆：一级一级通到大花盆 ----------
@@ -148,7 +148,7 @@ if(gl_FrontFacing)diffuseColor.rgb=vec3(.42,.44,.46);float bd=length((vB-vec3(-1
   // ---------- 床：毯子拖到地上，床面就是丘陵 ----------
   const quiltTop = raster(bed, { lo: 24, soft: true }), blM = solid({ color: col('#d98f78'), roughness: 1, side: T.DoubleSide }, `float s=147.4-vO.x-vO.y,z=vO.z+10.;vec2 g=vec2(z*1.05,s*1.25);float cx=abs(fract(g.x)-.5)*2.,v=abs(fract(g.y+cx*.55)-.5)*2.;float st=smoothstep(1.,.25,v)*smoothstep(1.,.55,cx);K=mix(K,vec3(.93,.86,.74),max(smoothstep(.1,-.1,abs(s-6.)-1.2),max(smoothstep(.1,-.1,abs(s-78.)-1.2),smoothstep(.1,-.1,abs(s-73.5)-.6))));K*=.62+.44*st;hgt=st*.16;`); // 粗针织，一针一针看得见
   { const fr = (x, y, d) => mesh(Sculpt.mesh(Array.from({ length: 22 }, (_, i) => { const z = -23.4 + i * 1.275, a = Math.sin(i * 5.1) * .7; return Sculpt.C([x, y, z], [x + d * (3 + Math.sin(i * 3.7) * .5), y - (y > 5 ? .5 : .25), z + a], .34, .24, '#fff', { k: .1 }); }), { s: .2, k: .1 }), solid({ color: col('#efe0c6'), roughness: 1 }, 'K*=.8+.24*vn(vO*vec3(1.,6.,6.));'), room); fr(54.8, .7, -1); fr(89.6, 58.2, 1); } // 两头的流苏
-  drape([[90, 58, -10], [80, 57.4, -10], [70, 56.6, -10], [63.6, 53.4, -10], [62, 40, -10], [61.7, 14, -10], [61, 2, -10], [54.6, .7, -10]], 28, [0, 0, 1], blM, { amp: .7, fr: 11, th: .3 }); slab(61.6, 67.5, -23, 3, 54.4, { soft: true });
+  drape([[90, 58, -10], [80, 57.4, -10], [70, 56.6, -10], [62.9, 53.6, -10], [60.6, 42, -10], [59.9, 14, -10], [59.4, 2.4, -10], [54.2, .7, -10]], 28, [0, 0, 1], blM, { amp: .7, fr: 11, th: .3 }); slab(61.6, 67.5, -23, 3, 54.4, { soft: true });
   const cush = Wear.pillow(15.5, 15.5, 5.4, Wear.fabric({ color: col('#dca04a') }, Wear.KN.knit.replace(/vO/g, 'vO.xzy')), { pipe: std('#f1e4cb', { roughness: 1 }), button: true, dent: (x, z) => 2.2 * Math.exp(-(x * x + z * z) / 26) }); room.add(cush); cush.position.set(97, 61.5, 20); cush.rotation.order = 'YXZ'; cush.rotation.y = -1.1; cush.rotation.x = .5; raster(cush, { lo: 52, soft: true });
   /* 《仓鼠饲养入门》。床头摊开的这本也是从床跳到床头柜的一级台阶；她手里举着的是同一本（magP）。
      翻开的两页只靠画就看得懂：从头顶上抓是错的，从旁边慢慢伸过来才对。便利贴按天数变多，最多七张。 */
@@ -167,7 +167,7 @@ if(gl_FrontFacing)diffuseColor.rgb=vec3(.42,.44,.46);float bd=length((vB-vec3(-1
   const camP = group(scene), ledM = new T.MeshBasicMaterial({ color: 0x8a8577, fog: false }), led = on => ledM.color.setScalar(on ? 9 : .5); { // 手机：背面朝 +z，对着你
     box(7.2, 14.6, .8, M.black, camP, 0, 0, 0, .35); box(3.3, 3.6, .3, std('#2c2c34', { roughness: .35 }), camP, 1.5, 5, .5, .14); const ln = std('#0c0e18', { roughness: .08 }), rg = std('#8d8f9c', { roughness: .3 }); [[.8, 5.7], [.8, 4.2]].forEach(([x, y]) => { const c = mesh(new T.CylinderGeometry(.66, .66, .3, 22).rotateX(Math.PI / 2), rg, camP, x, y, .74); mesh(new T.CylinderGeometry(.5, .5, .06, 22).rotateX(Math.PI / 2), ln, c, 0, 0, .16); }); mesh(new T.CylinderGeometry(.3, .3, .1, 14).rotateX(Math.PI / 2), ledM, camP, 2.3, 5, .68); camP.visible = false; led(0); }
   const cupP = group(scene), stickP = group(scene); { const w = std('#f3efe4', { roughness: .5 }), r = std('#d4553f', { roughness: .5 }), s = std('#b98a5a', { roughness: .6 }), n = std('#f2dca4', { roughness: .6 }); mesh(new T.CylinderGeometry(4.9, 3.7, 9.6, 30), w, cupP, 0, 0, 0); mesh(new T.CylinderGeometry(4.62, 4.12, 3.6, 30, 1, true), r, cupP, 0, .6, 0); mesh(new T.TorusGeometry(4.9, .32, 8, 30).rotateX(Math.PI / 2), w, cupP, 0, 4.8, 0); mesh(new T.CylinderGeometry(4.5, 4.5, .1, 26), n, cupP, 0, 4.85, 0);
-    [-1, 1].forEach(q => { const m = mesh(new T.CylinderGeometry(.34, .2, 21, 8).rotateX(-Math.PI / 2), s, stickP, q * .55, 0, 5); m.rotation.y = q * -.03; }); [-.7, 0, .7].forEach((q, i) => mesh(new T.TubeGeometry(new T.CatmullRomCurve3([0, 1, 2, 3, 4].map(j => new T.Vector3(q + Math.sin(j * 2 + i) * .3, .4 - j * 1.5, 14 + Math.cos(j * 1.7 + i) * .35))), 12, .26, 6), n, stickP, 0, 0, 0)); cupP.visible = stickP.visible = false; }
+    [-1, 1].forEach(q => { const m = mesh(new T.CylinderGeometry(.32, .2, 16.5, 8).rotateX(-Math.PI / 2), s, stickP, q * .55, 0, 7.25); m.rotation.y = q * -.03; }); [-.7, 0, .7].forEach((q, i) => mesh(new T.TubeGeometry(new T.CatmullRomCurve3([0, 1, 2, 3, 4].map(j => new T.Vector3(q + Math.sin(j * 2 + i) * .3, .4 - j * 1.5, 14 + Math.cos(j * 1.7 + i) * .35))), 12, .26, 6), n, stickP, 0, 0, 0)); cupP.visible = stickP.visible = false; }
   const tuckS = [raster(World.tuck, { lo: 50, soft: true }), disc(124, -126, 11.5, 90, { lo: 50 })], abed = on => tuckS.forEach(s => s.on = on); abed(false); // 她睡着时，胸口鼓起一座小山，头是绕不过去的
   // 床头柜（手机的桌面：她给你拍过照以后，就是你那张拍糊了的大脸）
   const NY = 47.6; disc(57, -143, 6, NY + 20, { lo: NY }); raster(clock, { lo: NY }); plate(53, NY, -131, 4.8);

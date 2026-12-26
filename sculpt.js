@@ -3,6 +3,8 @@
    solid() ：纹理直接长在物体内部（木纹、年轮、陶土），切到哪面都对得上。
    furry() ：一层层往外长的绒毛壳，近看是真的一根根毛。 */
 const T = THREE;
+/* 光几乎贴着面擦过去时，影子的边会拉成一级一级的台阶（夜里积木侧面那道影子就是）。擦得越平，直射光收得越干净，台阶就看不见了 */
+{ const k = 'float dotNL = saturate( dot( geometry.normal, directLight.direction ) );', c = T.ShaderChunk.lights_physical_pars_fragment; if (!c.includes(k)) console.warn('dotNL'); T.ShaderChunk.lights_physical_pars_fragment = c.replace(k, k + '\n\tdotNL *= smoothstep( 0., .2, dotNL );'); }
 const TAU = Math.PI * 2;
 const rnd = (a, b) => a + Math.random() * (b - a);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -105,6 +107,8 @@ const LIFTC = { value: new T.Color(1.05, .95, .82) }; // 给毛提亮用的颜�
 /* 夜里调色会把暗处的颜色抽走，可吃的是玩家要找的东西，灰成一团就认不出是奶酪还是石头。
    所以吃的也用 alpha .5 跟调色打招呼（少抽一点），再提一点自己的本色。不发光，只是"认得出" */
 const FOODL = { value: 0 }, keepCol = m => { const old = m.onBeforeCompile, key = m.customProgramCacheKey.call(m); m.onBeforeCompile = (s, r) => { old && old.call(m, s, r); s.uniforms.uFood = FOODL; s.fragmentShader = 'uniform float uFood;\n' + s.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\ngl_FragColor.rgb+=diffuseColor.rgb*uFood*(.6+.4*normal.y);gl_FragColor.a=.5;'); }; m.customProgramCacheKey = () => key + '|food'; return m; };
+const softShade = s => { const k = 'directLight.color *= all( bvec2( directLight.visible, receiveShadow ) ) ? getShadow( directionalShadowMap[ i ]', c = T.ShaderChunk.lights_fragment_begin, i = c.indexOf(k), j = c.indexOf(': 1.0;', i); if (i < 0 || j < 0) { console.warn('softShade'); return; } const e = c.slice(i + 21, j + 5); s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_begin>', () => c.slice(0, i) + 'directLight.color *= .5 + .5 * (' + e + ');' + c.slice(j + 6)); }; // 仓鼠身上的影子只收一半：笼顶横梁的影子落在背上，太重就像多长了一条背纹
+const SUNK = { value: 1 }, SELFK = { value: .6 }; // 仓鼠自己受的直射光打个折：屋子可以晒得发亮，它的毛色要留住
 function strands(geo, { n = 40000, w = .036, seg = LITE ? 3 : 5, clump = .34, gather = .62, up = .55, lie = 1.05, fall = [0, -.45, 1], pre = 'vec3 fd(vec3 p){return p;}', root = '', floor = '', uniforms = {}, lift = { value: 0 }, dens, flow = { value: new T.Vector3() }, gloss = 1, rad = 0, lod = 2.2, least = .14, bone, mine }) {
   const P = geo.attributes.position.array, N = geo.attributes.normal.array, K = geo.attributes.color.array, F = geo.attributes.fur.array, M = geo.attributes.comb?.array, I = geo.index.array, tn = I.length / 3, cum = new Float64Array(tn + 1);
   let seed = 9; const R = () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; // 自己的随机数：每次打开长得都一样
@@ -137,7 +141,7 @@ function strands(geo, { n = 40000, w = .036, seg = LITE ? 3 : 5, clump = .34, ga
   const att = [['iP', iP, 3], ['iN', iN, 3], ['iM', iM, 3], ['iC', iC, 3], ['iK', iK, 3], ['iR', iR, 4]].concat(bone ? skinAttr(iP, n, bone).map((a, i) => [['iBI', 'iBW'][i], a, 4]) : []).map(([k, a, z]) => [k, new T.InstancedBufferAttribute(a, z)]), vb = new T.Float32BufferAttribute(vp, 3), ib = new T.Uint16BufferAttribute(ix, 1);
   const m = new T.MeshStandardMaterial({ roughness: .8, envMapIntensity: .22 }), px = { value: new T.Vector2(.001, 1) }, mid = new T.Vector3(); if (rad) { geo.computeBoundingSphere(); mid.copy(geo.boundingSphere.center); }
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, uniforms, { uPx: px, uFlow: flow, uLift: lift, uLiC: LIFTC });
+    Object.assign(s.uniforms, uniforms, { uPx: px, uFlow: flow, uLift: lift, uLiC: LIFTC, uSun: SUNK, uSelf: SELFK });
     s.vertexShader = `attribute vec3 iP,iN,iM,iC,iK;attribute vec4 iR;uniform vec2 uPx;uniform vec3 uFlow;varying float vPx;varying vec3 vC,vT;varying vec4 vS;\n` + pre + '\n' + s.vertexShader
       .replace('#include <beginnormal_vertex>', `float ht=position.y,fu=iR.x,uf=mix(.42,1.,smoothstep(.12,.45,iR.x));vec3 ro=iP,hc=iC,nI=iN,mI=iM,kI=iK;${root}
         #define CUR(t) (ro+fu*(nI*uf*(t*(1.-.45*t)*${(up / .55).toFixed(3)}-.03)+mI*(t*t*.76+t*.24)*${lie.toFixed(3)})+kI*(t*sqrt(t)))
@@ -145,20 +149,21 @@ function strands(geo, { n = 40000, w = .036, seg = LITE ? 3 : 5, clump = .34, ga
         vec3 objectNormal=normalize(nn-kI*(.9*ht/${clump.toFixed(3)})+mI*.25*ht);`)
       .replace('#include <begin_vertex>', `vec3 transformed=pA;${floor}vC=hc;vS=vec4(ht,iR.y,iR.z,fu);vT=(modelViewMatrix*vec4(pB-pA,0.)).xyz;`)
       .replace('#include <project_vertex>', `vec4 mvPosition=modelViewMatrix*vec4(transformed,1.);${rad ? `float lw=pow(clamp(${(w / lod).toFixed(5)}/(max(.5,distance(cameraPosition,(modelMatrix*vec4(${mid.x.toFixed(2)},${mid.y.toFixed(2)},${mid.z.toFixed(2)},1.)).xyz)-${rad.toFixed(2)})*uPx.x),${least.toFixed(2)},1.),-.85);` : ''}{vec3 sd=cross(normalize(vT),normalize(mvPosition.xyz));float l=length(sd),pw=-mvPosition.z*uPx.x;vPx=1.-smoothstep(1.2,3.5,${w.toFixed(4)}/pw);float hw=${(w / 2).toFixed(4)}*iR.w*${rad ? 'lw*' : ''}uPx.y*(ht<.35?.8+.57*ht:1.);hw=max(hw*(1.-.75*max(0.,ht-.35)/.65),pw*(.8-.35*ht));mvPosition.xyz+=sd/max(l,.15)*position.x*hw;}gl_Position=projectionMatrix*mvPosition;`);
-    s.fragmentShader = `varying vec3 vC,vT;varying vec4 vS;varying float vPx;uniform float uLift;uniform vec3 uLiC;\n` + s.fragmentShader
+    if (lift.self) softShade(s);
+    s.fragmentShader = `varying vec3 vC,vT;varying vec4 vS;varying float vPx;uniform float uLift,uSun,uSelf;uniform vec3 uLiC;\n` + s.fragmentShader
       .replace('#include <normal_fragment_begin>', 'float faceDirection=1.;vec3 normal=normalize(vNormal);vec3 geometryNormal=normal;')
       .replace('#include <color_fragment>', `float t=vS.x,sh=smoothstep(.12,.75,vS.w),rt=mix(1.,mix(.46+.34*dot(vC,vec3(.3,.5,.2)),1.08,smoothstep(0.,.7,t)),sh);rt=mix(rt,1.02,vPx*sh*.45);diffuseColor.rgb=vC*(.96+.2*(vS.y-.5)*(1.-vPx*.7))*(1.+.2*(vS.z-.5))*rt; /* vPx：毛细到接近一个像素时，深浅差收一收，不然走动时会沙沙地闪 */diffuseColor.rgb*=mix(vec3(1.),vec3(1.06,.94,.82),(1.-t)*sh);`)
       .replace('#include <lights_physical_pars_fragment>', `#include <lights_physical_pars_fragment>
 vec3 hairS(vec3 T,vec3 N,vec3 V,vec3 L,vec3 alb){vec3 h=normalize(L+V);float j=(vS.y-.5)*.22,a=dot(normalize(T+N*(j-.1)),h),b=dot(normalize(T+N*(j+.16)),h);float p=pow(max(0.,1.-a*a),42.),q=pow(max(0.,1.-b*b),9.);return (vec3(.16)*p+alb*.42*q)*smoothstep(.1,.7,vS.x)${gloss === 1 ? '' : '*' + gloss.toFixed(2)};}
-void RE_Hair(const in IncidentLight directLight,const in GeometricContext geometry,const in PhysicalMaterial material,inout ReflectedLight reflectedLight){vec3 L=directLight.direction,T=normalize(vT);float nl=dot(geometry.normal,L),d=clamp((nl+.3)/1.3,0.,1.);d*=d;
-  reflectedLight.directDiffuse+=directLight.color*material.diffuseColor*d;reflectedLight.directSpecular+=directLight.color*hairS(T,geometry.normal,geometry.viewDir,L,material.diffuseColor)*smoothstep(-.1,.5,nl);
-  reflectedLight.directDiffuse+=directLight.color*material.diffuseColor*vS.x*vS.x*pow(max(0.,-dot(geometry.viewDir,L)),4.)*.9;}
+void RE_Hair(const in IncidentLight directLight,const in GeometricContext geometry,const in PhysicalMaterial material,inout ReflectedLight reflectedLight){vec3 L=directLight.direction,C=directLight.color${lift.self ? '*uSelf' : ''},T=normalize(vT);float nl=dot(geometry.normal,L),d=clamp((nl+.3)/1.3,0.,1.);d*=d;{float k=smoothstep(.12,.75,vS.w)*(1.-.45*vPx)*uSun;d*=mix(1.,mix(.34+.3*max(0.,nl),1.,smoothstep(.05,.9,vS.x+.22*(vS.y-.5)+.3*(vS.z-.5))),k);} /* 直射光照不进毛根：同一束里高的毛挡住低的。没有这一层，太阳一晒整片毛就平得像黄油 */
+  reflectedLight.directDiffuse+=C*material.diffuseColor*d;reflectedLight.directSpecular+=C*hairS(T,geometry.normal,geometry.viewDir,L,material.diffuseColor)*smoothstep(-.1,.5,nl);
+  reflectedLight.directDiffuse+=C*material.diffuseColor*vS.x*vS.x*pow(max(0.,-dot(geometry.viewDir,L)),4.)*.9;}
 #undef RE_Direct
 #define RE_Direct RE_Hair`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
 {vec3 up=normalize((viewMatrix*vec4(.25,1.,.1,0.)).xyz+geometry.normal*.35);reflectedLight.indirectSpecular+=irradiance*RECIPROCAL_PI*1.5*hairS(normalize(vT),geometry.normal,geometry.viewDir,up,material.diffuseColor);
 float rm=pow(1.-abs(dot(geometry.normal,geometry.viewDir)),2.6);reflectedLight.indirectDiffuse*=1.+rm*.55*vS.x*sh;}`)
-      .replace('#include <dithering_fragment>', '#include <dithering_fragment>\ngl_FragColor.rgb+=diffuseColor.rgb*uLift*uLiC*(.55+.45*normal.y);' + (lift.self ? 'gl_FragColor.a=.5;' : ''));
+      .replace('#include <dithering_fragment>', '#include <dithering_fragment>\ngl_FragColor.rgb+=diffuseColor.rgb*uLift*uLiC*(.55+.45*normal.y);' + (lift.self ? '{float e=pow(1.-abs(dot(normal,normalize(vViewPosition))),2.4);gl_FragColor.rgb+=(diffuseColor.rgb*.7+.18)*uLiC*uLift*e*vS.x*(1.+.7*normal.y)*2.6*smoothstep(0.,.3,uLiC.b-uLiC.r);} /* 夜里：毛边一圈月光，背对着镜头也看得出是一团毛 */' : '') + (lift.self ? 'gl_FragColor.a=.5;' : ''));
   };
   const id = (lift.self ? 'S' : '') + pre + root + floor + [w, clump, up, lie, gloss, rad, lod, least, ...(rad ? mid.toArray() : [])].join(); m.customProgramCacheKey = () => 'strand' + id;
   m.side = T.DoubleSide; const v0 = new T.Vector3();
@@ -181,7 +186,7 @@ function skinAttr(P, n, bone) {
 // 小件（爪子、腮帮子）：一层压暗的皮 + 毛丝
 function furred(geo, o) {
   const g = new T.Group(), m = new T.MeshStandardMaterial({ vertexColors: true, roughness: .8, envMapIntensity: .25 });
-  m.onBeforeCompile = s => { s.vertexShader = 'attribute float fur;varying float vF;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvF=fur;'); s.fragmentShader = 'varying float vF;\n' + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb*=mix(vec3(1.),vec3(.6,.54,.47)+.34*dot(vColor,vec3(.33)),smoothstep(.02,.2,vF));'); }; m.customProgramCacheKey = () => 'furred';
+  m.onBeforeCompile = s => { if (o.lift) { s.uniforms.uLift = o.lift; s.uniforms.uLiC = LIFTC; } s.vertexShader = 'attribute float fur;varying float vF;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvF=fur;'); s.fragmentShader = 'varying float vF;\n' + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb*=mix(vec3(1.),vec3(.6,.54,.47)+.34*dot(vColor,vec3(.33)),smoothstep(.02,.2,vF));'); if (o.lift) s.fragmentShader = 'uniform float uLift;uniform vec3 uLiC;\n' + s.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\ngl_FragColor.rgb+=diffuseColor.rgb*uLift*uLiC*(.55+.45*normalize(normal).y);gl_FragColor.a=.5;'); /* 光着的脚趾和毛一起提亮，不然夜里粉脚趾是黑的 */ }; m.customProgramCacheKey = () => 'furred' + !!o.lift;
   const q = new T.Mesh(geo, m); q.castShadow = q.receiveShadow = true; g.add(q); const F = geo.attributes.fur; if (o.len) for (let i = 0; i < F.count; i++) F.setX(i, F.getX(i) * o.len); g.add(strands(geo, o)); return g;
 }
 

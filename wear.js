@@ -14,7 +14,7 @@ const Wear = (() => {
   function tube(pts, S, { up = [0, 1, 0], nu = 60, nv = 40, e = 2, wr, open = [0, 0], floor = -1e9, tight = false, slit } = {}) { // slit(l)：正面从领口往下开的衩，离领口 l 厘米处左右各张开多少弧度。接缝挪到正面，开衩以下自然合上
     const cv = new T.CatmullRomCurve3(pts.map(p => V(...p)), false, tight ? 'chordal' : 'centripetal'), L = cv.getLength(), sec = prof(S), U = V(...up), R = [];
     const at = (u, k, dl, ln) => { const t = clamp(u, 0, 1), P = cv.getPointAt(t), D = cv.getTangentAt(t).normalize(), A = V().crossVectors(U, D).normalize(), N = V().crossVectors(D, A), [w, h] = sec(t); R.push({ P: P.addScaledVector(D, dl), A, N, w: w * k, h: h * k, l: t * L + dl, u: t, ln }); };
-    const end = (u, sg, d) => { const o = [], q = sec(u); if (d) { for (let i = 0; i <= 5; i++) o.push([clamp(u - sg * d / L * i / 5, 0, 1), i ? .9 : .95, 0, 1]); } else { const r = Math.min(...q); for (let i = 1; i <= 7; i++) { const a = i / 7 * Math.PI / 2; o.push([u, Math.max(.001, Math.cos(a)), sg * Math.sin(a) * r * .9, 0]); } } return o; };
+    const end = (u, sg, d) => { const o = [], q = sec(u); if (d) { const m = Math.max(5, Math.ceil(d / .55)); /* 里子要和面子一样密：隔得太稀，会从褶子凹下去的地方戳出来，看着像破了个洞 */ for (let i = 0; i <= m; i++) o.push([clamp(u - sg * d / L * i / m, 0, 1), i ? .88 : .95, 0, 1]); } else { const r = Math.min(...q); for (let i = 1; i <= 7; i++) { const a = i / 7 * Math.PI / 2; o.push([u, Math.max(.001, Math.cos(a)), sg * Math.sin(a) * r * .9, 0]); } } return o; };
     end(0, -1, open[0]).reverse().forEach(q => at(...q)); for (let j = 0; j <= nu; j++) at(j / nu, 1, 0, 0); end(1, 1, open[1]).forEach(q => at(...q));
     const n = nv + 1, P = [], Q = [], I = [], pw = v => Math.sign(v) * Math.pow(Math.abs(v), 2 / e), p = V(); R.forEach((r, j) => { for (let i = 0; i <= nv; i++) { const sl = slit ? slit(r.l) : 0, a = slit ? Math.PI / 2 + sl + i / nv * (TAU - 2 * sl) : i / nv * TAU, c = pw(Math.cos(a)), s = pw(Math.sin(a)), k = wr ? wr(r.l, a, r.u) : 0; p.copy(r.P).addScaledVector(r.A, c * r.w + Math.cos(a) * k).addScaledVector(r.N, s * r.h + Math.sin(a) * k); P.push(p.x, Math.max(floor + r.ln * .1, p.y), p.z); Q.push(r.l, slit ? a / TAU : i / nv, r.ln); if (j < R.length - 1 && i < nv) { const o = j * n + i; I.push(o, o + 1, o + n, o + n, o + 1, o + n + 1); } } });
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('cu', new T.Float32BufferAttribute(Q, 3)); g.setIndex(I); g.computeVertexNormals(); const N = g.attributes.normal; for (let j = 0; j < R.length; j++) { if (slit && slit(R[j].l) > .001) continue; const a = j * n, b = a + nv; p.set(N.getX(a) + N.getX(b), N.getY(a) + N.getY(b), N.getZ(a) + N.getZ(b)).normalize(); N.setXYZ(a, p.x, p.y, p.z); N.setXYZ(b, p.x, p.y, p.z); } g.L = L; return g;
@@ -52,9 +52,9 @@ const Wear = (() => {
 
   // ---------- 牛仔裤：背面朝上摊在地上 ----------
   function jeans() {
-    const g = new T.Group(), H = 65, OR = v3('#d98a3c'), IN = v3('#4d6f9c');
-    const denim = ex => `float r=vC.y*34.;K*=.93+.07*ln((vC.x+r)*26.)+.05*ln((vC.x-r*.6)*31.);K*=.86+.2*fbm(vO*.35);float st=0.;${ex}K=mix(K,${OR},st*.9);hgt+=st*.03+.006*ln((vC.x+r)*26.);`;
-    const legM = lumpy(fabric({ color: col('#4d6f9c'), roughness: .95 }, denim(`
+    const g = new T.Group(), H = 65, OR = v3('#d98a3c'), IN = v3('#53709a');
+    const denim = ex => `float r=vC.y*34.;K*=.95+.06*ln((vC.x+r)*46.)+.04*ln((vC.x-r*.6)*53.);K*=.86+.2*fbm(vO*.35);float st=0.;${ex}K=mix(K,${OR},st*.9);hgt+=st*.03+.0016*ln((vC.x+r)*46.);`;
+    const legM = lumpy(fabric({ color: col('#53709a'), roughness: .95 }, denim(`
       float top=smoothstep(.1,.8,vON.y),L=${H.toFixed(1)};K=mix(K,K*1.5+.03,top*.55*smoothstep(8.,22.,vC.x)*smoothstep(62.,46.,vC.x)*(.55+.6*vn(vec3(vC.x*.5,vC.y*9.,1.)))); // 大腿和膝盖磨白
       float sd=min(abs(vC.y-.5),min(vC.y,1.-vC.y))*34.;hgt-=smoothstep(.22,.0,sd)*.09;K*=1.-.3*smoothstep(.16,.0,sd);K*=1.+.22*smoothstep(1.,.2,sd)*(.5+.5*sin(vC.x*3.));
       float hm=L-vC.x;hgt+=smoothstep(2.1,1.95,hm)*.09;st=max(st,sew(hm-1.75,r));K*=1.+.3*smoothstep(.7,.0,hm);
@@ -64,9 +64,9 @@ const Wear = (() => {
     mk(tube([[30, 2.6, 4.9], [20, 3, 5], [8, 2.9, 5.6], [-8, 2.7, 7.6], [-22, 2.3, 8], [-34.5, 1.9, 10.4]], legS, { nu: 120, nv: 56, e: 2.7, wr: wr(0), open: [5, 7], floor: .12 }), legM, g);
     mk(tube([[30, 2.6, -4.9], [20, 3, -5], [8, 2.9, -5.6], [-7, 3, -8.6], [-19, 2.6, -8.6], [-29, 2, -12.4]], legS, { nu: 120, nv: 56, e: 2.7, wr: wr(2.1), open: [5, 7], floor: .12 }), legM, g);
     // 裤腰是另缝的一圈，往上撑开一点，看得见里面
-    const bandM = lumpy(fabric({ color: col('#4d6f9c'), roughness: .95 }, denim(`st=max(st,max(sew(vC.x-.35,vC.y*64.),sew(vC.x-3.1,vC.y*64.)));K*=1.04;hgt+=.04;`)));
+    const bandM = lumpy(fabric({ color: col('#53709a'), roughness: .95 }, denim(`st=max(st,max(sew(vC.x-.35,vC.y*64.),sew(vC.x-3.1,vC.y*64.)));K*=1.04;hgt+=.04;`)));
     mk(tube([[28.6, 2.95, 0], [30.4, 3.05, 0], [32.2, 3.2, 0]], [[0, 11.25, 2.95], [1, 11.1, 3.1]], { nu: 10, nv: 90, e: 3.3, open: [0, 3.2], floor: .1 }), bandM, g);
-    const loop = fabric({ color: col('#54779f') }, 'K*=.9+.1*ln(vO.x*30.);K=mix(K,' + OR + ',max(sew(abs(vO.z)-.36,vO.x),0.)*.9);'); [-8.6, -.2, 7.4].forEach(z => { const q = mk(plain(rbox(4.6, .42, 1.15, .18)), loop, g); q.position.set(30.4, 6.25 - Math.abs(z) * .035, z); });
+    const loop = fabric({ color: col('#61758f') }, 'K*=.9+.1*ln(vO.x*30.);K=mix(K,' + OR + ',max(sew(abs(vO.z)-.36,vO.x),0.)*.9);'); [-8.6, -.2, 7.4].forEach(z => { const q = mk(plain(rbox(4.6, .42, 1.15, .18)), loop, g); q.position.set(30.4, 6.25 - Math.abs(z) * .035, z); });
     const pt = mk(rbox(2.7, .3, 5, .12), solid({ color: col('#b9763f'), roughness: .55 }, 'float d=max(abs(vO.x)-1.05,abs(vO.z)-2.2);K*=.86+.24*fbm(vO*2.);K*=1.-.45*smoothstep(.09,.0,abs(d));float e=length(vO.xz*vec2(1.,.62));K*=1.-.4*smoothstep(.1,.0,abs(e-.62));hgt=-smoothstep(.09,.0,abs(d))*.04;'), g); pt.position.set(30.4, 6.12, 3.7); return g;
   }
 
@@ -74,7 +74,7 @@ const Wear = (() => {
   function sock(c, c2) {
     const g = tube([[-10, 1.35, .4], [-5, 1.3, 0], [.4, 1.35, .3], [3.6, 1.35, 2.4], [4.8, 1.3, 6.4], [5.6, 1.1, 11]], [[0, 2.65, 1.25], [.13, 2.5, 1.2], [.2, 2.7, 1.2], [.45, 2.75, 1.3], [.58, 3.1, 1.4], [.75, 2.6, 1.2], [.93, 2.45, 1.15], [1, 1.7, .95]], { nu: 80, nv: 44, e: 2.3, open: [4, 0], floor: .1, wr: (l, a) => Math.max(0, Math.sin(a)) * (.32 * bump(l, 10.5, 3.4) * (pleat(l * 1.5 + Math.cos(a)) - .5) + .16 * bump(l, 17, 3) * (pleat(l * 1.3 - Math.cos(a) * 1.4) - .5)) + (l < 3 ? .1 : 0) }), L = g.L.toFixed(1);
     return new T.Mesh(g, lumpy(fabric({ color: col(c) }, `vec3 A=${v3(c2)};float a=vC.y*6.2832;float cf=smoothstep(3.15,3.,vC.x);hgt+=cf*(.045*ln(a*20.)+.05);K*=mix(1.,.86+.16*ln(a*20.),cf);K=mix(K,A,smoothstep(.04,-.04,abs(vC.x-5.)-.55)+smoothstep(.04,-.04,abs(vC.x-6.9)-.55));
-      float to=smoothstep(-.05,.05,vC.x-(${L}-3.6));float he=smoothstep(.06,-.06,length(vec2((vC.x-12.8)*.42,min(vC.y,1.-vC.y)*17.-.0))-1.75);K=mix(K,A,max(to,he));hgt+=max(to,he)*.03;float kn=ln(a*30.);hgt+=(1.-cf)*(.012*kn+.01*ln(vC.x*22.));K*=.93+.05*kn+.06*vn(vO*5.);`)));
+      float to=smoothstep(-.05,.05,vC.x-(${L}-3.6));float he=smoothstep(.06,-.06,length(vec2((vC.x-12.8)*.42,min(vC.y,1.-vC.y)*17.-.0))-1.75);K=mix(K,A,max(to,he));hgt+=max(to,he)*.03;float kn=ln(a*30.);hgt+=(1.-cf)*(.005*kn*smoothstep(0.,4.5,${L}-vC.x)*(1.-.8*he)+.004*ln(vC.x*22.));/* 针脚只要一点点起伏：越往脚尖挤得越密，手电斜着一照会变成一道道黑条 */K*=.93+.05*kn+.06*vn(vO*5.);`)));
   }
 
   // ---------- 衣服堆：每件单独成形，压在一起 ----------

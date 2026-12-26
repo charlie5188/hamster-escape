@@ -47,24 +47,29 @@ const Sense = (() => {
      埋着的例外：它本来就看不见，香气要一直指到土面上。
    原型捷径：气味不受风和门缝影响，会穿过家具（被挡住的部分画得很淡）。 */
 const Nose = (() => {
-  const HO = 4, K = 2, M = 24, N = 54, calm = matchMedia('(prefers-reduced-motion: reduce)').matches, C = (x, a, b) => Math.min(b, Math.max(a, x)), sm = x => { x = C(x, 0, 1); return x * x * (3 - 2 * x); };
+  const HO = 4, K = 2, M = 24, SS = 3, SN = 44, N = 16, calm = matchMedia('(prefers-reduced-motion: reduce)').matches, C = (x, a, b) => Math.min(b, Math.max(a, x)), sm = x => { x = C(x, 0, 1); return x * x * (3 - 2 * x); };
   const KIND = { cheese: [190, '#ffd257'], cookie: [150, '#f4b273'], berry: [125, '#ff97a6'], peanut: [105, '#f2c787'], worm: [125, '#ffcf7a'], almond: [95, '#e9b28c'], sprout: [75, '#e6dc8e'], seed: [60, '#ff8a3d'], wind: [420, '#9fd4e6'] }; // 瓜子用暖橙：米色在米色的垫料上看不见，绿色又像毒气
   const sc = new T.Scene(), a = new T.Vector3(), b = new T.Vector3(), n0 = new T.Vector3(), slots = [], pt = Array.from({ length: M }, () => new T.Vector3());
   const U = { tD: { value: null }, nf: { value: new T.Vector2() }, res: { value: new T.Vector2() }, t: { value: 0 }, pj: { value: new T.Vector2() }, ho: { value: Array.from({ length: HO }, () => new T.Vector4()) }, hr: { value: new Array(HO).fill(3) } };
   for (let i = 0; i < K; i++) {
-    // 很多团软软的小雾，沿着同一条路慢慢飘向鼻尖。不用一整条带子：带子正对着你时会拧成一个尖
-    const g = new T.BufferGeometry(), uv = [], sr = [], ix = []; for (let j = 0; j < N; j++) { const r = Math.random(); [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(q => { uv.push(...q); sr.push(r); }); ix.push(j * 4, j * 4 + 1, j * 4 + 2, j * 4, j * 4 + 2, j * 4 + 3); }
-    for (const k of ['position', 'tan']) g.setAttribute(k, new T.BufferAttribute(new Float32Array(N * 12), 3)); g.setAttribute('v', new T.BufferAttribute(new Float32Array(N * 4), 1)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setAttribute('sr', new T.Float32BufferAttribute(sr, 1)); g.setIndex(ix);
+    /* 三根细细的烟丝，绕着同一条路松松地编在一起，往鼻尖流；里面夹着几粒慢慢飘的小亮点。
+       以前是五十几团大大的雾，颜色又暖，叠起来像地毯上着了火，经过仓鼠时还会糊在它脸上。细了以后一眼看得出是“闻到的一缕”，也不挡东西。
+       前面 SS*SN*2 个点是烟丝（sr 是 -1、-2、-3），后面每四个点是一粒亮点（sr 是 0–1 的随机数） */
+    const g = new T.BufferGeometry(), uv = [], sr = [], ix = [], S0 = SS * SN * 2; for (let a = 0; a < SS; a++) for (let j = 0; j < SN; j++) { uv.push(-1, 0, 1, 0); sr.push(-1 - a, -1 - a); if (j) { const q = (a * SN + j) * 2; ix.push(q - 2, q - 1, q + 1, q - 2, q + 1, q); } }
+    for (let j = 0; j < N; j++) { const r = Math.random(), q = S0 + j * 4; [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(q => { uv.push(...q); sr.push(r); }); ix.push(q, q + 1, q + 2, q, q + 2, q + 3); }
+    for (const k of ['position', 'tan']) g.setAttribute(k, new T.BufferAttribute(new Float32Array((S0 + N * 4) * 3), 3)); g.setAttribute('v', new T.BufferAttribute(new Float32Array(S0 + N * 4), 1)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setAttribute('sr', new T.Float32BufferAttribute(sr, 1)); g.setIndex(ix);
     const m = new T.Mesh(g, new T.ShaderMaterial({
       uniforms: { ...U, col: { value: new T.Color() }, al: { value: 0 }, open: { value: 1 }, sd: { value: i * 2.7 } }, transparent: true, depthTest: false, depthWrite: false,
       blending: T.CustomBlending, blendSrc: T.SrcAlphaFactor, blendDst: T.OneMinusSrcAlphaFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor, // 亮度存在 alpha 里给抗锯齿用，不能动
-      vertexShader: `attribute vec3 tan;attribute float v,sr;varying vec2 u;varying float z,w,r;void main(){u=uv;w=v;r=sr;vec4 p=modelViewMatrix*vec4(position,1.);vec2 k=(viewMatrix*vec4(tan,0.)).xy;float l=length(k);k=l>.001?k/l:vec2(1.,0.);
-        float s=(.45+1.9*v)*(.6+.8*sr);p.xy+=k*uv.x*s*(1.+l*2.2)+vec2(-k.y,k.x)*uv.y*s;z=-p.z;gl_Position=projectionMatrix*p;}`,
-      fragmentShader: `varying vec2 u;varying float z,w,r;uniform sampler2D tD;uniform vec2 nf,res;uniform float t,al,open;uniform vec3 col;uniform vec2 pj;uniform vec4 ho[${HO}];uniform float hr[${HO}];
-        void main(){float d=texture2D(tD,gl_FragCoord.xy/res).x*2.-1.;d=2.*nf.x*nf.y/(nf.y+nf.x-d*(nf.y-nf.x));
-          vec2 q=u;q.y+=.28*sin(q.x*3.+r*20.+t*.9);float s=max(0.,exp(-dot(q,q)*3.4)-.034)*(.72+.28*sin(q.y*9.+q.x*2.+r*40.));
-          float e=smoothstep(0.,.10,w)*(1.-smoothstep(mix(.86,.45,open),1.,w));vec2 sc=(gl_FragCoord.xy/res*2.-1.)*pj;for(int i=0;i<${HO};i++)e*=1.-ho[i].w*(1.-smoothstep(hr[i],hr[i]*2.4,length(sc*-ho[i].z-ho[i].xy)));
-          gl_FragColor=vec4(mix(col,vec3(1.),.10+.25*r*r),s*e*al*(.25+.75*r)*mix(.2,1.,smoothstep(-.5,2.,d-z)));}`
+      vertexShader: `attribute vec3 tan;attribute float v,sr;uniform vec2 res,pj;varying vec2 u;varying float z,w,r,th;void main(){u=uv;w=v;r=sr;vec4 p=modelViewMatrix*vec4(position,1.);vec2 k=(viewMatrix*vec4(tan,0.)).xy;float l=length(k);k=l>.001?k/l:vec2(1.,0.);z=-p.z;float px=2.*pj.y*max(z,.1)/res.y;th=1.;
+        if(sr<0.){float s=(.10+.34*v)*smoothstep(0.,.3,l),m=max(s,px*1.3);th=min(1.,s/m+.15)*smoothstep(.02,.3,l);p.xy+=vec2(-k.y,k.x)*uv.x*m;} /* 正对着镜头的那一截收细、淡掉，不然会拧成一个尖 */
+        else p.xy+=uv*max((.16+.2*sr)*(.7+.6*v),px*1.6);gl_Position=projectionMatrix*p;}`,
+      fragmentShader: `varying vec2 u;varying float z,w,r,th;uniform sampler2D tD;uniform vec2 nf,res;uniform float t,al,open,sd;uniform vec3 col;uniform vec2 pj;uniform vec4 ho[${HO}];uniform float hr[${HO}];
+        void main(){float d=texture2D(tD,gl_FragCoord.xy/res).x*2.-1.;d=2.*nf.x*nf.y/(nf.y+nf.x-d*(nf.y-nf.x));float s,c;
+          if(r<0.){float x=u.x*u.x;c=exp(-x*5.);s=(c*.75+exp(-x*1.6)*.25-.05)*(.38+.62*pow(.5+.5*sin(w*13.+t*2.6+r*2.1+sd),2.))*(r<-1.5?.62:1.)*th;c*=.35;} // 亮的一段一段往鼻尖流
+          else{float q=dot(u,u);c=exp(-q*7.);s=max(0.,exp(-q*3.2)-.04)*(.55+.45*sin(t*(1.6+r*1.8)+r*50.));c*=.7;}
+          float e=smoothstep(.03,.2,w)*(1.-smoothstep(mix(.86,.5,open),1.,w));vec2 sc=(gl_FragCoord.xy/res*2.-1.)*pj;for(int i=0;i<${HO};i++)e*=1.-ho[i].w*(1.-smoothstep(hr[i],hr[i]*2.4,length(sc*-ho[i].z-ho[i].xy)));
+          gl_FragColor=vec4(mix(col,vec3(1.,.98,.92),c+.12),s*e*al*mix(.07,1.,smoothstep(-.5,.6,d-z)));}`
     })); m.frustumCulled = false; m.visible = false; sc.add(m); slots.push({ m, q: null, on: 0, r: Array.from({ length: N }, () => [Math.random(), Math.random() - .5, Math.random() - .5, .75 + Math.random() * .5]) });
   }
   // foods：[{kind, m, off}]，lv：鼻子有多灵（0–1），k：鼠眼的程度。返回最香的那缕有多浓
@@ -80,9 +85,12 @@ const Nose = (() => {
       const near = o ? o.f.bury ? sm((o.d - 7) / 8) : sm((o.d - 9) / 13) : 0; s.on += ((o ? o.w * near : 0) - s.on) * Math.min(1, dt * (o ? 1.4 : 3)); const al = s.on * lv * k; top = Math.max(top, al); s.m.visible = !!s.q && al > .01; if (!s.m.visible) continue;
       const p = s.q.m.position, dx = p.x - px, dz = p.z - pz, d = Math.max(1, Math.hypot(dx, dz)), L = Math.min(d, 30 + 26 * lv), an = Math.atan2(-dx, -dz), rel = Math.atan2(Math.sin(an - yaw), Math.cos(an - yaw)), ey = py + C((p.y + 1 - py) * L / d, -L, L * .8), t = U.t.value, sd = s.m.material.uniforms.sd.value, u = s.m.material.uniforms; u.al.value = Math.min(.75, Math.sqrt(al) * .8) * (.5 + .5 * sm(L / 34)); u.open.value = d > L + 1 ? 1 : 0;
       for (let j = 0; j < M; j++) { const v = j / (M - 1), r = r0 + (L - r0) * v, w = yaw + rel * sm(v * 1.45), wb = Math.sin(v * 6 + t * 1.1 + sd) * 1.5 * v * (1 - v) * 2.4, g = sm(v * 3); pt[j].set(px - Math.sin(w) * r + Math.cos(w) * wb, py - 2.2 + (ey - py + 2.2) * v + Math.cos(v * 5 + t * .9 + sd) * 1.1 * v * (1 - v) * 3, pz - Math.cos(w) * r - Math.sin(w) * wb).lerp(n0, 1 - g); }
-      const { position: P, tan: Q, v: W } = s.m.geometry.attributes, flow = (calm ? 1 : 15) / Math.max(18, L);
-      for (let i = 0; i < N; i++) { const q = s.r[i], v = (((i + q[0]) / N - t * flow * q[3]) % 1 + 1) % 1, f = v * (M - 1), j = Math.min(M - 2, f | 0), sp = 1.2 + 4.2 * v; a.subVectors(pt[j + 1], pt[j]); b.copy(pt[j]).addScaledVector(a, f - j); a.normalize(); b.x += (q[1] * sp + Math.sin(t * 1.3 + q[0] * 40) * .5 * v); b.y += q[2] * sp * .8 + Math.cos(t * 1.1 + q[0] * 30) * .4 * v; b.z += q[1] * q[2] * 2 * sp;
-        for (let k = i * 4; k < i * 4 + 4; k++) { P.setXYZ(k, b.x, b.y, b.z); Q.setXYZ(k, a.x, a.y, a.z); W.setX(k, v); } } P.needsUpdate = Q.needsUpdate = W.needsUpdate = true;
+      const { position: P, tan: Q, v: W } = s.m.geometry.attributes, flow = (calm ? 1 : 11) / Math.max(18, L), at = v => { const f = C(v, 0, .9999) * (M - 1), j = f | 0; a.subVectors(pt[j + 1], pt[j]); b.copy(pt[j]).addScaledVector(a, f - j); a.normalize(); };
+      for (let h = 0, k = 0; h < SS; h++) for (let j = 0; j < SN; j++, k += 2) { const v = j / (SN - 1), ph = h * 2.094 + v * L * .16 - t * .8, A = (.12 + 1.25 * Math.sin(Math.min(1, v * 1.15) * Math.PI) ** .8 * .8 + .5 * v) * (1 + .25 * Math.sin(v * 9 + h * 3 + t * .5)); at(v); const hx = -a.z, hz = a.x, hl = Math.hypot(hx, hz) || 1, c = Math.cos(ph) * A; b.x += hx / hl * c; b.z += hz / hl * c; b.y += Math.sin(ph) * A * .6;
+        for (let q = k; q < k + 2; q++) { P.setXYZ(q, b.x, b.y, b.z); W.setX(q, v); } }
+      for (let h = 0; h < SS; h++) for (let j = 0; j < SN; j++) { const o = h * SN, p = (o + Math.max(0, j - 1)) * 2, n = (o + Math.min(SN - 1, j + 1)) * 2, k = (o + j) * 2; a.set(P.getX(n) - P.getX(p), P.getY(n) - P.getY(p), P.getZ(n) - P.getZ(p)).normalize(); Q.setXYZ(k, a.x, a.y, a.z); Q.setXYZ(k + 1, a.x, a.y, a.z); }
+      for (let i = 0; i < N; i++) { const q = s.r[i], v = (((i + q[0]) / N - t * flow * q[3]) % 1 + 1) % 1, sp = 1 + 2.6 * v; at(v); b.x += q[1] * sp + Math.sin(t * 1.3 + q[0] * 40) * .4 * v; b.y += q[2] * sp + Math.cos(t * 1.1 + q[0] * 30) * .4 * v; b.z += q[1] * q[2] * 2 * sp;
+        for (let k = SS * SN * 2 + i * 4, e = k + 4; k < e; k++) { P.setXYZ(k, b.x, b.y, b.z); Q.setXYZ(k, a.x, a.y, a.z); W.setX(k, v); } } P.needsUpdate = Q.needsUpdate = W.needsUpdate = true;
     }
     return top;
   }
