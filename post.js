@@ -48,6 +48,7 @@ const Post = (() => {
       if(hi-lo>.045){vec2 g=vec2(-((a+b)-(c+d)),(a+c)-(b+d));float r=1./(min(abs(g.x),abs(g.y))+max((a+b+c+d)*.03,.008));g=clamp(g*r,-8.,8.)*px;vec4 A1=.5*(texture2D(t,v-g*.1667)+texture2D(t,v+g*.1667)),B=A1*.5+.25*(texture2D(t,v-g*.5)+texture2D(t,v+g*.5));m=B.a<lo||B.a>hi?A1.rgb:B.rgb;}gl_FragColor=vec4(m,1.);}`, { t: null, px: new T.Vector2() });
   let R = []; const a = new T.Vector3(), b = new T.Vector3();
   const rt = (w, h, depth) => { const r = new T.WebGLRenderTarget(Math.max(1, w | 0), Math.max(1, h | 0), { type: depth === 3 ? T.UnsignedByteType : T.HalfFloatType, format: T.RGBAFormat, minFilter: T.LinearFilter, magFilter: T.LinearFilter, depthBuffer: depth === 1 || depth === 2, stencilBuffer: false }); if (depth === 2) { r.depthTexture = new T.DepthTexture(r.width, r.height); r.depthTexture.type = T.UnsignedIntType; } R.push(r); return r; };
+  const like = n => { const r = rt(n, n, 2); R.pop(); return r; }; // 和主画面同一种规格的方形画布，开场预热用（见 game.js 的 inch）
   let A, B, O, O2, S1, S2, L, q1, q2, e1, e2; const gloss = { value: 0 };
   function size(w, h) { R.forEach(r => { r.depthTexture?.dispose(); r.dispose(); }); R = []; A = rt(w, h, 2); B = rt(w, h, 1); O = rt(w / 2, h / 2); O2 = rt(w / 2, h / 2); S1 = rt(w / 2, h / 2); S2 = rt(w / 2, h / 2); L = rt(w, h, 3); q1 = rt(w / 4, h / 4); q2 = rt(w / 4, h / 4); e1 = rt(w / 12, h / 12); e2 = rt(w / 12, h / 12); }
   function run(ren, m, to) { quad.material = m; ren.setRenderTarget(to); ren.render(sc, cam); }
@@ -64,5 +65,5 @@ const Post = (() => {
     fin.uniforms.t.value = B.texture; fin.uniforms.q.value = q2.texture; fin.uniforms.e.value = e2.texture; run(ren, fin, L); for (const f of api.over) f(ren, L, camera, A.depthTexture); aa.uniforms.t.value = L.texture; aa.uniforms.px.value.set(1 / w, 1 / h); run(ren, aa, null);
   }
   // over：调完色之后再画的东西（香气、自己的脚印）。所以它不会被近视糊掉，色盲模式也不会把它变灰
-  const api = { size, render, fin, mix, gloss, over: [] }; return api;
+  const api = { size, like, render, fin, mix, gloss, over: [] }; return api;
 })();

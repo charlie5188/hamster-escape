@@ -98,11 +98,14 @@ function furry(geo, { len = .3, den = 9, n = LITE ? 9 : 16, droop = .35, tint = 
    3. 顺毛的光泽。高光是沿着毛的方向拉出来的一道带子，不是一个圆点（hairS，Kajiya-Kay 的做法）；逆光时毛梢透亮。
    geo 要带 normal、color、fur（毛长）；comb（倒向）没有就按 fall 算。fd 是 glsl 里的变形函数，毛和身体走同一个，所以怎么压扁拉长都不脱开。
    rad：东西的半径，给了就按「离表面多远」来减毛，看不见时整件不画，还能用 userData.twin() 再出一份（共用毛的数据，拖鞋左右脚、地毯一块块都靠它）。gloss：光泽，羊毛和毛绒布比真毛哑。 */
+/* 画质档位给毛打的折扣（game.js 的 grade 来改）：fur 是地毯、拖鞋、苔藓这些，mine 是仓鼠自己。
+   玩家一直盯着仓鼠看，所以它最后才减，而且只减一点点；少画的部分把每根画粗补回来 */
+const THIN = { fur: 1, mine: 1 };
 const LIFTC = { value: new T.Color(1.05, .95, .82) }; // 给毛提亮用的颜色：白天偏暖，夜里换成月光的冷色，不然它在暗处像自己会发橙光
 /* 夜里调色会把暗处的颜色抽走，可吃的是玩家要找的东西，灰成一团就认不出是奶酪还是石头。
    所以吃的也用 alpha .5 跟调色打招呼（少抽一点），再提一点自己的本色。不发光，只是"认得出" */
 const FOODL = { value: 0 }, keepCol = m => { const old = m.onBeforeCompile, key = m.customProgramCacheKey.call(m); m.onBeforeCompile = (s, r) => { old && old.call(m, s, r); s.uniforms.uFood = FOODL; s.fragmentShader = 'uniform float uFood;\n' + s.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\ngl_FragColor.rgb+=diffuseColor.rgb*uFood*(.6+.4*normal.y);gl_FragColor.a=.5;'); }; m.customProgramCacheKey = () => key + '|food'; return m; };
-function strands(geo, { n = 40000, w = .036, seg = LITE ? 3 : 5, clump = .34, gather = .62, up = .55, lie = 1.05, fall = [0, -.45, 1], pre = 'vec3 fd(vec3 p){return p;}', root = '', floor = '', uniforms = {}, lift = { value: 0 }, dens, flow = { value: new T.Vector3() }, gloss = 1, rad = 0, lod = 2.2, least = .14, bone }) {
+function strands(geo, { n = 40000, w = .036, seg = LITE ? 3 : 5, clump = .34, gather = .62, up = .55, lie = 1.05, fall = [0, -.45, 1], pre = 'vec3 fd(vec3 p){return p;}', root = '', floor = '', uniforms = {}, lift = { value: 0 }, dens, flow = { value: new T.Vector3() }, gloss = 1, rad = 0, lod = 2.2, least = .14, bone, mine }) {
   const P = geo.attributes.position.array, N = geo.attributes.normal.array, K = geo.attributes.color.array, F = geo.attributes.fur.array, M = geo.attributes.comb?.array, I = geo.index.array, tn = I.length / 3, cum = new Float64Array(tn + 1);
   let seed = 9; const R = () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; // 自己的随机数：每次打开长得都一样
   for (let i = 0; i < tn; i++) { // 毛短的地方种得密，毛长的地方互相盖住，可以疏
@@ -141,7 +144,7 @@ function strands(geo, { n = 40000, w = .036, seg = LITE ? 3 : 5, clump = .34, ga
         vec3 pA=fd(CUR(ht)),pB=fd(CUR((ht+.12))),r0=fd(ro),nn=normalize(fd(ro+nI*.15)-r0),fl=(uFlow-vec3(0.,.16,0.))*fu;pA+=fl*ht*ht;pB+=fl*(ht+.12)*(ht+.12);
         vec3 objectNormal=normalize(nn-kI*(.9*ht/${clump.toFixed(3)})+mI*.25*ht);`)
       .replace('#include <begin_vertex>', `vec3 transformed=pA;${floor}vC=hc;vS=vec4(ht,iR.y,iR.z,fu);vT=(modelViewMatrix*vec4(pB-pA,0.)).xyz;`)
-      .replace('#include <project_vertex>', `vec4 mvPosition=modelViewMatrix*vec4(transformed,1.);${rad ? `float lw=pow(clamp(${(w / lod).toFixed(5)}/(max(.5,distance(cameraPosition,(modelMatrix*vec4(${mid.x.toFixed(2)},${mid.y.toFixed(2)},${mid.z.toFixed(2)},1.)).xyz)-${rad.toFixed(2)})*uPx.x),${least.toFixed(2)},1.),-.85);` : ''}{vec3 sd=cross(normalize(vT),normalize(mvPosition.xyz));float l=length(sd),pw=-mvPosition.z*uPx.x;vPx=1.-smoothstep(1.2,3.5,${w.toFixed(4)}/pw);float hw=${(w / 2).toFixed(4)}*iR.w*${rad ? 'lw' : 'uPx.y'}*(ht<.35?.8+.57*ht:1.);hw=max(hw*(1.-.75*max(0.,ht-.35)/.65),pw*(.8-.35*ht));mvPosition.xyz+=sd/max(l,.15)*position.x*hw;}gl_Position=projectionMatrix*mvPosition;`);
+      .replace('#include <project_vertex>', `vec4 mvPosition=modelViewMatrix*vec4(transformed,1.);${rad ? `float lw=pow(clamp(${(w / lod).toFixed(5)}/(max(.5,distance(cameraPosition,(modelMatrix*vec4(${mid.x.toFixed(2)},${mid.y.toFixed(2)},${mid.z.toFixed(2)},1.)).xyz)-${rad.toFixed(2)})*uPx.x),${least.toFixed(2)},1.),-.85);` : ''}{vec3 sd=cross(normalize(vT),normalize(mvPosition.xyz));float l=length(sd),pw=-mvPosition.z*uPx.x;vPx=1.-smoothstep(1.2,3.5,${w.toFixed(4)}/pw);float hw=${(w / 2).toFixed(4)}*iR.w*${rad ? 'lw*' : ''}uPx.y*(ht<.35?.8+.57*ht:1.);hw=max(hw*(1.-.75*max(0.,ht-.35)/.65),pw*(.8-.35*ht));mvPosition.xyz+=sd/max(l,.15)*position.x*hw;}gl_Position=projectionMatrix*mvPosition;`);
     s.fragmentShader = `varying vec3 vC,vT;varying vec4 vS;varying float vPx;uniform float uLift;uniform vec3 uLiC;\n` + s.fragmentShader
       .replace('#include <normal_fragment_begin>', 'float faceDirection=1.;vec3 normal=normalize(vNormal);vec3 geometryNormal=normal;')
       .replace('#include <color_fragment>', `float t=vS.x,sh=smoothstep(.12,.75,vS.w),rt=mix(1.,mix(.46+.34*dot(vC,vec3(.3,.5,.2)),1.08,smoothstep(0.,.7,t)),sh);rt=mix(rt,1.02,vPx*sh*.45);diffuseColor.rgb=vC*(.96+.2*(vS.y-.5)*(1.-vPx*.7))*(1.+.2*(vS.z-.5))*rt; /* vPx：毛细到接近一个像素时，深浅差收一收，不然走动时会沙沙地闪 */diffuseColor.rgb*=mix(vec3(1.),vec3(1.06,.94,.82),(1.-t)*sh);`)
@@ -163,7 +166,7 @@ float rm=pow(1.-abs(dot(geometry.normal,geometry.viewDir)),2.6);reflectedLight.i
     const G = new T.InstancedBufferGeometry(); G.setIndex(ib); G.setAttribute('position', vb); for (const [k, a] of att) G.setAttribute(k, a); G.instanceCount = n;
     const q = new T.Mesh(G, m); q.receiveShadow = true; q.frustumCulled = !!rad; if (rad) G.boundingSphere = new T.Sphere(mid.clone(), geo.boundingSphere.radius + 1.5);
     // 毛比一个像素还细就会闪。所以离得远时少画几根、每根画粗一点，盖住的面积不变，也省力气
-    q.onBeforeRender = (ren, sc, cam) => { const h = ren.getRenderTarget()?.height || ren.domElement.height, e = cam.projectionMatrix.elements; px.value.x = 2 / (e[5] * h); const d = Math.max(.5, v0.copy(mid).applyMatrix4(q.matrixWorld).distanceTo(tmpV.setFromMatrixPosition(cam.matrixWorld)) - (rad || 2)), k = clamp(w / (d * px.value.x * lod), least, 1); G.instanceCount = Math.round(n * k); px.value.y = 1 / Math.pow(k, .85); };
+    q.onBeforeRender = (ren, sc, cam) => { const h = ren.getRenderTarget()?.height || ren.domElement.height, e = cam.projectionMatrix.elements; px.value.x = 2 / (e[5] * h); const d = Math.max(.5, v0.copy(mid).applyMatrix4(q.matrixWorld).distanceTo(tmpV.setFromMatrixPosition(cam.matrixWorld)) - (rad || 2)), k = clamp(w / (d * px.value.x * lod), least, 1), th = mine ? THIN.mine : THIN.fur; G.instanceCount = Math.round(n * k * th); px.value.y = 1 / Math.pow(rad ? th : k * th, .85); }; // rad 的那些，远近的粗细在着色器里算
     q.userData.fur = true; q.userData.twin = twin; return q;
   };
   return twin();

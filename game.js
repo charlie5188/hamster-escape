@@ -102,7 +102,12 @@ let seeds = [], hold = 0, holdId = '', eLock = false, cur = null;
 const ren = new T.WebGLRenderer({ canvas: cv, powerPreference: 'high-performance' });
 ren.shadowMap.enabled = true; ren.shadowMap.type = T.PCFSoftShadowMap; ren.autoClear = false; // 调色和输出都在 post.js
 const cam = new T.PerspectiveCamera(80, 1, .4, 1100); cam.rotation.order = 'YXZ';
-let quality = LITE ? 1.5 : 1.75, slow = 16, fr = 0, gap0 = 0, was = 0, kept = false; // 掉帧时自动降低清晰度，保证手感（见 pace）
+/* 画质三档。画面的时间八成花在给每个像素上色，剩下大半是毛，所以就减这两样：
+   先减清晰度和地毯、拖鞋这些没人盯着看的毛，仓鼠的毛到「低」才少一点。只改「画多少」，不重建模型、不重编程序，随时能换。
+   默认自动：开场量一次，玩的时候跟不上再降（见 pace）。暂停菜单里可以固定一档 */
+const GRADES = [{ sharp: 1, fur: 1, mine: 1, shade: 2 }, { sharp: .8, fur: .6, mine: 1, shade: 2 }, { sharp: .6, fur: LITE ? .5 : .36, mine: .8, shade: 3 }];
+let tier = 0, slow = 16, fr = 0, gap0 = 0, was = 0, kept = false;
+function grade(i) { tier = i; THIN.fur = GRADES[i].fur; THIN.mine = GRADES[i].mine; fr = 0; size(); }
 ren.shadowMap.autoUpdate = false;
 const FOV = () => innerWidth > innerHeight ? 80 : 96;
 /* 两种视角，同一套玩法。
@@ -112,7 +117,7 @@ const FOV = () => innerWidth > innerHeight ? 80 : 96;
    除此之外不动玩家选的视角，钻天窗、被捧在手心也一样：选了第三人称，就是想看见自己在她手里。 */
 const third = () => S.tp || S.lay || S.roll > 0;
 const F = () => third() ? P.by : P.yaw; // 身体朝哪边。第三人称里镜头和身体是分开的
-function size() { const q = Math.min(devicePixelRatio, quality, Math.max(1, Math.sqrt(2.6e6 / (innerWidth * innerHeight)))); ren.setPixelRatio(q); ren.setSize(innerWidth, innerHeight, false); Post.size(innerWidth * q, innerHeight * q); cam.aspect = bcam.aspect = innerWidth / innerHeight; bcam.fov = FOV(); bcam.updateProjectionMatrix(); body.g.position.y = innerWidth > innerHeight ? 0 : -.42; cam.updateProjectionMatrix(); }
+function size() { const q = Math.max(.75, Math.min(devicePixelRatio, LITE ? 1.5 : 1.75, Math.max(1, Math.sqrt(2.6e6 / (innerWidth * innerHeight)))) * GRADES[tier].sharp); ren.setPixelRatio(q); ren.setSize(innerWidth, innerHeight, false); Post.size(innerWidth * q, innerHeight * q); cam.aspect = bcam.aspect = innerWidth / innerHeight; bcam.fov = FOV(); bcam.updateProjectionMatrix(); body.g.position.y = innerWidth > innerHeight ? 0 : -.42; cam.updateProjectionMatrix(); }
 
 // 自己的身体单独画一层，贴着墙走时爪子才不会插进墙里
 const bs = new T.Scene(), bcam = new T.PerspectiveCamera(80, 1, .05, 50);
@@ -124,7 +129,7 @@ const wm = (() => {
   x.putImageData(d, 0, 0); return new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), color: 0xfff6e4, transparent: true, opacity: .6, fog: false, depthWrite: false, side: T.DoubleSide });
 })();
 const body = (() => {
-  const { E, C, mesh } = Sculpt, { group, FC, FD, PK } = World, FU = '#c58f5c', g = group(bs), o = { len: .2, n: LITE ? 1500 : 5000, w: .018, clump: .12, fall: [0, -.35, 1] };
+  const { E, C, mesh } = Sculpt, { group, FC, FD, PK } = World, FU = '#c58f5c', g = group(bs), o = { len: .2, n: LITE ? 1500 : 5000, w: .018, clump: .12, fall: [0, -.35, 1], mine: true };
   const paws = [-1, 1].map(s => {
     const P1 = [C([s * .5, -.42, 1.5], [s * .06, -.08, .2], .52, .3, FU, { k: .3 }), E([0, -.02, -.12], [.3, .17, .32], PK, { k: .16, ck: .3, fur: 0 })];
     [-.21, -.07, .08, .21].forEach((x, i) => P1.push(C([x, .02, -.32], [x * 1.55, .03, -.62 + Math.abs(i - 1.5) * .05], .085, .07, PK, { k: .06, fur: 0 }), E([x * 1.6, .05, -.7 + Math.abs(i - 1.5) * .05], [.03, .03, .09], '#fbe9dc', { k: .03, fur: 0 })));
@@ -1586,28 +1591,50 @@ let last = 0;
 // 配乐只在夜里：她在睡就跟着「快醒」走，睁眼收掉，被抓和黑屏时不放
 function music() { const st = own.st, on = S.mode === 'play' && S.phase === 'night' && st !== 'grab' && !S.last; A.score(S.wake / 100, !on ? 'off' : st === 'sleep' ? 'play' : st === 'warn' ? 'warn' : 'hush', S.zone === 'cage' ? 2.6 : 3.3);
   A.box(S.mode === 'play' && (S.phase === 'day' || S.last) || S.mode === 'end' && S.endK === 'full' && !$('end').hidden, st !== 'away' && !S.last && S.mode === 'play'); }
-/* 跟不上 50 帧就降一小档清晰度。原来有两个毛病：
-   - 偶尔卡一下也算进平均，明明平时很流畅，画面却被降糊了。现在单独的一下不算。
+/* 自动画质：跟不上 50 帧就降一档。两件事要当心：
+   - 偶尔卡一下不算，连着慢才算。
    - 手机开了低电量模式，浏览器会锁在 30 帧，降多少档都不会变快，只会白白变糊。所以降完要看有没有变快，没变快就还回去，今天不再试 */
 function pace(ms) {
-  const lone = ms > 60 && gap0 <= 60; gap0 = ms; if (ms > 200 || lone) return; slow = lerp(slow, ms, .03); if (fr < 120 || kept) return;
-  if (was && slow > was * .94) { quality += .25; kept = true; was = 0; size(); } else if (slow > 20 && quality > .8) { was = slow; quality -= .25; fr = 0; size(); } else was = 0;
+  const lone = ms > 60 && gap0 <= 60; gap0 = ms; if (ms > 200 || lone) return; slow = lerp(slow, ms, .03); if (fr < 120 || kept || S.grade != null) return;
+  if (was && slow > was * .94) { kept = true; was = 0; grade(tier - 1); } else if (slow > 20 && tier < 2) { was = slow; grade(tier + 1); } else was = 0;
+}
+/* 开场先量一次，挑好档再让人看见，免得玩着玩着画面忽然变糊。量的是显卡画一帧实际花多久，不受屏幕刷新率影响。
+   显卡刚从省电里醒来时会偏慢，所以连着量几轮、取最快的一轮；拿不准就留在高一档，真跟不上还有 pace 接着 */
+async function gauge() {
+  if (S.grade != null) return grade(S.grade); grade(0); const log = [];
+  for (; ;) { let ms = 1e9; for (let r = 0; r < 4 && ms > 12; r++) { await Load.drain(ren); const t = performance.now(); for (let i = 0; i < 5; i++) draw(); await Load.drain(ren); ms = Math.min(ms, (performance.now() - t) / 5); if (r && ms > 60) break; } log.push(ms); if (ms < 22 || tier > 1) return log; grade(ms > 40 ? 2 : tier + 1); }
 }
 function frame(now) { const dt = Math.min(.05, (now - last) / 1000 || .016); pace(now - last); last = now; if (S.mode !== 'pause') update(dt); music(); view(dt); light(); draw(); requestAnimationFrame(frame); }
 /* 预热：把整间屋子和所有人、所有道具都当着面画一遍，再开始玩。
    显卡第一次画某种材质时要现编一段程序，手机上一次几十到上百毫秒。以前是玩家第一次转向哪边，就在那一刻编哪边的，
    转一圈要编四十多段，看起来就是“转身会卡，转过一次又流畅了”。现在挪到加载时，盖在开场淡入后面。
    藏着的东西（主人、手电的光、水桶）也要画到，不然她第一次走进来那一下会卡。灯不能动：亮着的灯数一变，所有程序都要重编 */
-function warm() {
+function stage() { // 把所有东西都摆出来，返回一个「收回去」
   const sc = World.scene, hid = [], cul = [], lit = [], tmp = []; for (const k in FOOD) if (k !== 'tissue') tmp.push(Room.food(k, 0, 40, 0)); World.patchHole(); // 吃的是进了游戏才撒的，先借来各画一颗
   for (const r of [sc, bs]) r.traverseVisible(o => o.isLight && lit.push(o));
   const all = o => { if (o.userData.off || o.userData.cast) return; if (o.isLight) { if (o.visible && !lit.includes(o)) { hid.push([o, true]); o.visible = false; } } else if (!o.visible) { hid.push([o, false]); o.visible = true; } if (o.frustumCulled) { cul.push(o); o.frustumCulled = false; } o.children.forEach(all); };
   all(sc); all(bs); for (const o of [Nose.slots[0].m, Glint.star[0]]) { hid.push([o, o.visible]); o.visible = true; } Post.warming = true;
-  for (const n of [false, true]) { World.setNight(n); light(); for (const l of [World.torch, World.mush.light]) l.shadow.needsUpdate = true; ren.shadowMap.needsUpdate = true; Post.render(ren, sc, cam, bs, bcam); }
-  Post.warming = false; hid.forEach(([o, v]) => o.visible = v); cul.forEach(o => o.frustumCulled = true); tmp.forEach(m => sc.remove(m));
+  return () => { Post.warming = false; hid.forEach(([o, v]) => o.visible = v); cul.forEach(o => o.frustumCulled = true); tmp.forEach(m => sc.remove(m)); };
+}
+function warm() {
+  const back = stage(); for (const n of [false, true]) { World.setNight(n); light(); for (const l of [World.torch, World.mush.light]) l.shadow.needsUpdate = true; ren.shadowMap.needsUpdate = true; Post.render(ren, World.scene, cam, bs, bcam); } back();
+}
+/* 程序编好了，每样东西第一次真画时显卡还要再备一次料，第一次打开时全部一起画会冻上十几秒。
+   所以一小批一小批地画到一张小画布上，每批之间让页面喘口气，进度条跟着走。以前打开过的话显卡有存货，一批会越放越大，几下就过去。
+   用图层藏东西，不用 visible：灯挂在别的东西下面，藏了灯，程序就全变了 */
+async function inch(tick) {
+  const back = stage(), to = Post.like(64), seen = new Set(), all = []; World.setNight(true); light();
+  World.scene.traverse(o => { if (o.material && (o.isMesh || o.isPoints || o.isLine) && !o.userData.off && !o.userData.cast) all.push([o, o.layers.mask]); });
+  const list = all.filter(([o]) => { const k = [].concat(o.material).map(m => m.uuid).join() + !!o.isInstancedMesh + !!o.isSkinnedMesh; return seen.has(k) ? false : seen.add(k); });
+  all.forEach(([o]) => o.layers.mask = 0); ren.shadowMap.needsUpdate = false;
+  for (let i = 0, n = 2; i < list.length;) {
+    const part = list.slice(i, i += n), t = performance.now(); part.forEach(([o, m]) => o.layers.mask = m); ren.setRenderTarget(to); ren.clear(); ren.render(World.scene, cam); part.forEach(([o]) => o.layers.mask = 0); await Load.drain(ren);
+    const ms = performance.now() - t; n = ms < 50 ? n * 2 : ms > 160 ? Math.max(1, n >> 1) : n; tick(Math.min(1, i / list.length));
+  }
+  all.forEach(([o, m]) => o.layers.mask = m); ren.setRenderTarget(null); to.depthTexture.dispose(); to.dispose(); back();
 }
 // 影子只在有东西动的时候每帧重算，其余时间隔几帧刷新一次
-function draw() { fr++; ren.shadowMap.needsUpdate = fr % (S.cover > 0 || person.visible || S.mode === 'title' || S.mode === 'end' || S.drag || P.dig > .1 || P.speed > .5 || S.climb || S.hang || P.tk > 0 || own.st === 'sweep' || own.st === 'pee' ? 2 : 10) === 0; if (ren.shadowMap.needsUpdate) Cast.scan(); Post.render(ren, World.scene, cam, S.mode !== 'title' && S.mode !== 'end' && body.g.visible && P.tk <= 0 ? bs : null, bcam); Cast.done(); }
+function draw() { fr++; ren.shadowMap.needsUpdate = fr % (S.cover > 0 || person.visible || S.mode === 'title' || S.mode === 'end' || S.drag || P.dig > .1 || P.speed > .5 || S.climb || S.hang || P.tk > 0 || own.st === 'sweep' || own.st === 'pee' ? GRADES[tier].shade : 10) === 0; if (ren.shadowMap.needsUpdate) Cast.scan(); Post.render(ren, World.scene, cam, S.mode !== 'title' && S.mode !== 'end' && body.g.visible && P.tk <= 0 ? bs : null, bcam); Cast.done(); }
 
 // ---------- 输入 ----------
 let locked = false, drag = null;
@@ -1638,11 +1665,11 @@ const eyes = document.querySelectorAll('.eyes button'); eyes.forEach(b => b.oncl
 document.querySelector('#pause .keys').after(document.querySelector('#title .touchonly').cloneNode(true));
 pad('bAct', 'act'); pad('bStand', 'stand'); pad('bFlat', 'flat'); tap('bView', swap); tap('bSpit', spit); tap('bPause', () => { if (S.mode === 'play') pause(); });
 function swap() { if (S.mode !== 'play' && S.mode !== 'pause') return; /* 暂停时也能换：看着按键表按一下，右边画面当场就变 */ S.tp = !S.tp; S.viewT = 0; S.seen.add('view'); showOpts(); keepOpts(); if (S.wheel && !S.wheelOut) P.yaw = S.tp ? .35 : P.by; else if (!S.tp) P.yaw = P.by; }
-const spds = document.querySelectorAll('.spd button'); spds.forEach(b => b.onclick = () => { S.sens = +b.dataset.k; showOpts(); keepOpts(); });
+const spds = document.querySelectorAll('.spd [data-k]'); spds.forEach(b => b.onclick = () => { S.sens = +b.dataset.k; showOpts(); keepOpts(); });
 document.querySelectorAll('.logB').forEach(b => b.onclick = () => openLog(b)); $('logX').onclick = closeLog;
+const looks = document.querySelectorAll('.look button'); looks.forEach(b => b.onclick = () => { S.grade = b.dataset.g === '' ? null : +b.dataset.g; kept = false; was = 0; slow = 16; grade(S.grade ?? 0); showOpts(); keepOpts(); }); // 换回自动就从最高档重新来，跟不上再降
 document.querySelectorAll('.sw').forEach(b => b.onclick = () => { S.dich = !S.dich; showOpts(); keepOpts(); });
-function showOpts() { document.body.classList.toggle('tp', S.tp); eyes.forEach(b => b.setAttribute('aria-pressed', !!+b.dataset.tp === S.tp)); $('bView').setAttribute('aria-pressed', S.tp); spds.forEach(b => b.setAttribute('aria-pressed', +b.dataset.k === S.sens)); document.querySelectorAll('.sw').forEach(x => x.setAttribute('aria-checked', !!S.dich)); }
-if (matchMedia('(pointer: coarse)').matches) document.body.classList.add('touch');
+function showOpts() { document.body.classList.toggle('tp', S.tp); eyes.forEach(b => b.setAttribute('aria-pressed', !!+b.dataset.tp === S.tp)); $('bView').setAttribute('aria-pressed', S.tp); spds.forEach(b => b.setAttribute('aria-pressed', +b.dataset.k === S.sens)); looks.forEach(b => b.setAttribute('aria-pressed', b.dataset.g === String(S.grade ?? ''))); document.querySelectorAll('.sw').forEach(x => x.setAttribute('aria-checked', !!S.dich)); }
 function pause() { S.mode = 'pause'; A.score(0, 'off'); A.rain(0); $('hud').hidden = true; $('pause').hidden = false; for (const k in key) key[k] = false; for (const k in touches) delete touches[k]; unstick(); /* 手指还按着摇杆就暂停的话，回来不能自己接着走 */ }
 $('resume').onclick = () => { $('pause').hidden = true; $('hud').hidden = false; S.mode = 'play'; cv.focus(); lock(); A.start(); if (S.phase === 'night' && S.ev === 'storm') A.rain(1); };
 function mute() { const on = A.toggle(); $('waves').style.display = on ? '' : 'none'; $('mute').setAttribute('aria-pressed', !on); }
@@ -1669,7 +1696,7 @@ $('back').onclick = () => { Room.heap([], 0, 0, 0); S.gap = S.bite = 0; if (rest
 const SAVE = 'hamster-save', OPTS = 'hamster-opts', LOG = 'hamster-log', put = (k, v) => { try { v ? localStorage.setItem(k, JSON.stringify(v)) : localStorage.removeItem(k); } catch { } }, get = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 const snap = () => ({ coat: S.coat, day: S.day, pats: S.pats, petDays: S.petDays, gifts: S.gifts, hugs: S.hugs, hugDay: S.hugDay, bag: S.bag, stash: S.stash, trust: S.trust, stress: S.stress, trips: S.trips, caughtN: S.caughtN, outN: S.outN, evL: S.evL, nut: S.nut, guard: S.guard, named: S.named, last: S.last, seen: [...S.seen], items: ITEMS.map(t => [t.x, t.z]) });
 function keepSave() { put(SAVE, snap()); }
-function keepOpts() { put(OPTS, { v: 2, tp: S.tp, dich: !!S.dich, sens: S.sens }); }
+function keepOpts() { put(OPTS, { v: 2, tp: S.tp, dich: !!S.dich, sens: S.sens, grade: S.grade ?? null }); }
 /* 只给本地测试用：直接跳到要评估的那一天，不用从第一天玩起。公开的页面上没有入口（见最下面的 HAM）。
    3 瓜子发芽（第 3 天） 4 换垫料（第 4 天早上） 5 水桶（夜里，人已经站在台阶前） 9 最后一晚（和主人处得好；想看处得不好的，先 HAM.S.trust = 0 再走到门口） */
 function jump(k) {
@@ -1683,7 +1710,6 @@ function jump(k) {
 
 // 首页的主按钮。有存档就是「继续」，旁边再给一个从头来的小按钮
 function label() { if ($('play').disabled) return; $('play').textContent = S.day > 1 ? tr('继续第 {0} 天', S.day) : tr('住进笼子'); $('fresh').hidden = S.day < 2; }
-$('lang').onchange = e => Lang.set(e.target.value);
 Lang.on(() => { dress(S.coat); label(); deeds(); drawSeeds(); shown = ''; $('thought').classList.remove('on'); if (S.mode === 'end' && S.ending) ending(); });
 
 addEventListener('resize', size);
@@ -1692,16 +1718,18 @@ function restore0(saved) { // 存档可能是旧版本留下的，也可能坏�
 }
 async function boot(saved) {
   saved = saved?.day ? saved : get(SAVE); restore0(saved); { const l = get(LOG); if (Array.isArray(l)) l.forEach(k => DEEDS.some(d => d[0] === k) && done.add(k)); deeds(); }
-  { const o = get(OPTS); if (o) { if (o.v > 1) S.tp = !!o.tp; /* 旧版本存下的“鼠眼”只是那时候的默认，不是自己选的，不算数 */ S.dich = !!o.dich; if ([.6, 1, 1.6].includes(o.sens)) S.sens = o.sens; } showOpts(); }
+  { const o = get(OPTS); if (o) { if (o.v > 1) S.tp = !!o.tp; /* 旧版本存下的“鼠眼”只是那时候的默认，不是自己选的，不算数 */ S.dich = !!o.dich; if ([.6, 1, 1.6].includes(o.sens)) S.sens = o.sens; if ([0, 1, 2].includes(o.grade)) S.grade = o.grade; } showOpts(); }
   size(); { let k = S.coat; try { if (!saved?.coat) k = localStorage.getItem('hamster-coat') || k; } catch { } dress(k); }
   // 先等光照图和扫描材质到齐再画第一帧，不让人看到新旧画面跳一下；取不到就用原来的画面照常开始
   try { await Look.load(); } catch (e) { console.warn('用原来的画面开始：', e); }
-  World.patchHole(); World.bakeEnv(ren); warm(); Cast.track(World.sun); Cast.track(World.mush.light); Cast.whole(World.torch); Cast.start(ren, World.scene, [World.ham, World.person, World.sleeper]); World.setNight(true); World.setLamp(.35); World.setClock('23:40'); body.g.visible = false; $('acts').innerHTML = '';
+  /* 着色程序先空跑一遍、让显卡一起编，编齐了再真画，见 load.js */
+  World.patchHole(); Load.say('正在点灯…'); Load.go(.46, 1.5); await Load.next(); const free = await Load.prep(ren, [() => World.bakeEnv(ren), warm], k => Load.go(.46 + k * .1, .5));
+  await inch(k => Load.go(.56 + k * .32, .4)); Load.go(.98, 2.5); await Load.next(); World.bakeEnv(ren); await Load.drain(ren); warm(); free?.(); await Load.drain(ren); Cast.track(World.sun); Cast.track(World.mush.light); Cast.whole(World.torch); Cast.start(ren, World.scene, [World.ham, World.person, World.sleeper]); World.setNight(true); World.setLamp(.35); World.setClock('23:40'); body.g.visible = false; $('acts').innerHTML = '';
   S.stage = { x: cx + (innerWidth > innerHeight ? 3.7 : 4.6), y: B + 1.15, /* 嘴比以前低，站高一点，不然木屑会埋到嘴 */ z: cz + 20.6, yaw: Math.PI - .62, cheeks: .08 }; /* 侧一点站，看得见凸出来的口鼻和身子；正对镜头就只剩一张宽脸 */ World.patchHole(); cam.fov = innerWidth > innerHeight ? 34 : 46; cam.updateProjectionMatrix();
-  $('play').disabled = false; label(); requestAnimationFrame(t => { last = t; frame(t); cv.classList.add('on'); });
+  view(.016); light(); const took = await gauge(); if (window.HAM) HAM.took = took; $('play').disabled = false; label(); requestAnimationFrame(t => { last = t; frame(t); cv.classList.add('on'); });
 }
 const hot = window.claude?.hot; hot?.snapshot?.(snap);
-hot?.ready ? hot.ready(boot) : boot(hot?.data);
+const go = d => boot(d).catch(Load.fail); hot?.ready ? hot.ready(go) : go(hot?.data);
 // 调试入口：只在自己电脑上跑的时候才有，公开的网址上没有
-if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) window.HAM = { moved, jump, addFood, take, cam, shaded, hidden, A, ren, S, P, key, own, update, view, draw, startNight, startDay, endNight, rouse, found, done, weather, music, win, full, dusk, lastNight, World, Room, FOOD, pailed, inPail, freshBed, chew, spill, get snT() { return snT; }, set snT(v) { snT = v; }, get zz() { return zz; }, get snA() { return snA; }, set snA(v) { snA = v; }, get hush() { return under(); }, get tense() { return tense; }, get seeds() { return seeds; } };
+if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) window.HAM = { grade, pace, get tier() { return tier; }, moved, jump, addFood, take, cam, shaded, hidden, A, ren, S, P, key, own, update, view, draw, startNight, startDay, endNight, rouse, found, done, weather, music, win, full, dusk, lastNight, World, Room, FOOD, pailed, inPail, freshBed, chew, spill, get snT() { return snT; }, set snT(v) { snT = v; }, get zz() { return zz; }, get snA() { return snA; }, set snA(v) { snA = v; }, get hush() { return under(); }, get tense() { return tense; }, get seeds() { return seeds; } };
 }
