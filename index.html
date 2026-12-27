@@ -14,6 +14,7 @@
 <link rel="preload" as="script" href="skirt.js">
 <link rel="preload" as="script" href="vrm.js">
 <link rel="preload" as="fetch" crossorigin href="tex/girl.dat">
+<link rel="preload" as="fetch" crossorigin href="tex/pj.dat">
 <link rel="preload" as="script" href="girl.js">
 <link rel="preload" as="script" href="models.js">
 <link rel="preload" as="script" href="body.js">
@@ -75,6 +76,8 @@ kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 
 /* 鼠眼里被摸舒服了：眼皮慢慢垂下来一点，停手就睁开。要写在 .shut 前面，黑屏时让它 */
 .doze #lidT{transform:translateY(-66%);transition-duration:2.6s}
 .doze #lidB{transform:translateY(84%);transition-duration:2.6s}
+.hug #lidT{transform:translateY(-15%);transition-duration:.9s}
+.hug #lidB{transform:translateY(17%);transition-duration:.9s}
 .shut #lidT,.shut #lidB{transform:none}
 #card{position:fixed;inset:0;display:grid;place-content:center;text-align:center;padding:24px;opacity:0;transition:opacity .5s;pointer-events:none}
 .shut #card{opacity:1;transition-delay:.55s}
