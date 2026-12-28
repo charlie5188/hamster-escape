@@ -181,6 +181,7 @@ body.tp:not(.touch) #low{bottom:max(3.5%,22px)}body.tp:not(.touch) #acts{positio
 .touch #seeds{max-width:46vw;bottom:auto;top:max(12px,env(safe-area-inset-top));gap:3px}.touch #seeds i{height:26px;width:20px}.touch #seeds i.f{width:calc(var(--n)*23px - 3px)} /* 和时间同一行：再低一点会和「醒了」的眼睛叠在一起 */
 @media(max-width:640px){#deeds{grid-template-columns:auto;gap:9px;font-size:16px}#log{justify-content:center!important}.touch #pin{top:104px}#title,#end{background:linear-gradient(0deg,#1d1630e6,#1d163000 62%)}#pause{background:linear-gradient(0deg,#1d1630f2,#1d1630c4 40%,#1d163026 72%)}.panel{justify-content:flex-end;padding-bottom:36px;gap:16px}:lang(en) .pre{font-size:15px}:lang(ja) .coat,:lang(en) .coat{flex-wrap:wrap;gap:0}:lang(ja) .coat b,:lang(en) .coat b{flex-basis:100%;padding-left:6px}}
 /* 手机横过来只有三百多像素高 */
+/* 横屏手机：结局最长有九行字，字小一点，标题和按钮才都留在画面里 */@media(max-height:440px){#end{gap:8px;padding-block:10px}#end h2{font-size:26px}#end p{font-size:14px;line-height:1.35}}
 @media(max-height:500px){.touch #low,.touch.tp #low{bottom:auto;top:58px}}
 @media(max-height:400px){.panel{gap:12px}#title{padding-bottom:92px;gap:10px}#title h1{font-size:34px!important;max-width:none!important}:lang(en) #title h1,:lang(ja) #title h1{font-size:28px!important}#title .bar{bottom:6px}}
 @media(prefers-reduced-motion:reduce){.lid{transition-duration:.2s}}

@@ -56,7 +56,7 @@ const Lang = (() => {
     ['……她是要带我一起走？', '……她是要帶我一起走？', '……いっしょに連れていくつもりだったの？', '…Was she going to take me with her?'],
     ['第 {0} 天\n跟她一起走', '第 {0} 天\n跟她一起走', '{0}日目\nいっしょに行く', 'Day {0}\nLeaving together'],
     ['那晚门开着。\n你自己钻进了那只小笼子。', '那晚門開著。\n你自己鑽進了那隻小籠子。', 'あの夜、ドアは開いていた。\n自分から、小さなケージに入った。', 'The door was open that night.\nYou climbed into the little carrier yourself.'],
-    ['小笼子里，木屑早就铺好了。\n她一直都打算带你走。', '小籠子裡，木屑早就鋪好了。\n她一直都打算帶你走。', '小さなケージには、もう木くずが敷いてあった。\n最初から、いっしょに行くつもりだった。', 'The bedding in the carrier was ready.\nShe was always going to take you with her.'],
+    ['她要回老家过冬。\n小笼子里，木屑早就铺好了。\n她一直都打算带你一起回家。', '她要回老家過冬。\n小籠子裡，木屑早就鋪好了。\n她一直都打算帶你一起回家。', '飼い主は、冬を実家で過ごす。\n小さなケージには、もう木くずが敷いてあった。\n最初から、いっしょに帰るつもりだった。', 'She’s going home for the winter.\nThe bedding in the carrier was ready.\nShe always meant to take you along.'],
     ['床头柜上那排吃的，\n她也一颗一颗包好带上了。', '床頭櫃上那排吃的，\n她也一顆一顆包好帶上了。', 'ベッドの横に並んでいた食べものも、\nひとつずつ包んで持っていった。', 'She wrapped up the snacks by her bed, one by one,\nand brought them too.'],
     ['门口的小笼子铺好了木屑，空着。', '門口的小籠子鋪好了木屑，空著。', 'ドアのそばの小さなケージは、からっぽのまま。', 'The little carrier by the door is still empty.'],
     // 腮帮子没有上限

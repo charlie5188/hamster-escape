@@ -1035,9 +1035,9 @@ function nearDoor() { // 走近门口：记下来过；处得好，她就醒了
   if (P.z < 60 || Math.hypot(P.x - 122, P.z - 150) > 118) return; if (P.z > 112) S.sawDoor = true; { const c = Room.trip.crate, d = Math.hypot(P.x - c.x, P.z - c.z); if (own.st !== 'home' && sayT <= 0 && d < 34 && !once('crate', '小笼子。……里面铺的是我的木屑。', 4.6) && d < 22) once('crate2', '……她是要带我一起走？', 5.5); }
   if (own.st === 'sleep' && S.trust && !S.squeeze) { setOwn('call'); own.stp = 0; sleeper.visible = false; hear('him', .8, A.rustle); say('床响了一下。……她醒了。', 4); }
 }
-function full(how = 'nest') { // 没走。她第二天出发，把你一起带上：误会在这里说破
+function full(how = 'nest') { // 没走。她第二天出发，把你一起带上：误会在这里说破。去哪也只在这里说：回老家过冬。你一直想从家里逃出去，最后是被带回家。前面几天和“真的走了”都不提，仓鼠并不知道
   found('full'); const n = S.day + 1, saw = S.sawDoor;
-  finale(() => [tr('第 {0} 天\n跟她一起走', n), [S.trips ? tr('出门 {0} 趟，被抓 {1} 次。', S.trips, S.caughtN) : '一次也没出过笼子。日子也能这么过。', how === 'palm' ? '那晚门开着。\n你爬回了她的手心。' : how === 'crate' ? '那晚门开着。\n你自己钻进了那只小笼子。' : saw ? '那晚门开着。\n你闻了闻外面的风，没有走。' : '那晚门开着。\n你没去看。', S.gifts.length ? '床头柜上那排吃的，\n她也一颗一颗包好带上了。' : '', S.hoard.length ? tr('你偷的{0}，她也放进来了。', names(S.hoard)) : '', '小笼子里，木屑早就铺好了。\n她一直都打算带你走。']], h => {
+  finale(() => [tr('第 {0} 天\n跟她一起走', n), [S.trips ? tr('出门 {0} 趟，被抓 {1} 次。', S.trips, S.caughtN) : '一次也没出过笼子。日子也能这么过。', how === 'palm' ? '那晚门开着。\n你爬回了她的手心。' : how === 'crate' ? '那晚门开着。\n你自己钻进了那只小笼子。' : saw ? '那晚门开着。\n你闻了闻外面的风，没有走。' : '那晚门开着。\n你没去看。', S.gifts.length ? '床头柜上那排吃的，\n她也一颗一颗包好带上了。' : '', S.hoard.length ? tr('你偷的{0}，她也放进来了。', names(S.hoard)) : '', '她要回老家过冬。\n小笼子里，木屑早就铺好了。\n她一直都打算带你一起回家。']], h => {
     World.setNight(false); World.flatten(); World.resetItems(); sleeper.visible = false; lid.rotation.z = 0; S.endK = 'full'; Room.dish.visible = false; const wide = innerWidth > innerHeight, c = Room.trip.crate; Room.trip.set(4); World.door(1); /* 第二天早上，在门口的小提笼里，马上出发。走廊那盏灯这时当晨光用，颜色在 reset 里还回去 */ World.doorLight.color.set(0xffe2b8); World.doorLight.position.set(104, 34, 140); World.doorLight.intensity = 3.6; S.stage = { x: c.x - 3, y: 1.9, z: c.z + (wide ? .5 : 0), yaw: Math.PI / 2 + .12, cheeks: .35 }; Room.heap(S.stash.slice(0, 5), c.x + 4, 1.9, c.z - 3); Room.hoard(S.hoard, [[c.x - 6.5, 2.2, c.z + 5.6], [c.x + 5.5, 2.4, c.z + 5], [c.x - 8, 2.2, c.z - 4.5]]); cam.fov = wide ? 34 : 46; cam.updateProjectionMatrix(); });
 }
 /* 出糗：糊在玻璃上、卡在坚果袋里、在她箱子里睡着。演一小段，然后接着往下过。游戏里没有会倒退的坏结局。
