@@ -198,12 +198,15 @@ const Body = ({ scene, Mod, group, mesh, ball, lathe, std, torch }) => {
   const fx = V(), fy = V(), fz = V(), aim = (p, bx = -.1, bz = -.55) => { fx.copy(torch.position).sub(p).normalize(); fy.set(bx, -1, bz); /* bx、bz：胳膊肘在灯的哪一边。坐在床上和走路时朝向不同 */ fy.addScaledVector(fx, -fy.dot(fx)).normalize(); fz.crossVectors(fx, fy); hand.quaternion.setFromRotationMatrix(mB.makeBasis(fx, fy, fz)); hand.position.set(10.35, 3.6, -3.1).multiplyScalar(HS).applyQuaternion(hand.quaternion).add(torch.position); hand.curl(1.05); };
 
   // 把某个姿势的腿定格成普通网格，给地形用：看到什么形状，仓鼠就踩到什么形状
+  function bake(ms) { const g = new T.Group(), v = V(), M = m => { const b = new T.BufferGeometry(), a = m.geometry.attributes.position, P = new Float32Array(a.count * 3); m.updateMatrixWorld(true); m.skeleton && m.bindMode !== 'detached' /* 头、头发、上衣的骨头是直接写好位置的，一刷新反而错位 */ && m.skeleton.bones.forEach(q => q.updateMatrixWorld(true)); for (let i = 0; i < a.count; i++) { if (m.isSkinnedMesh) { m.boneTransform(i, v); v.applyMatrix4(m.matrixWorld); } else v.fromBufferAttribute(a, i).applyMatrix4(m.matrixWorld); P[i * 3] = v.x; P[i * 3 + 1] = v.y; P[i * 3 + 2] = v.z; } b.setAttribute('position', new T.BufferAttribute(P, 3)); b.setIndex(m.geometry.index); const q = new T.Mesh(b); q.castShadow = true; g.add(q); }; ms.forEach(M); return g; }
+  const lower = () => { if (legs) return [legs.mesh, day ? skirt.mesh : legs.pj]; const l = pants.map(r => r.ms[0]); feet.forEach(f => f.g.traverse(m => m.isSkinnedMesh && l.push(m))); return [...l, lap]; };
+  const shape = () => bake([...lower(), ...hands.map(h => h.sk)]); // 她此刻的样子：裙子垂到哪、手放在哪，都照实算
+  const upper = () => { const no = new Set([...lower(), ...hands.map(h => h.sk)]), l = []; person.traverseVisible(m => { if (m.isMesh && m.castShadow && !no.has(m) && m.geometry.attributes.position.count > 60) l.push(m); }); return bake(l); }; // 上半身连头发，爬背和站头顶用
   function freeze(p) {
-    const o = [pose, target, hand.w, hand2.w, now]; pose = p; target = null; hand.w = hand2.w = 0; seen = false; solve(0); const g = new T.Group(), v = V(), M = m => { const b = new T.BufferGeometry(), a = m.geometry.attributes.position, P = new Float32Array(a.count * 3); m.updateMatrixWorld(true); m.skeleton && m.skeleton.bones.forEach(q => q.updateMatrixWorld(true)); for (let i = 0; i < a.count; i++) { if (m.isSkinnedMesh) { m.boneTransform(i, v); v.applyMatrix4(m.matrixWorld); } else v.fromBufferAttribute(a, i).applyMatrix4(m.matrixWorld); P[i * 3] = v.x; P[i * 3 + 1] = v.y; P[i * 3 + 2] = v.z; } b.setAttribute('position', new T.BufferAttribute(P, 3)); b.setIndex(m.geometry.index); const q = new T.Mesh(b); q.castShadow = true; g.add(q); };
-    if (legs) { M(legs.mesh); M(day ? skirt.mesh : legs.pj); } else { pants.forEach(r => M(r.ms[0])); feet.forEach(f => f.g.traverse(m => m.isSkinnedMesh && M(m))); M(lap); } [pose, target, hand.w, hand2.w, now] = o; seen = false; return g;
+    const o = [pose, target, hand.w, hand2.w, now]; pose = p; target = null; hand.w = hand2.w = 0; seen = false; solve(0); const g = bake(lower()); [pose, target, hand.w, hand2.w, now] = o; seen = false; return g;
   }
   const api = Object.assign(person, { skirt, hem: top && top.hem, tip, palmPrep, palmY,
-    BONE, LIM, REACH, J, POSE, mix, hq, head, hands, solve, freeze, block: () => 0,
+    BONE, LIM, REACH, J, POSE, mix, hq, head, hands, solve, freeze, shape, upper, block: () => 0,
     dress, set: p => { pose = p; }, look: (x, y, z) => { target = x == null ? null : (target || V()).set(x, y, z); }, reach: (r = 0, l = 0) => { hand.w = r; hand2.w = l; },
     cut: () => { snap = true; }, // 换镜头：下一帧直接到位，不从上个姿势滑过来
     hide: () => { person.visible = seen = false; hand.w = hand2.w = 0; flash.visible = false; }

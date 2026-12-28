@@ -1,6 +1,6 @@
 # Hamster Escape Simulator
 
-By day, you're a well-behaved pet hamster. When your human falls asleep, you sneak out of the cage, search the bedroom for food, and carry it home in your cheeks before dawn. Store enough to get through the winter.
+By day, you're a well-behaved pet hamster. When your human falls asleep, you sneak out of the cage, search the bedroom for food, and carry it home in your cheeks before dawn. Once you've stored enough to survive the winter, make your escape.
 
 **[Play it here](https://charlie5188.github.io/hamster-escape/)**
 
@@ -51,3 +51,4 @@ Then open http://localhost:8000.
 - [three.js](https://threejs.org) r128, MIT License (`lib/LICENSE-three.txt`)
 - Fonts: [ZCOOL KuaiLe](https://github.com/googlefonts/zcool-kuaile), [Huninn](https://github.com/justfont/Huninn) and [Mochiy Pop One](https://github.com/fontdasu/Mochiypop), SIL Open Font License 1.1 (`fonts/OFL.txt`)
 - Some wood and bark textures: [Poly Haven](https://polyhaven.com), CC0
+- Hardcover books, desk lamp, pencil cup, pencils and pens, eraser, cardboard box, potted plants: [Book Encyclopedia Set 01](https://polyhaven.com/a/book_encyclopedia_set_01), [Desk Lamp Arm 01](https://polyhaven.com/a/desk_lamp_arm_01), [Stationery Supplies](https://polyhaven.com/a/stationery_supplies), [Cardboard Box 01](https://polyhaven.com/a/cardboard_box_01), [Potted Plant 02](https://polyhaven.com/a/potted_plant_02), [Potted Plant 04](https://polyhaven.com/a/potted_plant_04) from Poly Haven, CC0

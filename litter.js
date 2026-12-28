@@ -4,7 +4,8 @@
    1. 形状：宽薄片、卷筒、长卷条、碎片、细丝，再混一点干草。两头是撕开的，不是剪齐的。
    2. 颜色：浅奶油色。刨花又薄又白，光会在缝里来回弹，所以缝隙是暖米色，不是棕色（look.js 里 bed 那段）。
    3. 层次：底下平躺、上面翘着、最上面几片蓬起来；隔着亚克力能看到一片片贴着玻璃。
-   4. 仓鼠踩到哪，哪儿就往下陷（World.press），不会从刨花上"飘"过去。
+   4. 仓鼠踩到哪，哪儿就往下陷（World.press），不会从刨花上"飘"过去。压出来的坑顺着身子是长的，坑里的刨花不会高过脚底（press.w）：
+      以前只压一个小圆，翘着的刨花比脚背还高，四只脚一直埋在里面，看着像没有脚。
    离镜头远的地方只画一部分：那里本来就在鼠眼的虚化里，看不出少了。 */
 const Litter = (() => {
   const R = (s => () => (s = s * 16807 % 2147483647) / 2147483647)(90210), hs = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
@@ -50,11 +51,11 @@ void RE_Thin(const in IncidentLight directLight,const in GeometricContext geomet
   function flakeM(inst) {
     const m = new T.MeshStandardMaterial({ side: T.DoubleSide, roughness: .74, color: inst ? '#ffffff' : TONE[1] }); m.userData.thin = m.userData.bed = 1;
     m.onBeforeCompile = s => {
-      s.uniforms.uPr = World.press;
-      s.vertexShader = 'attribute vec4 fl;varying vec4 F;varying vec2 vR;varying float vA,vW;uniform vec3 uPr;\n' + (inst ? 'attribute vec2 ia;\n' : '') + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nF=fl;vR=vec2(.3,.7);vA=1.;vW=0.;\n')
+      s.uniforms.uPr = World.press; s.uniforms.uFace = World.face;
+      s.vertexShader = 'attribute vec4 fl;varying vec4 F;varying vec2 vR;varying float vA,vW;uniform vec4 uPr;uniform vec2 uFace;\n' + (inst ? 'attribute vec2 ia;\n' : '') + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nF=fl;vR=vec2(.3,.7);vA=1.;vW=0.;\n')
         .replace('#include <project_vertex>', inst ? `vR=fract(instanceMatrix[3].xz*vec2(1.37,2.11)+instanceMatrix[3].y*.7);vec4 lp=instanceMatrix*vec4(transformed,1.);vW=(${WETF}distance(instanceMatrix[3].xz,${AT})+(vR.x-.5)*2.6))*(.75+.25*vR.y);
 vA=ia.x>-50.?smoothstep(-.45,.5,lp.y-instanceMatrix[3].y+ia.x)*ia.y:ia.y;
-vec2 q=(modelMatrix*lp).xz-uPr.xy;float d=length(q),pk=uPr.z*(1.-smoothstep(1.2,3.6,d))*step(-50.,ia.x);lp.y-=pk*(.35+max(0.,lp.y-instanceMatrix[3].y+ia.x)*.9);lp.xz+=q/max(d,.3)*pk*.3;
+vec3 wp=(modelMatrix*lp).xyz;vec2 q=wp.xz-uPr.xy;float d=length(vec2(q.x*uFace.y-q.y*uFace.x,dot(q,uFace)*.72)),pk=uPr.z*(1.-smoothstep(2.7,4.5,d))*step(-50.,ia.x);lp.y-=pk*max(0.,wp.y-uPr.w);lp.xz+=q/max(d,.3)*pk*.3;
 vec4 mvPosition=modelViewMatrix*lp;gl_Position=projectionMatrix*mvPosition;` : '#include <project_vertex>');
       s.fragmentShader = 'varying vec4 F;varying vec2 vR;varying float vA,vW;\n' + NOISE + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>\n${SKIN}diffuseColor.rgb=K*${DEEP}*${WET};`).replace('#include <roughnessmap_fragment>', SHINE).replace('#include <normal_fragment_maps>', 'normal=bmp(-vViewPosition,normal,hgt);').replace('#include <lights_physical_pars_fragment>', THIN);
     };

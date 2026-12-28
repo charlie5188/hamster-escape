@@ -1,29 +1,35 @@
 /* 玩法说明（给以后改这个原型的人）
-   目标：攒够一窝过冬的粮（GOAL）。夜里出笼找吃的，天亮前带回窝才算数；笼子是家，不是监狱。
+   目标：越狱。她在收拾行李，仓鼠以为她要走了、以后没人喂，外面又是冬天，所以要先攒够一个冬天的口粮（GOAL），趁她出发前走掉。夜里出笼找吃的，天亮前带回窝才算数。
+   所有台词只讲这一条因果：她要走 → 没人喂 → 先攒粮 → 粮够了就走。“其实她一直打算带你走”不预告，留到最后一晚，看见门口那只铺好木屑的小提笼才明白（见 room.js 的 trip）。
+   - 大门第 5 晚才开（OPEN）。粮早早攒满也要等到那天，第 5 晚还没满就接着攒，她的出发日往后挪一天。流程长短不能交给攒粮的快慢：
+     高手和新手一晚搬回来的差三倍多，模拟下来只调 GOAL 的话，高手头一两晚就通关，后面几天的内容全看不到。
    - 一晚的节奏：搭台阶、顶天窗出去 → 在地上、桌上、床头翻找 → 塞着腮帮子爬回来 → 吐进窝里 → 睡到天亮。
    - 核心取舍在腮帮子：越满越慢、越响，天窗也得开得越大。越远越高的地方，吃的越值钱。
    - 白天为夜晚服务，不是另一套养成：
      信任（trust）→ 主人带你出去散步，能提前看清吃的在哪；再高一点，她会在笼边留饼干。
-     在外面被抓 → 没收嘴里的粮，天窗压上一本书；重新让她摸，她才拿走。
+     在外面被抓 → 没收嘴里的粮（摆在她床头柜上，下一晚能拿回来，见 seize），天窗压上一本书；重新让她摸，她才拿走。
      压力（stress）→ 被敲玻璃、被手电照、被抓都会涨；太高会看不清、会咬人。跑轮、沙浴、刨坑、躲在窝里能降。
      信任和压力都不给数字：用书、饼干、心跳、视野来表示。信任满了（5），天窗整晚开着：她早就知道，是故意不管的。
-   - 目标定在 36：屋里一晚大约有 27–31，来得及搬回来的更少（坚果袋另算 15，只有一次）。原来是 30，很熟的人第一晚就可能通关，后面几天看不到。
-     按实测路线粗算（失误率是猜的）：熟手两三晚，一般人三晚，第一次玩五晚上下。再往上加，拖长的只有新手，熟手还是两晚。塞之前会写明值多少粮、占哪几格，“带哪样回去”才真的是选择。
+   - 目标定在 40：屋里一晚大约有 20–26，坚果袋另算 15，只有一次，第 2 天才出现。只管“有没有压力”，不管流程多长（那是 OPEN 的事）。
+     粗略模拟（带回的比例是猜的）：熟手第 2 晚满，一般人第 3 晚，都在第 5 晚迎来结局；新手多半晚一两天。塞之前会写明值多少粮、占哪几格，“带哪样回去”才真的是选择。
    - 每晚不一样，不然第二晚就是重复第一晚：
-     最值钱的那一样每天换地方（BIG 五处，不和昨天同一处）。白天散步时她就坐在屋里，坐在地上能提前看清今晚在哪，散步才有用。
+     最值钱的那一样每晚换地方（见 PLAN）。白天散步时她就坐在屋里，坐在地上能提前看清今晚在哪，散步才有用。
      麻烦也换着来（S.ev）：手机响（快躲）、起夜（躲过几秒，换十几秒没人）、雷雨（跟着闪电走）。三种都不加新规则，只是把“吵→醒”和“光照不到就安全”换个节奏。
+     整局收在五个晚上：前三晚各教一种，第 4 晚是高潮，雷雨和起夜一起来（台阶那天早上也刚被清空），前面学会的都用得上。
+     第 5 晚是最后一晚。到时还没攒够的人才有第 6 天，没有新东西了，所以不拉长：笼子跟前多放吃的，让人尽快攒够（见 LATE）。每天都差不多的话，短比长好。
    - 坏事清单（DEEDS）：给通关以后一个再来一次的理由，也让人知道自己错过了什么。没有奖励，不挡进度。
-   - 不出笼也能过：每天的瓜子、埋在垫料里的、散步时带的一样，都能进粮仓，只是慢。
+   - 不出笼也能过，但必须是最慢的：每天碗里一颗、摸摸一颗、垫料里埋的一两颗，粗算要七八天。以前光蹲在笼里四天就满，和出去冒险一样快，那就没人需要越狱了。
    - 结局是一个选择，不是一张成绩单（见 lastNight）：游戏叫“越狱”，主线却是每晚回笼子攒粮，两件事以前碰不到一起。
-     粮攒够以后多一晚：没有危险、没有吃的，天窗和门都开着。走出去是离开；回窝睡觉、或者爬上她的手心，是留下。
+     粮攒够以后多一晚：没有危险、没有吃的，天窗和门都开着。走出去是离开，粮塞进腮帮子带走，处得好就给她留一颗；爬上她的手心、钻进门口的小提笼、或者回窝睡觉，都是跟她一起走。
      不弹选项，用脚选。想让人关掉游戏时舍不得她，所以重点放在她跪下来、只把手摊在地上的那几秒。
-   - 平时的夜里从门缝走，是提前到来的隐藏结局。两种离开都要按住才走，不会误触。
+   - 平时的夜里从门缝走，是提前到来的隐藏结局：粮不够就走了，结尾只说一句“冬天还很长”。两种离开都要按住才走，不会误触。
    - 亚克力咬不动、爬不上，唯一的出口是头顶的喂食天窗。所以出笼 = 变高：
      木桩(4) → 拱门(8) → 花盆(12) → 木屋屋顶(16)，每级 4 厘米，仓鼠一次最多爬 4.9。
      没有"正确摆法"：刨垫料会在身后堆出土坡，可以代替矮的那几级。
    - 全局只有一条规则：吵 → 主人醒。屋里屋外是同一套动静。
    - 她睡得多沉，不给条、不给字，只能听。条太准：盯着它跑到 95 再停，就没有险可冒了。
-     分三档，每档换一种动静（见 doze）：呼噜又长又匀 → 哼一声、呼噜变碎 → 呼噜停了、翻身。
+     分三档，每档换一种动静（见 doze）：呼吸又长又匀 → 抽一口气、呼吸变浅变快 → 呼吸声停了、翻身。
+     是很轻的呼吸，不是呼噜：她是个安静的女生，打呼噜很怪。
      声音关着也要能玩：声波的样子跟着变，最后一档没有声波，视野边缘会暗下来。
    - 爬是一个看得见的过程：扒住边 → 蹬腿 → 翻上去，要一直往前用力，松手就滑回来。
      不能做成“瞬间上去”，那样读起来是跳，玩家不会知道自己能爬。太高的东西会扒着挠两下，表示够不着。
@@ -43,11 +49,12 @@
    - 跑轮是主人听惯的声音，跑过之后会靠惯性再响一阵，是拖家具的掩护。
      攒满以后还接着跑，轮子会越转越急，最后带着你翻一圈、把你甩出去。养过仓鼠的人都见过这一幕。
      这不是惩罚，是一次“见好就收”的选择：转得越急，惯性越久（13 秒 → 18 秒），甩飞的代价只是晕一秒多，不受伤、不掉吃的。
+     同一天甩飞过两次，第三次会抓得住：轮子接着加速、整架晃起来，再不松手才真的飞出去（见 splat）。
      声音、转速、身子往后滑，三样一起提醒，松手就没事，所以不用再写提示。
    - 挠角落的玻璃会吵，所以能叫主人：白天她会过来（喂食、摸、带出去），不用干等；夜里就是把她吵醒。
      亚克力笼没有栏杆可咬，挠角落是同一个意思。一天最多应两次，不然会变成刷好感的按钮。它会出声，所以要按住 E。
-   - 饭碗：每次喂三颗瓜子，掺三粒饲料。饲料占腮帮子又不算过冬的粮，但碗里有剩，她就不加新的。
-     想多要瓜子，得连难吃的一起搬空，正好塞满一嘴。一天最多加一次，不然天天蹲在碗边就够过冬了。
+   - 饭碗：一天一次，一颗瓜子、三粒饲料，吃完不补。饲料占腮帮子又不算过冬的粮；碗里有剩，她就不加新的。
+     碗的作用是教人塞腮帮子，再让人发现“好吃的就这一颗”，从而想出去。它不能是粮食来源。
    - 纸巾带回窝会撕成条铺上去，窝看得见地变厚，也更安心（压力更低）。不用棉花：真的棉絮会缠住仓鼠的脚，懂的人看到会难受。
    - 白天什么都能动手，不把按键锁死：让玩家自己撞上“她醒着”，比写一句“等天黑再搬”更像仓鼠，也更服气。规则只有一条：
      她听见就过来，看见不对就复原（见 fuss / nosy）。搬家具、顶天窗约一秒她就听见，再走两秒半到，听到脚步声马上停手就没事；
@@ -62,7 +69,7 @@
      每四天换一次垫料，把“等”和“囤”都截断：地里的全没了，窝里的奶酪、草莓干也扔掉，只留干粮。前一晚会预告。
      在外面被抓两次以后，她夜里会摆一个水桶：书搭的台阶、桶底一颗很香的花生。掉进去就等天亮被捞，
      这一晚没了，但不掉好感，花生归你。它是玩笑，不是惩罚。
-     地上那袋坚果封着口，得跟着她的呼噜声一口口咬开：全屋最大的收获，风险也最大。第二天她会夹上，只此一次。
+     地上那袋坚果封着口，得跟着她的呼吸声一口口咬开：全屋最大的收获，风险也最大。第二天她会夹上，只此一次。
      不做低温假死、吃便便、饥饿和清洁的数值，也不弹小知识：解释了就不好笑了。
    - 吃的要一口口塞进嘴里（见 stuffing）：捡起来、转一转、塞进腮帮子。占几格就塞多久（约 0.9 / 1.8 / 2.8 秒），塞的时候走不了。
      大的更值钱，也更危险：想拿就得先听清楚她睡得沉不沉。回窝也是一样一样吐出来，看得见今晚带回了什么。
@@ -78,23 +85,32 @@
 {
 const $ = id => document.getElementById(id);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const NIGHT = 330, MAXC = 6, R = 2, GOAL = 36;
+const NIGHT = 330, MAXC = 6, R = 2, GOAL = 40, OPEN = 5; // MAXC：还算舒服的量，不是上限，见 load
 const EYE = 3.6, EYE_UP = 8.6;
 const B = CAGE.bed, ROOF = CAGE.roof, TOPY = CAGE.top + 1.6, CL = 4.9; // CL：一次能爬多高
 const ITEMS = World.items, soil = World.bedding, SPEED = { 木桩: 7.5, 拱门: 6, 花盆: 4.6 };
 const cv = $('cv');
 
 // 吃的：s 占多少腮帮子，v 值多少粮
-const FOOD = { seed: { n: '瓜子', s: 1, v: 1 }, worm: { n: '面包虫干', s: 1, v: 2 }, pellet: { n: '饲料粮', s: 1, v: 0 }, tissue: { n: '纸巾', s: 1, v: 1 }, sprout: { n: '瓜子苗', s: 1, v: 2 }, berry: { n: '草莓干', s: 1, v: 2 }, peanut: { n: '花生', s: 2, v: 3 }, almond: { n: '杏仁', s: 2, v: 3 }, cookie: { n: '威化饼干', s: 3, v: 6 }, cheese: { n: '奶酪', s: 3, v: 7 } };
+const FOOD = { seed: { n: '瓜子', s: 1, v: 1 }, worm: { n: '面包虫干', s: 1, v: 2 }, pellet: { n: '饲料粮', s: 1, v: 0 }, tissue: { n: '纸巾', s: 1, v: 1 }, sprout: { n: '瓜子苗', s: 1, v: 2 }, berry: { n: '草莓干', s: 1, v: 2 }, peanut: { n: '花生', s: 2, v: 3 }, almond: { n: '杏仁', s: 2, v: 3 }, cookie: { n: '威化饼干', s: 3, v: 6 }, cheese: { n: '奶酪', s: 3, v: 7 }, tie: { n: '发圈', s: 2, v: 0 }, tie2: { n: '发圈', s: 2, v: 0 }, eraser: { n: '橡皮', s: 2, v: 0 }, ...Object.fromEntries(['pa', 'pb', 'pc', 'pd', 'pe'].map((k, i) => [k, { n: i < 3 ? '铅笔' : '圆珠笔', s: 3, v: 0 }])) };
+/* 腮帮子没有上限：再贪一颗，脸就再大一圈，最后比身子还宽。拦住你的不是一条规则，是你自己的脸：
+   过了 MAXC 就走得慢、走到哪都有声音、左摇右晃，钻天窗得一下一下硬挤，每挤一下都响（见 wedge）；被抓还会全部没收。所以“再塞一样”每次都是一个赌。
+   load：算快慢用的，超出的部分打对折、封顶，再贪也走得动；face：脸画多大，1 是以前塞满的样子。 */
+const load = (top = 13) => Math.min(top, S.cheeks <= MAXC ? S.cheeks : MAXC + (S.cheeks - MAXC) * .5), over = () => clamp((S.cheeks - MAXC) / 9, 0, 1), face = c => c <= MAXC ? c / MAXC : Math.min(2.6, 1 + (c - MAXC) / 7);
+/* 她的小东西：发圈、橡皮、笔。夜里能塞进腮帮子偷回窝，一粒粮都不值。
+   目标以外的乐子：不提示、不奖励，只有她的反应。第二天早上她趴在地上找，找着找着看向你（daily 的 seek）；换垫料时她看见了，原样放回窝里；结局也带着。
+   笔是横着塞的，两头戳在脸外面（见 gnawed）。白天她看着，只能拖。 */
+const PENS = ['pa', 'pb', 'pc', 'pd', 'pe'], OWN = ['tie', 'tie2', 'eraser', ...PENS], mine = k => OWN.includes(k), SAME = { tie2: 'tie', pb: 'pa', pc: 'pa', pe: 'pd' }; // 名字一样的合起来数
+const HOLE = { tie: [18.2, 0, -5.2], tie2: [23.8, 0, -5.4], eraser: [21, 1.5, -5.4], pa: [12.6, 0, -9, 1.5], pb: [11.6, 0, -10.5, 1.62], pc: [13.6, 0, -13, 1.4], pd: [12.1, .7, -9.6, 1.36], pe: [12.4, .8, -12, 1.7] }; // 窝里靠门的角落，第三件叠在上面。粮堆在另一头，纸窝占了右半边。笔太长，进不了窝，靠在窝外面的墙根
 const ROT = ['cheese', 'berry'], bedDay = n => n > 1 && n % 4 === 0; // 放不住的；每四天换一次垫料
-const worth = l => l.reduce((a, k) => a + FOOD[k].v, 0), names = l => Object.entries(l.reduce((o, k) => (o[k] = (o[k] || 0) + 1, o), {})).sort((a, b) => FOOD[b[0]].v - FOOD[a[0]].v).map(([k, n]) => tr(FOOD[k].n) + (n > 1 ? `${Lang.gap}×${n}` : '')).join(Lang.sep);
-const S = { mode: 'title', phase: 'day', day: 1, t: 0, night: 0, wake: 0, cover: 0, gap: 0, bite: 0, drag: null, dug: 0, cheeks: 0, pats: 0, petDays: 0, gifts: [], hugs: 0, hugDay: 0, giveDay: false, named: false, spoke: false, worry: false, life: null, zone: 'cage', wheel: false, wheelT: 0, wheelOut: 0, squeeze: null, den: null, sip: null, daze: null, fling: null, stuff: null, gv: null, rev: 0, calls: 0, fed: 0, coat: 'caramel', hid: false, tp: true, stage: null, own: { f: {}, /* 首页还没进任何状态，镜头就已经在读它 */ st: 'sleep', t: 0 }, seen: new Set(), buzz: 99, visited: false, bag: [], stash: [], haul: [], trust: 0, stress: .3, guard: false, outN: 0, baited: false, pailT: 0, nut: { p: 0, open: false, clip: false }, showAt: 0, walk: null, hang: null, roll: 0, landed: false, big: null, ev: 'phone', evL: '', peed: false, boom: 0, sky: null, gift: false, stuck: 0, sens: 1, tissue: 3, trips: 0, caughtN: 0, snack: false };
+const worth = l => l.reduce((a, k) => a + FOOD[k].v, 0), names = l => Object.entries(l.reduce((o, k) => (k = SAME[k] || k, o[k] = (o[k] || 0) + 1, o), {})).sort((a, b) => FOOD[b[0]].v - FOOD[a[0]].v).map(([k, n]) => tr(FOOD[k].n) + (n > 1 ? `${Lang.gap}×${n}` : '')).join(Lang.sep);
+const S = { mode: 'title', phase: 'day', day: 1, t: 0, night: 0, wake: 0, cover: 0, gap: 0, bite: 0, drag: null, dug: 0, cheeks: 0, pats: 0, petDays: 0, gifts: [], loot: [], lootDay: 0, hoard: [], missing: [], hugs: 0, hugDay: 0, giveDay: false, named: false, spoke: false, worry: false, life: null, zone: 'cage', wheel: false, wheelT: 0, wheelOut: 0, squeeze: null, den: null, sip: null, daze: null, fling: null, stuff: null, gv: null, rev: 0, hot: 0, hotN: 0, flung: 0, calls: 0, fed: 0, coat: 'caramel', hid: false, tp: true, stage: null, own: { f: {}, /* 首页还没进任何状态，镜头就已经在读它 */ st: 'sleep', t: 0 }, seen: new Set(), buzz: 99, visited: false, bag: [], stash: [], haul: [], trust: 0, stress: .3, guard: false, outN: 0, baited: false, pailT: 0, nut: { p: 0, open: false, clip: false }, showAt: 0, walk: null, hang: null, roll: 0, landed: false, big: null, ev: 'phone', evL: '', peed: false, both: false, boom: 0, sky: null, gift: false, stuck: 0, sens: 1, tissue: 3, trips: 0, caughtN: 0, snack: false };
 /* 走多快、跑多快（厘米一秒）。真仓鼠一窜就出去了，所以起跑那一下再快三成，零点几秒后落回来。
    LOUD：走和跑中间的一条线，过了才算在跑（地板会响、耳朵顾不上听）；改速度时要一起挪，不然走路也会吵醒她 */
 const WALK = 26, RUN = 64, LOUD = 36;
 const P = { x: 0, z: 0, y: 0, yaw: Math.PI / 2, pitch: 0, h: EYE, f: 14, vy: 0, step: 0, speed: 0, grip: 0, lift: 0, bump: 0, dig: 0, cl: CL, cg: 0, scr: 0, cp: 0, cr: 0, hp: 0, buf: 0, f0: 0, spT: 1, air: false, fear: 0, by: Math.PI / 2, tk: 0, wa: 0, shake: 0, flat: 0, dist: 15, py: 0, back: 0 };
 const CHEW = 14; // 坚果袋总共要咬多少秒
-const BUSY = ['grab', 'sniff', 'ride', 'fetch', 'swap', 'peer', 'home']; // 她正抱着你、或者正动你的家：这时没有什么可按的
+const BUSY = ['grab', 'shell', 'sniff', 'ride', 'fetch', 'swap', 'peer', 'home']; // 她正抱着你、或者正动你的家：这时没有什么可按的
 const key = {}, stick = { x: 0, y: 0, on: false };
 let seeds = [], hold = 0, holdId = '', eLock = false, cur = null;
 
@@ -115,7 +131,7 @@ const FOV = () => innerWidth > innerHeight ? 80 : 96;
    鼠眼按 V 换：世界巨大、只知道眼前这一点。
    只有一种时刻替玩家做主——趴平和打滚：这时最想知道的是“我露出来没有”，鼠眼答不了，所以镜头自动拉出来，松手就回去。
    除此之外不动玩家选的视角，钻天窗、被捧在手心也一样：选了第三人称，就是想看见自己在她手里。 */
-const third = () => S.tp || S.lay || S.roll > 0;
+const third = () => S.tp || S.lay || S.roll > 0 || own.st === 'shell'; World.scene.add(Shell.root);
 const F = () => third() ? P.by : P.yaw; // 身体朝哪边。第三人称里镜头和身体是分开的
 function size() { const q = Math.max(.75, Math.min(devicePixelRatio, LITE ? 1.5 : 1.75, Math.max(1, Math.sqrt(2.6e6 / (innerWidth * innerHeight)))) * GRADES[tier].sharp); ren.setPixelRatio(q); ren.setSize(innerWidth, innerHeight, false); Post.size(innerWidth * q, innerHeight * q); cam.aspect = bcam.aspect = innerWidth / innerHeight; bcam.fov = FOV(); bcam.updateProjectionMatrix(); body.g.position.y = innerWidth > innerHeight ? 0 : -.42; cam.updateProjectionMatrix(); }
 
@@ -160,8 +176,8 @@ const A = (() => {
   const env = (g, v, d, a = .004) => { const t = c.currentTime; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + d); };
   const n = (f, q, d, v, type = 'bandpass', a) => { if (!c) return; const s = c.createBufferSource(), b = c.createBiquadFilter(), g = c.createGain(); s.buffer = noise; s.loop = true; s.loopStart = Math.random(); b.type = type; b.frequency.value = f; b.Q.value = q; env(g, v, d, a); s.connect(b).connect(g).connect(dst || out); s.start(0, Math.random()); s.stop(c.currentTime + d + .05); return b; };
   const o = (f1, f2, d, v, type = 'sine', a) => { if (!c) return; const s = c.createOscillator(), g = c.createGain(); s.type = type; s.frequency.setValueAtTime(f1, c.currentTime); s.frequency.exponentialRampToValueAtTime(f2, c.currentTime + d); env(g, v, d, a); s.connect(g).connect(dst || out); s.start(); s.stop(c.currentTime + d + .05); };
-  // 一口气：起来、撑住、落下。呼噜盖得住你多久，听起来就得响多久（doze 里的 snL），不然玩家跟不准
-  const huh = (at, d, f1, f2, v, type = 'lowpass', q = 1.6) => later(() => { if (!c) return; const t = c.currentTime, s = c.createBufferSource(), b = c.createBiquadFilter(), g = c.createGain(), w = c.createOscillator(), wg = c.createGain(); s.buffer = noise; s.loop = true; b.type = type; b.Q.value = q; b.frequency.setValueAtTime(f1, t); b.frequency.linearRampToValueAtTime(f2, t + d); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + d * .3); g.gain.setValueAtTime(v, t + d * .75); g.gain.linearRampToValueAtTime(0, t + d); w.frequency.value = 23; wg.gain.value = type === 'lowpass' ? v * .45 : 0; w.connect(wg).connect(g.gain); wg.gain.setValueAtTime(wg.gain.value, t + d * .75); wg.gain.linearRampToValueAtTime(0, t + d); s.connect(b).connect(g).connect(dst || out); s.start(0, Math.random()); w.start(); s.stop(t + d + .02); w.stop(t + d + .02); }, at);
+  // 一口气：起来、撑住、落下。呼吸盖得住你多久，听起来就得响多久（doze 里的 snL），不然玩家跟不准
+  const huh = (at, d, f1, f2, v, type = 'bandpass', q = .6) => later(() => { if (!c) return; const t = c.currentTime, s = c.createBufferSource(), b = c.createBiquadFilter(), g = c.createGain(); s.buffer = noise; s.loop = true; b.type = type; b.Q.value = q; b.frequency.setValueAtTime(f1, t); b.frequency.linearRampToValueAtTime(f2, t + d); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + d * .3); g.gain.setValueAtTime(v, t + d * .75); g.gain.linearRampToValueAtTime(0, t + d); s.connect(b).connect(g).connect(dst || out); s.start(0, Math.random()); s.stop(t + d + .02); }, at);
   /* 夜里的配乐：跟着主人快醒的程度走。
      睡得沉，只有零星几下拨弦；越吵，音越密、越快，底下的嗡声和高处的弦越不和谐；快睁眼时一路往上推。
      睁眼那一下全部收掉——最吓人的是突然安静，这时只剩心跳和她的脚步。等她睡回去，过一会儿才慢慢回来。
@@ -207,20 +223,21 @@ const A = (() => {
     from(k, fn, soft) { const l = line(k), d = dst; dst = l && l.g; fn(); dst = d; if (mu && !soft && (k === 'him' || k === 'phone')) { const G = mu.duck.gain, t = c.currentTime; G.cancelScheduledValues(t); G.setTargetAtTime(.45, t, .04); G.setTargetAtTime(1, t + .7, .35); } }, hold() { if (!mu) return; const G = mu.duck.gain, t = c.currentTime; G.cancelScheduledValues(t); G.setTargetAtTime(.07, t, .04); G.setTargetAtTime(1, t + 1.6, .5); }, place(k, pan, gain, cut) { const l = bus[k]; if (!l) return; const t = c.currentTime; l.g.gain.setTargetAtTime(gain, t, .06); l.f.frequency.setTargetAtTime(cut, t, .06); l.p?.pan.setTargetAtTime(pan, t, .04); },
     foot() { o(74, 40, .16, .5); n(240, .8, .1, .22, 'lowpass'); }, drip() { o(1300, 620, .07, .09); later(() => o(1700, 900, .05, .035), 70); },
     toggle() { on = !on; if (out) out.gain.value = skin.gain.value = on ? .9 : 0; return on; },
-    /* 舒服的时候，外面的声音像隔了一层棉花；自己的心跳和呼噜在身体里，不变远（skin 那一路不经过它） */
+    /* 舒服的时候，外面的声音像隔了一层棉花；自己的心跳和咕噜声在身体里，不变远（skin 那一路不经过它） */
     dull(k) { if (far) far.frequency.setTargetAtTime(20000 * (.035 ** k), c.currentTime, .35); }, inner(fn) { const d = dst; dst = skin || null; fn(); dst = d; }, pet(v) { n(rnd(620, 820), .7, .5, .05 * v, 'bandpass', .16); },
     step(s) { s === 'wood' ? (n(1900, 3, .05, .1), o(320, 180, .04, .03)) : s === 'rug' ? n(300, 1, .06, .035) : s === 'foil' ? (n(5200, .7, .22, .5), n(2600, 2, .12, .4)) : s === 'keys' ? (n(3200, 3, .035, .3), o(900, 500, .03, .05)) : s === 'paper' ? n(2100, 1, .07, .08) : s === 'plate' ? o(1900, 1850, .12, .05, 'triangle') : s === 'cloth' ? n(420, .8, .08, .06) : n(900, .8, .09, .075); },
     drag(m) { const v = m ? .14 : .32; n(rnd(260, 420), 1.4, .16, v, 'bandpass', .03); n(rnd(1100, 1700), 2, .1, v * .35, 'bandpass', .02); }, dig() { n(rnd(1300, 2300), .9, .1, .17, 'bandpass', .02); }, creak(m) { o(rnd(380, 520), rnd(560, 700), .16, m ? .05 : .13, 'sawtooth', .04); n(2400, 3, .06, m ? .08 : .2); },
-    snap() { n(3000, 3, .06, .4); o(700, 420, .12, .12, 'triangle'); }, ring(d) { o(3500, 3380, d + .7, .03, 'sine', .06); o(5250, 5100, d + .3, .012, 'sine', .1); }, thud(v) { o(150, 48, .2, .75 * v); n(500, .8, .12, .4 * v); }, soft() { n(420, .6, .32, .42, 'bandpass', .02); n(2600, .7, .28, .14, 'bandpass', .03); }, bonk() { o(240, 170, .07, .1); }, squeak(v, k = 0) { o(1250 * (1 + k * .45), 1700 * (1 + k * .6), .09, .035 * v * (1 + k * .8), 'triangle', .02); }, claw() { n(rnd(2900, 4300), 1.6, .07, .2, 'bandpass', .01); n(rnd(700, 1000), 3, .05, .12); }, rung(v) { n(520, 2, .05, .12 * v); },
+    snap() { n(3000, 3, .06, .4); o(700, 420, .12, .12, 'triangle'); }, ring(d) { o(3500, 3380, d + .7, .03, 'sine', .06); o(5250, 5100, d + .3, .012, 'sine', .1); }, thud(v) { o(150, 48, .2, .75 * v); n(500, .8, .12, .4 * v); }, soft() { n(420, .6, .32, .42, 'bandpass', .02); n(2600, .7, .28, .14, 'bandpass', .03); }, bonk() { o(240, 170, .07, .1); }, tap(v) { n(2700, 3, .035, .4 * v); o(1500, 1150, .035, .12 * v, 'triangle'); }, squeak(v, k = 0) { o(1250 * (1 + k * .45), 1700 * (1 + k * .6), .09, .035 * v * (1 + k * .8), 'triangle', .02); }, claw() { n(rnd(2900, 4300), 1.6, .07, .2, 'bandpass', .01); n(rnd(700, 1000), 3, .05, .12); }, rung(v) { n(520, 2, .05, .12 * v); },
     /* 她说话：听不清字，只有高低起伏，像隔着一层东西。名字永远是同一个调子（先扬后落），所以还没听懂之前，耳朵就先认得它了 */
     voice(l, v = .16) { l.forEach(([at, d, f1, f2]) => later(() => { if (!c) return; const t = c.currentTime, s = c.createOscillator(), g = gn(0, dst || out), f = flt('lowpass', 860, 1.1, g); s.type = 'sawtooth'; s.frequency.setValueAtTime(f1 * 1.62, t); s.frequency.linearRampToValueAtTime(f2 * 1.62, t + d); s.connect(f); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .035); g.gain.setValueAtTime(v, t + d * .6); g.gain.linearRampToValueAtTime(0, t + d); s.start(t); s.stop(t + d + .03); }, at * 1000)); },
-    // 把脸埋进毛里：长长地吸一口，再短短地补一口；breathe 是满足地呼出来
+    // 把脸埋进毛里：长长地吸一口，再短短地补一口；whew 是满足地呼出来
     huff(k) { huh(0, k ? .8 : 1.5, 520, 1500, k ? .075 : .1, 'bandpass', .5); huh(60, k ? .7 : 1.35, 2500, 4300, .028, 'bandpass', .5); }, whew() { huh(0, 1.35, 1150, 400, .1, 'bandpass', .6); },
     sigh() { huh(0, .5, 950, 1450, .035, 'bandpass', .7); huh(620, 1.5, 1750, 720, .105, 'bandpass', .6); }, slurp() { n(2300, 1.4, .5, .07, 'bandpass', .12); later(() => n(3100, 1.8, .22, .06, 'bandpass', .05), 380); },
-    snore(v) { huh(0, 1.45, 290, 560, .27 * v); huh(1420, 1.2, 1250, 860, .075 * v, 'bandpass', .7); },
-    // 她睡觉的几档：哼一声 / 断断续续的浅呼噜 / 翻身带一声嘟囔 / 咂咂嘴又睡沉 / 快醒时又轻又快的鼻息
-    snort() { n(260, 1.4, .3, .5, 'lowpass', .02); o(168, 112, .27, .11, 'sawtooth', .02); later(() => n(1500, .8, .35, .05, 'bandpass', .08), 300); }, snooze() { huh(0, .55, 340, 440, .18); huh(720, .6, 390, 540, .2); huh(1330, .68, 1200, 800, .045, 'bandpass', .7); },
-    turn() { n(620, .5, .8, .36, 'bandpass', .1); o(340, 235, .3, .035, 'sawtooth', .05); later(() => n(430, .5, .7, .28, 'bandpass', .12), 380); later(() => { o(262, 196, .36, .13, 'triangle', .06); o(524, 392, .32, .035, 'triangle', .06); }, 760); }, smack() { n(1800, 2, .04, .14); later(() => n(1500, 2, .05, .12), 170); later(() => n(500, .7, .9, .1, 'bandpass', .3), 430); }, huff() { n(1400, .8, .38, .035, 'bandpass', .12); },
+    // 睡熟的一口气：轻轻吸进来，再慢慢呼出去。低频和颤音都不要，一有就成了呼噜。整间屋最要紧的提示音，所以轻归轻，夜里要听得清
+    breathe() { huh(0, 1.3, 640, 1180, .13); huh(1330, 1.27, 1050, 480, .16); },
+    // 她睡觉的几档：抽一口气 / 又浅又快的呼吸 / 翻身带一声嘟囔 / 咂咂嘴又睡沉 / 快醒时又轻又快的鼻息
+    gasp() { huh(0, .34, 900, 2100, .2); huh(520, .8, 1200, 560, .11); }, shallow() { huh(0, .5, 820, 1350, .11); huh(500, .5, 1200, 700, .1); huh(1000, .5, 820, 1350, .11); huh(1500, .5, 1200, 700, .1); },
+    turn() { n(620, .5, .8, .36, 'bandpass', .1); o(340, 235, .3, .035, 'sawtooth', .05); later(() => n(430, .5, .7, .28, 'bandpass', .12), 380); later(() => { o(262, 196, .36, .13, 'triangle', .06); o(524, 392, .32, .035, 'triangle', .06); }, 760); }, smack() { n(1800, 2, .04, .14); later(() => n(1500, 2, .05, .12), 170); later(() => n(500, .7, .9, .1, 'bandpass', .3), 430); }, sniff() { n(1400, .8, .38, .035, 'bandpass', .12); },
     rustle() { n(700, .5, .7, .28, 'bandpass', .12); later(() => n(500, .5, .6, .2, 'bandpass', .1), 330); }, buzz() { [0, 420].forEach(d => later(() => o(165, 160, .3, .22, 'square', .02), d)); },
     heart(v = 1) { o(74, 44, .075, .34 * v, 'sine', .004); }, click() { n(3000, 4, .04, .4); }, crunch() { n(2600, 1.2, .07, .35); later(() => n(1900, 1.2, .07, .28), 90); }, pop() { o(300, 760, .1, .2); },
     gulp() { o(420, 700, .09, .16); later(() => o(360, 620, .09, .13), 130); }, clank() { n(1700, 9, .3, .4); o(880, 860, .3, .06, 'triangle'); }, purr() { for (let i = 0; i < 9; i++) later(() => n(190, 2, .08, .22, 'lowpass'), i * 85); },
@@ -228,7 +245,8 @@ const A = (() => {
     nib(h) { n(rnd(3600, 5400), 1.3, .07, h ? .13 : .42); n(rnd(1700, 2500), 2, .05, h ? .07 : .22); }, tear() { n(4300, .6, .5, .5); n(2300, .8, .7, .35); later(() => n(5200, .7, .45, .3), 160); [240, 330, 400, 520, 610].forEach(d => later(() => { n(1500, 5, .05, .3); o(rnd(300, 420), 180, .05, .12); }, d)); },
     thunder() { n(2400, .4, .3, .3); n(210, .5, 2.4, .75, 'lowpass', .05); n(95, .7, 3.6, 1, 'lowpass', .3); [500, 1150, 1900, 2600].forEach((d, i) => later(() => n(rnd(80, 150), .6, .9, .6 - i * .12, 'lowpass', .15), d)); }, hinge() { o(310, 420, .5, .035, 'sawtooth', .15); later(() => o(400, 330, .4, .025, 'sawtooth', .1), 330); }, latch() { n(1200, 3, .05, .3); o(150, 80, .12, .35); },
     flush() { n(520, .5, 2.6, .34, 'bandpass', .25); later(() => n(300, .7, 2.4, .24, 'lowpass', .4), 700); [1500, 1900, 2250].forEach(d => later(() => o(rnd(260, 330), 170, .16, .06), d)); },
-    knock() { o(190, 120, .1, .5); n(1500, 5, .05, .35); }, shutter() { n(4200, 2.5, .025, .16); later(() => n(2700, 3, .035, .11), 55); }, flash() { n(6000, 2, .05, .3); o(2400, 5200, .5, .03); }, breath(v) { n(1900, .9, .12, .06 * v, 'bandpass', .04); later(() => n(1300, .9, .14, .045 * v, 'bandpass', .05), 165); }, lick() { n(2600, 3, .025, .05); o(rnd(1900, 2200), 1700, .03, .012, 'triangle'); }, cloth() { n(rnd(600, 1000), 1, .12, .13, 'bandpass', .03); }, hop() { o(330, 620, .09, .05, 'triangle', .01); n(700, .8, .09, .05, 'bandpass', .02); },
+    knock() { o(190, 120, .1, .5); n(1500, 5, .05, .35); }, servo() { o(290, 335, .42, .03, 'triangle', .07); n(2400, 7, .4, .025, 'bandpass', .07); }, shutter() { n(4200, 2.5, .025, .16); later(() => n(2700, 3, .035, .11), 55); }, flash() { n(6000, 2, .05, .3); o(2400, 5200, .5, .03); }, breath(v) { n(1900, .9, .12, .06 * v, 'bandpass', .04); later(() => n(1300, .9, .14, .045 * v, 'bandpass', .05), 165); }, lick() { n(2600, 3, .025, .05); o(rnd(1900, 2200), 1700, .03, .012, 'triangle'); }, cloth() { n(rnd(600, 1000), 1, .12, .13, 'bandpass', .03); }, hop() { o(330, 620, .09, .05, 'triangle', .01); n(700, .8, .09, .05, 'bandpass', .02); },
+    belt() { n(150, .8, 1.9, .3, 'lowpass', .2); n(900, 3, 1.7, .03, 'bandpass', .2); }, alarm() { [0, 190, 380].forEach(d => later(() => o(1480, 1480, .13, .07, 'square', .006), d)); }, item() { o(1980, 1980, .08, .06, 'square', .004); },
     win() { [392, 494, 587, 784, 988].forEach((f, i) => later(() => o(f, f, .7, .15, 'triangle', .01), i * 130)); }
   };
 })();
@@ -239,23 +257,28 @@ function say(t, d = 3.8) { $('thought').textContent = t = tr(t); $('thought').cl
 const HUSH = new Set(['loud', 'nutLoud', 'chips', 'keys', 'run', 'clawN']); // “轻点”“太响了”这些话：最后一晚吵不醒她，说了反而让人紧张
 function once(k, t, d) { if (S.seen.has(k) || S.last && HUSH.has(k)) return false; S.seen.add(k); say(t, d); return true; }
 const IC = { // 腮帮子里的东西，占几格就画几格宽
+  tie: '<path d="M10 5c5 0 8 3 8 7.500S15 20 10 20 2 17 2 12.500 5 5 10 5z" fill="none" stroke="#8a78b0" stroke-width="4.600"/><path d="M10 5c5 0 8 3 8 7.500S15 20 10 20 2 17 2 12.500 5 5 10 5z" fill="none" stroke="#6d5c94" stroke-width="4.600" stroke-dasharray="1.200 2.400"/>', tie2: '<path d="M10 5c5 0 8 3 8 7.500S15 20 10 20 2 17 2 12.500 5 5 10 5z" fill="none" stroke="#dd7a68" stroke-width="4.600"/><path d="M10 5c5 0 8 3 8 7.500S15 20 10 20 2 17 2 12.500 5 5 10 5z" fill="none" stroke="#bb5b4b" stroke-width="4.600" stroke-dasharray="1.200 2.400"/>', eraser: '<g transform="rotate(-18 10 12)"><rect x="1" y="7.500" width="18" height="10" rx="1.600" fill="#d2443c"/><path d="M14.500 7.500h1.800v10h-1.800z" fill="#f0dfc0"/></g>',
+  pa: '<g transform="rotate(-24 10 12)"><path d="M-3 9.500h20v5H-3z" fill="#e6a53a"/><path d="M17 9.500l5 2.500-5 2.500z" fill="#f1dcb4"/><path d="M20.200 11.100L22 12l-1.800.900z" fill="#2b2430"/><path d="M-3 9.500h3v5h-3z" fill="#e08d8d"/></g>', pd: '<g transform="rotate(-24 10 12)"><path d="M-3 9.300h18v5.400H-3z" fill="#5f86c9"/><path d="M15 9.900l5 2.100-5 2.100z" fill="#e8e2d4"/><path d="M-1 7.800h8v1.500h-8z" fill="#dfe4ee"/></g>',
   seed: '<path d="M10 2C14 8 16 12 16 16a6 6.500 0 0 1-12 0C4 12 6 8 10 2z" fill="#2b2430" stroke="#fff3dc" stroke-width="1.400"/><path d="M10 6v14M7 11v8M13 11v8" stroke="#efe4cc" stroke-width="1.300"/>', worm: '<path d="M3 17C5 8 13 5 17 9" fill="none" stroke="#b9782f" stroke-width="6.200" stroke-linecap="round"/><path d="M3 17C5 8 13 5 17 9" fill="none" stroke="#e2a955" stroke-width="4.200" stroke-linecap="round" stroke-dasharray="1.500 1.300"/>', pellet: '<rect x="4" y="5" width="12" height="15" rx="2.600" fill="#a98f62"/><path d="M4 9.500h12M4 15.500h12" stroke="#8b7349" stroke-width="1.200"/>', tissue: '<path d="M3 16l3-9 4 3 4-6 4 9-3 6H6z" fill="#fff"/>', berry: '<path d="M10 22C4 17 3 12 5 9h10c2 3 1 8-5 13z" fill="#d8434d"/><path d="M5 9l3-4 2 3 2-3 3 4z" fill="#7cae66"/>',
   sprout: '<path d="M10 22c-.5-5 .5-8 0-12" fill="none" stroke="#dfe6b4" stroke-width="2.200" stroke-linecap="round"/><path d="M10 11C7 12 2 10 1 5c5-.5 9 1.500 9 6z" fill="#93b863"/><path d="M10 11c0-4 3-6.500 8-7 0 4.500-3.500 7.500-8 7z" fill="#7fa653"/><path d="M13.500 6.500C15 3 17 2 19.500 2.500 19.500 5 18 7 15 8z" fill="#2b2430" stroke="#fff3dc" stroke-width=".9"/>',
   peanut: '<path d="M7 3c4-1 5 2 4 5-.5 2 3 4 2.500 8-.6 5-7.500 5-8.500 1-.8-3 1-5 .5-7.500S4 4 7 3z" fill="#dca866"/>', almond: '<path d="M10 2c5 5 6 10 5 14-1.500 5-8.500 5-10 0C4 12 5 7 10 2z" fill="#b06c36"/>', cookie: '<g transform="rotate(-14 10 12)"><path d="M1 7h18v11H1z" fill="#ebbf7a"/><path d="M1 10h18M1 15h18" stroke="#fffaea" stroke-width="2.100"/><path d="M4.500 7v2M8.200 7v2M11.900 7v2M15.600 7v2M4.500 16v2M8.200 16v2M11.900 16v2M15.600 16v2M4.500 11.200v2.600M8.200 11.200v2.600M11.900 11.200v2.600M15.600 11.200v2.600" stroke="#c8924c" stroke-width="1"/></g>', cheese: '<path d="M1 14L15 5l4 4v10H1z" fill="#f2bd45"/><circle cx="7" cy="15" r="1.800" fill="#c98a24"/><circle cx="13" cy="12" r="1.500" fill="#c98a24"/>' };
 const total = () => S.bag.reduce((a, k) => a + FOOD[k].s, 0);
 let want = 0; const markSeeds = () => $('seeds').querySelectorAll('i:not(.f)').forEach((q, i) => q.classList.toggle('w', i < want)); // 塞进去要占哪几格，先亮给你看
-function drawSeeds() { S.cheeks = total(); const on = S.cheeks || S.zone === 'room'; $('seeds').innerHTML = on ? S.bag.map(k => `<i class="f" style="--n:${FOOD[k].s}"><svg viewBox="0 0 20 24">${IC[k]}</svg></i>`).join('') + '<i></i>'.repeat(MAXC - S.cheeks) : ''; $('seeds').setAttribute('aria-label', S.bag.length ? tr('腮帮子里：{0}', names(S.bag)) : tr('腮帮子空着')); markSeeds(); }
+function drawSeeds() { S.cheeks = total(); for (const k of OWN) if (![S.hoard, S.bag, S.stuff ? [S.stuff.kind] : []].some(l => l.includes(k)) && !seeds.some(s => s.kind === k)) Loose.home(k); /* 不在嘴里、不在窝里，就是被她捡回去了 */ const on = S.cheeks || S.zone === 'room'; $('seeds').innerHTML = on ? S.bag.map(k => `<i class="f" style="--n:${FOOD[k].s}"><svg viewBox="0 0 20 24">${IC[SAME[k] || k]}</svg></i>`).join('') + '<i></i>'.repeat(Math.max(0, MAXC - S.cheeks)) : ''; $('seeds').setAttribute('aria-label', S.bag.length ? tr('腮帮子里：{0}', names(S.bag)) : tr('腮帮子空着')); markSeeds(); }
 function blink(h, p, cb, ms = 2600) { S.mode = 'cut'; $('cardH').textContent = tr(h); $('cardP').textContent = p = tr(p); if (p) ms = Math.max(ms, 1400 + Lang.read(p) * 1000); document.body.classList.add('shut'); $('thought').classList.remove('on'); setTimeout(cb, 950); setTimeout(() => { document.body.classList.remove('shut'); S.mode = 'play'; }, ms); }
 
 // 过一会儿再说。卡片还没收起来就先等着：以前长卡片后面的开场白都被吞掉了
 /* 坏事清单：这个游戏最好玩的是一堆小意外（甩飞、发芽、水桶、趁打雷跑……），可玩家不知道自己错过了什么，通关一次就没理由再来。
    写成“仓鼠干过的坏事”，不是成就：没有奖励，不挡进度。做到那一刻左上角闪一下；想看全部，在首页、暂停、结局里点开。
-   没做过的也直接写出来，当成“还能试试这个”；只有四样提前说了就没意思的，先盖住。单独存，重新开始也不会清掉。 */
-const DEEDS = [['nut', '咬破坚果袋'], ['fling', '被跑轮甩飞'], ['fuzz', '在手电底下装成一团毛'], ['slip', '躲在仓鼠拖鞋里骗过她'], ['toilet', '趁她上厕所，闹个够'], ['boom', '趁着打雷，弄出大动静'], ['lap', '爬上她的腿'], ['sprout', '种出一棵瓜子苗'], ['full', '攒够过冬的粮'], ['pail', '掉进她的圈套', 1], ['gift', '发现她没关天窗', 1], ['door', '真的走了', 1]];
+   没做过的也直接写出来，当成“还能试试这个”；只有真结局、出糗这些提前说了就没意思的，先盖住。单独存，重新开始也不会清掉。 */
+const DEEDS = [['nut', '咬破坚果袋'], ['steal', '把她的东西藏进窝里'], ['fling', '被跑轮甩飞'], ['fuzz', '在手电底下装成一团毛'], ['slip', '躲在仓鼠拖鞋里骗过她'], ['toilet', '趁她上厕所，闹个够'], ['boom', '趁着打雷，弄出大动静'], ['lap', '爬上她的腿'], ['sprout', '种出一棵瓜子苗'], ['full', '攒够过冬的粮'], ['face', '把脸塞得比身子还宽'], ['jam', '顶着一张大脸，硬挤过天窗'], ['pop', '从扭蛋壳里撞出来'], ['pail', '掉进她的圈套', 1], ['gift', '发现她没关天窗', 1], ['door', '真的走了', 1], ['xray', '过了一次安检', 1], ['splat', '糊在了玻璃上', 1], ['ball', '卡在坚果袋里，死也不吐', 1], ['group', '把她送进了班级群']];
 const done = new Set(); let pinT = 0;
 function found(k) {
   if (done.has(k) || !DEEDS.some(d => d[0] === k)) return; done.add(k); put(LOG, [...done]); deeds();
-  const p = $('pin'); p.textContent = tr('坏事 {0} / {1}：{2}', done.size, DEEDS.length, tr(DEEDS.find(d => d[0] === k)[1])); p.classList.add('on'); clearTimeout(pinT); pinT = setTimeout(() => p.classList.remove('on'), 4200);
+  pinUp(tr('坏事 {0} / {1}：{2}', done.size, DEEDS.length, tr(DEEDS.find(d => d[0] === k)[1])));
+}
+function pinUp(t) {
+  const p = $('pin'); p.textContent = t; p.classList.add('on'); clearTimeout(pinT); pinT = setTimeout(() => p.classList.remove('on'), 4200);
 }
 function deeds() {
   document.querySelectorAll('.logB').forEach(b => { b.textContent = tr('坏事清单 {0} / {1}', done.size, DEEDS.length); }); $('logT').hidden = !done.size; // 首页：一件都没做过的人不用看见它
@@ -263,7 +286,7 @@ function deeds() {
 }
 let logFrom = null; const openLog = b => { logFrom = b.closest('.panel'); logFrom.hidden = true; $('log').hidden = false; deeds(); $('logX').focus(); }, closeLog = () => { if ($('log').hidden) return; $('log').hidden = true; logFrom.hidden = false; logFrom.querySelector('.logB').focus(); };
 
-const later = (ms, f) => setTimeout(function w() { if (S.mode === 'cut' || S.mode === 'pause') setTimeout(w, 500); else if (S.mode === 'play') f(); }, ms);
+const later = (ms, f) => setTimeout(function w() { if (['cut', 'reel', 'pause', 'gag'].includes(S.mode)) setTimeout(w, 500); else if (S.mode === 'play') f(); }, ms);
 
 // ---------- 碰撞与地形：每个实体都有高度，够高就能踩上去，不够高就是墙 ----------
 const [cx, cz] = World.W(0, 0), H = HATCH;
@@ -326,12 +349,12 @@ function collide(skip) {
 const clear = (t, x, z) => { if (Math.abs(x) > CAGE.hw - t.hx || Math.abs(z) > CAGE.hd - t.hz) return false; for (const b of Object.values(FIX)) if (x + t.hx > b[0] && x - t.hx < b[1] && z + t.hz > b[2] && z - t.hz < b[3]) return false; return ITEMS.every(o => o === t || Math.abs(o.x - x) >= o.hx + t.hx || Math.abs(o.z - z) >= o.hz + t.hz); };
 let dragT = 0;
 function dragging(vx, vz, dt) {
-  const t = S.drag, v = SPEED[t.name] * (1 - S.cheeks * .03), ox = P.x, oz = P.z;
+  const t = S.drag, v = SPEED[t.name] * (1 - load() * .03), ox = P.x, oz = P.z;
   for (const [dx, dz] of [[vx * v * dt, 0], [0, vz * v * dt]]) { // 两个方向分开试，贴着墙也能滑
     if (!dx && !dz) continue; const px = P.x, pz = P.z; P.x += dx; P.z += dz; const qx = P.x, qz = P.z; collide(t); if (Math.abs(P.x - qx) + Math.abs(P.z - qz) > .02 || !clear(t, t.x + dx, t.z + dz)) { P.x = px; P.z = pz; } else { t.x += dx; t.z += dz; }
   }
   const real = Math.hypot(P.x - ox, P.z - oz) / dt; World.settle(t);
-  if (real > .8) { const m = S.cover > 0; noise(m ? 2.5 : 27, dt); S.moved = 2; if ((dragT -= dt) < 0) { dragT = .17; A.drag(m); puff(cx + t.x, t.y + .6, cz + t.z, 1, World.M.curl, 6); if (!calm) P.shake = .07; } if (!m && S.wake > 24) once('loud', '太响了，她的呼噜都乱了！跑轮转着的时候，她就听不见。', 5); }
+  if (real > .8) { const m = S.cover > 0; noise(m ? 2.5 : 27, dt); S.moved = 2; if ((dragT -= dt) < 0) { dragT = .17; A.drag(m); puff(cx + t.x, t.y + .6, cz + t.z, 1, World.M.curl, 6); if (!calm) P.shake = .07; } if (!m && S.wake > 24) once('loud', '太响了，她睡得不安稳了！跑轮转着的时候，她就听不见。', 5); }
   return real;
 }
 
@@ -363,18 +386,23 @@ function spit() {
 }
 /* 外面的吃的怎么摆。每天早上重新摆一次，散步时看到的就是今晚的。
    量过：熟手来回一趟不到一分钟，一晚能跑四五趟。以前书桌、床头每天都有大件，第一晚就能攒满，后面几天的内容根本没人看得到。所以现在：
-   - 大件（威化饼干、奶酪）每天只有一样，而且换地方，绝不连着两天在同一处。散步因此才有用：能提前看清今晚该往哪儿跑（见 LOOK 和 ride 里的台词）。
-   - 第一晚的大件固定在地上那堆书顶上：最容易够到的高处，先让人尝到甜头。书桌、床头留到后面。
+   - 大件（威化饼干、奶酪）每天最多一样，前四晚的地方是定好的（见 PLAN）。散步因此才有用：能提前看清今晚该往哪儿跑（见 LOOK 和 ride 里的台词）。
    - 笼子附近每天至少有两样小的，胆小的玩家也不会空手回家。
    - 一晚总共约 25 粮，加上白天的，熟手两三晚、第一次玩四到六晚攒满。 */
 const BIG = [['books', -12, 17, 106], ['desk', -152, 88, 40], ['plate', -128, 77, 134], ['stand', 53, 51, -131], ['bed', 86, 60, -52]];
 const MID = [['almond', -128.6, 77, 132.6], ['almond', -12, 17, 106], ['almond', 150, 2, -104], ['peanut', 49.5, 2, 15], ['peanut', -150, 2, 108], ['peanut', 6, 3, -105], ['peanut', 56, 2, 92]];
 const NEAR = [['seed', 22, 2, -38], ['seed', -30, 3, -36], ['worm', -26, 2, -70], ['worm', 18, 2, 6]], SMALL = [['berry', -146, 80, 98], ['berry', 96, 2, 14], ['berry', -90, 22, 42], ['seed', -166, 24, -20], ['berry', -170, 24, -9], ['worm', 104, 3, 82], ['worm', 118, 3, 101], ['worm', 86, 60, -52], ['berry', 53, 51, -131]];
+/* 第 5 天起，下了毛巾就有：新内容到第 4 天就讲完了，还没攒够的多半是不太会玩的人，让他们一两晚内收尾，不要重复刷日子。不提示，也不说是谁放的 */
+/* 每晚一个招牌目的地，和当晚的麻烦配成一对，让人觉得“原来可以这样”：
+   1 书堆（最近、最好爬）；2 坚果袋（要咬 14 秒，她上厕所也正好走开 14 秒，所以这晚没有别的大件，袋子也是这天才有）；
+   3 书桌（键盘很响，拿雷声盖）；4 她的床头（离她的脸最近）。第 3 晚给饼干不给奶酪：第二天早上就换垫料，奶酪会被扔掉，等于白跑。第 5 天起才随机。 */
+const PLAN = { 1: 'books', 2: 'books', 3: 'desk', 4: 'stand' };
+const LATE = [['peanut', -44, 2, -82], ['almond', -21, 2, -86], ['peanut', -20, 2, -112]];
 function restock() {
   for (const s of [...seeds]) if (s.zone === 'room') { World.scene.remove(s.m); seeds.splice(seeds.indexOf(s), 1); }
-  const some = (l, n) => l.map(q => [Math.random(), q]).sort((a, b) => a[0] - b[0]).slice(0, n).map(q => q[1]), first = S.day === 1, [id, x, y, z] = first ? BIG[0] : some(BIG.filter(q => q[0] !== S.big?.id), 1)[0], put = (k, x, y, z) => addFood(k, x, y, z).quiet = true, free = q => Math.hypot(q[1] - x, q[3] - z) > 9;
-  S.big = { id, x, y, z, kind: first || Math.random() < .5 ? 'cookie' : 'cheese' }; put(S.big.kind, x, y, z);
-  for (const l of [some(MID.filter(free), first ? 2 : 3), some(NEAR, 2), some(SMALL.filter(free), 4)]) l.forEach(q => put(...q)); S.tissue = 3; Room.tissue(3);
+  const some = (l, n) => l.map(q => [Math.random(), q]).sort((a, b) => a[0] - b[0]).slice(0, n).map(q => q[1]), first = S.day === 1, nutty = S.day === 2, want = PLAN[S.day], [id, x, y, z] = want ? BIG.find(q => q[0] === want) : some(BIG.filter(q => q[0] !== S.big?.id), 1)[0], put = (k, x, y, z) => addFood(k, x, y, z).quiet = true, free = q => nutty || Math.hypot(q[1] - x, q[3] - z) > 9;
+  if (nutty) S.big = null; else { S.big = { id, x, y, z, kind: S.day === 4 || S.day > 4 && Math.random() < .5 ? 'cheese' : 'cookie' }; put(S.big.kind, x, y, z); }
+  for (const l of [some(MID.filter(free), first ? 2 : 3), S.day > 4 ? NEAR.concat(LATE) : some(NEAR, 2), some(SMALL.filter(free), 4)]) l.forEach(q => put(...q)); S.tissue = 3; Room.tissue(3);
 }
 
 // ---------- 碎屑 ----------
@@ -384,27 +412,27 @@ function puff(x, y, z, n, mat, f = 9) { for (const d of dust) { if (d.l > 0) con
 // ---------- 主人 ----------
 const own = S.own, { person, head, hand, hand2, torch, beam, sleeper, lid } = World;
 /* 她睡得多沉，分三档。玩家看不到 S.wake，只能从动静里听出来：
-   0 熟睡：呼噜又长又匀，能盖住你 2.6 秒。
-   1 浅了：先哼一声，呼噜断掉；之后又短又碎，间隔也不准，只盖得住 2 秒。
-   2 快醒：呼噜没了，她翻个身。配乐跟着憋一口气，视野边缘暗下来，听得见自己的心跳。
-   安静下来会按原路退回去，听见呼噜再响就是没事了。
+   0 熟睡：呼吸又长又匀，能盖住你 2.6 秒。
+   1 浅了：先抽一口气，呼吸断掉；之后又浅又快，间隔也不准，只盖得住 2 秒。
+   2 快醒：呼吸声没了，她翻个身。配乐跟着憋一口气，视野边缘暗下来，听得见自己的心跳。
+   安静下来会按原路退回去，听见呼吸又匀了就是没事了。
    进一档的线比退一档的高，不然会在边上来回抖。第 2 档离睁眼留了两三秒，够停下来，不够再跑一段 */
 const UP = [26, 58], DOWN = [16, 46]; let zz = 0, snT = 1, snA = 9, snL = 2.6, tense = 0, turnTo = -.5, turnK = -.5, turnA = 9;
-const under = () => own.st === 'sleep' && zz < 2 && snA < snL; // 呼噜正响着，小动静盖得住
+const under = () => own.st === 'sleep' && zz < 2 && snA < snL; // 呼吸声正响着，小动静盖得住
 const setOwn = st => { if (S.stuff && BUSY.includes(st)) gulp(true); own.st = st; own.t = 0; own.f = {}; own.out = false; if (st === 'sleep') { zz = S.wake > DOWN[0] ? 1 : 0; snT = 1.2; snA = 9; } };
 function doze(dt) {
   S.wake = Math.max(0, S.wake - dt * 4.5); snA += dt; let z = zz; while (z < 2 && S.wake > UP[z]) z++; while (z > 0 && S.wake < DOWN[z - 1]) z--;
-  if (z > zz) { snA = 9; if (z === 2) { hear('him', .9, A.turn); A.hold(); turnTo = -turnTo; turnA = 0; snT = 1.5; once('z2', '呼噜停了……先别动。', 4); } else { hear('him', .7, A.snort); snT = 1.9; if (sayT <= 0) once('z1', '她哼了一声。呼噜乱了。', 4); } }
-  else if (z < zz && z === 1) { hear('him', .45, A.smack); snT = 1.4; if (sayT <= 0) once('z3', '呼噜又响了。', 3.5); }
+  if (z > zz) { snA = 9; if (z === 2) { hear('him', .9, A.turn); A.hold(); turnTo = -turnTo; turnA = 0; snT = 1.5; once('z2', '呼吸声停了……先别动。', 4); } else { hear('him', .7, A.gasp); snT = 1.9; if (sayT <= 0) once('z1', '她抽了口气。睡浅了。', 4); } }
+  else if (z < zz && z === 1) { hear('him', .45, A.smack); snT = 1.4; if (sayT <= 0) once('z3', '呼吸又匀了。', 3.5); }
   zz = z; if ((snT -= dt) > 0) return;
-  if (z === 2) { snT = 1.3; hear('him', 0, A.huff); return; }
-  snA = 0; snL = z ? 2 : 2.6; snT = z ? rnd(3, 5) : 4.3; if (z) { hear('him', .45, A.snooze); later(640, () => own.st === 'sleep' && zz === 1 && Sense.hear(SRC.him, .3)); } else hear('him', .9, () => A.snore(1));
+  if (z === 2) { snT = 1.3; hear('him', 0, A.sniff); return; }
+  snA = 0; snL = z ? 2 : 2.6; snT = z ? rnd(3, 5) : 4.3; if (z) { hear('him', .45, A.shallow); later(640, () => own.st === 'sleep' && zz === 1 && Sense.hear(SRC.him, .3)); } else hear('him', .9, A.breathe);
   if (S.zone === 'room' && sayT <= 0) once('ear', '停下来，竖起耳朵听。', 5);
 }
 const at = (k, t) => own.t >= t && !own.f[k] && (own.f[k] = true); // 每个状态里的一次性事件
 const ez = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 // 离床越近、塞得越满、越紧张，同样的动静越响
-const nearK = () => S.zone === 'room' ? clamp(1.65 - Math.hypot(P.x - 118, P.z + 118) / 230, .8, 1.6) * (1 + S.cheeks * .05) * (S.stress > .65 ? 1.25 : 1) : 1;
+const nearK = () => S.zone === 'room' ? clamp(1.65 - Math.hypot(P.x - 118, P.z + 118) / 230, .8, 1.6) * (1 + load() * .05) * (S.stress > .65 ? 1.25 : 1) : 1;
 function noise(rate, dt) { rate *= nearK(); if (S.phase === 'day') { if (own.st === 'away' && S.zone === 'cage' && (S.drag || lifting())) fuss(rate * dt); return; } if (S.phase !== 'night' || S.last) return; if (rate > 15) { if (S.boom > 0 && (S.boomN += rate * dt) > 30) found('boom'); if (own.out && (S.outNs += rate * dt) > 40) found('toilet'); } if (own.st === 'sleep' && !(S.boom > 0)) { S.wake = Math.min(100, S.wake + rate * (S.ev === 'storm' ? 1.35 : 1) * dt); if (S.wake >= 100) rouse(); } }
 function rouse(phone, pee) { if (own.st !== 'sleep') return; setOwn('warn'); own.phone = phone; own.pee = pee; S.stress = Math.min(1, S.stress + .12); if (phone) { hear('phone', 1, A.buzz); Room.phone(true); setTimeout(() => Room.phone(false), 5000); } hear('him', .85, A.rustle); S.wake = 100; say(pee ? '她掀开被子了……要起夜！快躲起来！' : S.zone === 'cage' ? high() || S.drag ? '她要醒了！快下去装乖！' : '她要醒了！别动！' : phone ? '手机响了……她醒了！快躲起来！' : '吵醒她了！快躲起来！', 3); }
 // ---------- 白天动手，她醒着 ----------
@@ -423,11 +451,19 @@ function putBack() { // 没当场抓到，但看出来了：只复原，不罚
   const l = moved(); if (S.gap > 0) { S.gap = S.bite = 0; A.snap(); own.f.ok = true; if (!l.length) { say('她把天窗按了回去。没扣。'); return false; } }
   blink('她看出来了', tr('她把{0}摆回了原位。', thing(l)), () => { restore(l); own.px = null; person.hide(); setOwn('away'); lesson(); }, 3000); return true;
 }
+/* 没收的粮不会消失，就摆在她床头柜上，下一晚还在：被抓变成“明晚去拿回来”，不是白干一场。只留一晚，不然越堆越多。
+   n：哪一天能拿。白天散步被抓，当晚就能拿。返回卡片上的那句话。 */
+const LOOT = [[59.6, -127.6], [59.6, -132.6], [62.4, -130], [62.4, -127.4], [62.4, -132.8], [59.6, -130]];
+function seize(n) {
+  const lost = names(S.bag.filter(k => !mine(k))), back = S.bag.filter(mine), l = S.bag.filter(k => FOOD[k].v && k !== 'tissue'); S.bag = []; if (S.lootDay !== n) S.loot = []; S.loot.push(...l); S.lootDay = n;
+  return [lost && tr(l.length ? '嘴里的{0}被没收，摆在了她床头柜上。' : '嘴里的{0}被没收了。', lost), back.length && tr('她的{0}，也被拿回去了。', names(back))].filter(Boolean).join('\n');
+}
+function layLoot() { for (const s of [...seeds]) if (s.loot) { World.scene.remove(s.m); seeds.splice(seeds.indexOf(s), 1); } if (S.lootDay !== S.day) S.loot = []; S.loot.slice(0, 14).forEach((k, i) => Object.assign(addFood(k, LOOT[i % 6][0] + (i / 6 | 0) * 1.1, 51 + (i / 6 | 0) * 1.6, LOOT[i % 6][1] + (i / 6 | 0) * .8), { quiet: true, loot: true })); }
 function takenDay() { // 当场抓到。这一天接着过，不跳到明天
-  const l = moved(), out = S.zone === 'room', lost = out ? names(S.bag) : '', book = own.hatch && !S.guard;
-  if (out) { S.bag = []; S.trust = Math.max(0, S.trust - 1); S.outN++; } if (own.hatch) S.guard = true; S.caughtN++;
-  const txt = [lost && tr('嘴里的{0}被没收了。', lost), l.length ? tr(book ? '她把{0}摆回了原位，又在天窗上压了一本书。' : '她把{0}摆回了原位。', thing(l)) : book ? '她在天窗上压了一本书。' : '她把你放回了窝里。'].map(t => t && tr(t)).filter(Boolean).join('\n');
-  blink('被抓个正着', txt, () => { restore(l); reset(); setOwn('away'); Room.guard.visible = S.guard; drawSeeds(); lesson(); }, 3600);
+  const l = moved(), out = S.zone === 'room', lost = out ? seize(S.day) : '', book = own.hatch && !S.guard;
+  if (out) { S.trust = Math.max(0, S.trust - 1); S.outN++; } if (own.hatch) S.guard = true; S.caughtN++;
+  const txt = [lost, l.length ? tr(book ? '她把{0}摆回了原位，又在天窗上压了一本书。' : '她把{0}摆回了原位。', thing(l)) : book ? '她在天窗上压了一本书。' : '她把你放回了窝里。'].map(t => t && tr(t)).filter(Boolean).join('\n');
+  blink('被抓个正着', txt, () => { restore(l); reset(); setOwn('away'); Room.guard.visible = S.guard; layLoot(); drawSeeds(); lesson(); }, 3600);
 }
 // 散步时当着她的面干坏事：她伸手抱起来就走
 function tut(k) { if (own.st !== 'sit' || S.walk.bad) return; S.walk.bad = k; own.back = true; }
@@ -452,8 +488,16 @@ const level = () => P.f > 60 && P.x < -110 ? 'desk' : P.f > 42 && P.x > 34 ? 'be
 // 散步：手心托着你，从书桌飞到床头柜，再放到地毯上。LOOK 只是轻轻带一下视线，玩家一动鼠标就让开
 const RIDE = new T.CatmullRomCurve3((VRM.on /* 她腿长，站着时手捧得更高 */ ? [[cx + 25, 25, cz + 3], [cx + 25, 68, cz + 3], [-66, 108, -52], [-94, 114, 10], [-98, 115, 74], [-40, 109, 78], [8, 99, -30], [16, 94, -92], [-2, 60, -46], [-8, 5, -20]] : [[cx + 25, 25, cz + 3], [cx + 25, 62, cz + 3], [-66, 92, -52], [-94, 97, 10], [-98, 98, 74], [-40, 92, 78], [8, 80, -30], [16, 76, -92], [0, 40, -56], [-8, 5, -20]]).map(q => new T.Vector3(...q)));
 // 大件今天在书桌那边或床那边，就一直看着它：散步的用处是告诉你今晚往哪儿跑
-const LOOKS = () => { const b = S.big, on = (...l) => b && l.includes(b.id), d = on('desk', 'plate') ? [b.x, b.y - 5, b.z] : null, s = on('stand', 'bed') ? [b.x, b.y - 5, b.z] : [54, 46, -131]; return [[0, -40, 80, -60], [.2, ...d || [-152, 82, 40]], [.38, ...d || [-150, 78, 84]], [.56, ...s], [.82, ...s], [.92, -8, 56, 26]]; };
-const tour = () => { const b = S.big, n = b && FOOD[b.kind].n, is = k => b?.id === k; return [is('desk') ? tr('书桌。书堆上那块，是{0}。', tr(n)) : is('plate') ? tr('书桌。盘子里那块，是{0}。', tr(n)) : '书桌。今天只有零碎的。', is('stand') ? tr('她睡觉的地方。旁边有{0}。', tr(n)) : is('bed') ? tr('她睡觉的地方。{0}……就在她被子上！', tr(n)) : '她睡觉的地方。今天没放什么吃的。', is('books') ? tr('地上那堆书顶上，有{0}的味道。', tr(n)) : '']; };
+/* 捧着你逛的时候，讲到哪就停在哪：先走到书桌前站住、讲完，再走到能看见床的地方站住、讲完，最后坐下。
+   以前是一边走一边讲，镜头还一直对着她的脸，字幕说“书桌”时画面里根本没有书桌。站住了，镜头才能一动不动地对着说的那样东西。
+   STOPS：[第几秒, 走到路线的哪里]；中间两段数字不变的就是站着讲。最后那一秒多是坐下来 */
+const STOPS = [[0, 0], [5, .37], [8.6, .37], [12.4, .66], [15.8, .66], [20.6, 1]], SAY = [5, 12.2], SIT = 3.6; // SIT：坐下那一整套动作比原来晚几秒
+const rideAt = t => { let i = 1; while (i < STOPS.length - 1 && t > STOPS[i][0]) i++; const [a, x] = STOPS[i - 1], [b, y] = STOPS[i]; return lerp(x, y, ez((t - a) / (b - a))); };
+const shotAt = t => { const l = own.f.looks; return t > 3 && t < 9 ? l[1] : t > 9.6 && t < 16.2 ? l[3] : null; }; // 这一刻镜头该对着什么；没有就看着她和你
+/* 箱子在床头柜前面，从窝里看不见，所以由她抱着你经过时看到；没散步的人夜里自己撞见（见 packing） */
+const luggage = () => S.day === 2 || S.day === 3;
+const LOOKS = () => { const b = S.big, on = (...l) => b && l.includes(b.id), d = on('desk', 'plate') ? [b.x, b.y - 5, b.z] : S.day === 1 ? [-101, 134, 148] : S.day === 4 ? [38, 30, -105] : null, s = on('stand', 'bed') ? [b.x, b.y - 5, b.z] : luggage() ? [38, 14, -108] : [54, 46, -131]; return [[0, -40, 80, -60], [.2, ...d || [-152, 82, 40]], [.38, ...d || [-150, 78, 84]], [.56, ...s], [.82, ...s], [.92, -8, 56, 26]]; };
+const tour = () => { const b = S.big, n = b && FOOD[b.kind].n, is = k => b?.id === k; return [is('desk') ? tr('书桌。书堆上那块，是{0}。', tr(n)) : is('plate') ? tr('书桌。盘子里那块，是{0}。', tr(n)) : S.day === 1 ? '墙上那张纸。她用红笔圈了一个日子。' : S.day === 4 ? PACK[4][0] : '书桌。今天只有零碎的。', luggage() ? PACK[S.day][0] : is('stand') ? tr('她睡觉的地方。旁边有{0}。', tr(n)) : is('bed') ? tr('她睡觉的地方。{0}……就在她被子上！', tr(n)) : '她睡觉的地方。今天没放什么吃的。', is('books') ? tr('地上那堆书顶上，有{0}的味道。', tr(n)) : S.day === 2 ? '地上那个大袋子……全是坚果的味道！' : S.day === 3 ? whoFeeds() : '']; };
 const canWalk = () => S.trust >= 1 && !S.walkedDay;
 /* 她的姿势都在这一段里定：胯在哪、弯多少、手碰哪。骨头和关节的规矩在 body.js，这里不用管会不会拧。
    KP：喂食时跪在活门正前面；活门整个翻平在笼顶上，她才俯得下身子。 */
@@ -508,9 +552,13 @@ function daily(dt) {
     const m = lfV.set(0, -5.4, 9.5).applyQuaternion(head.quaternion).add(head.getWorldPosition(hv)), a = dirV(x - 4, cy + 5.5, zz).lerp(m, e), h = dirV(a.x + 9 + e * 2, a.y + 5.5 - e * 9, a.z - 7); // a：筷子尖，h：手
     pr.cup.visible = pr.stick.visible = true; pr.cup.position.set(x - 4, cy, zz + .5); pr.stick.position.copy(h); pr.stick.lookAt(a); putHand(hand2, x - 9.4, cy - .6, zz, dirV(.45, .1, -1), dirV(1, .1, .3), .62); putHand(hand, h.x + 1.9, h.y + 1.5, h.z - .9, dirV(-.8, -.45, -.1), dirV(-.35, -.55, .75), .74); /* 手背朝着笼子，筷子夹在手心那一侧，不能从手背上穿过去 */ person.reach(1, 1);
     if (Math.floor((t + 1.3) / 2.6) !== own.f.sl && see < .1 && t < 12.4) { own.f.sl = Math.floor((t + 1.3) / 2.6); if (t > 1) hear('he', .3, A.slurp, [x, cy + 20, cz + 48]); }
+  } else if (k === 'seek') { // 东西不见了：趴在地上一路找过来，忽然停住，看向你
+    const go = ez((t - .8) / 1.5) * .5 + ez((t - 3) / 1.4) * .5, on = ez((t - 5.4) / .5), px = lerp(cx - 26, cx + 14, go), tilt = span(t, 7.4, 10.4, .6); end = 11.6; person.set({ ...bowAt(px), p0: 1.06, p1: 1.42 - .06 * on + br, rl: .2 * tilt });
+    if (t > 5.4) person.look(...me); else person.look(px + Math.sin(t * 2.1) * 26, 1, cz + 38); head.mood(t < 5.4 ? 'calm' : t < 7.2 ? 'surprise' : 'smirk');
+    if (at('k1', 1) || at('k2', 3.2)) hear('he', .3, A.rustle, [px, 4, cz + 44]); if (at('k3', 5.9)) say('她看过来了。', 2.6); if (at('k4', 8.4)) say('……不是我。', 3);
   } else if (k === 'doze') {
     const w = ez((t - 10) / .9); end = 14; const px = own.px ??= clamp(P.x, cx - 20, cx + 20); person.set({ ...bowAt(px), p1: 1.44 - .1 * w + br * 2, rl: .5 * (1 - w) }); if (t > 10.3) person.look(...me); else person.look(px + 6, 2, cz + 30); head.mood(t < 10 ? 'shut' : t < 11.2 ? 'surprise' : 'tender');
-    if (at('s1', 2.2) || at('s2', 6.6)) hear('he', .35, A.snooze, [px, 10, cz + 32]); // 醒过来第一件事是找你还在不在
+    if (at('s1', 2.2) || at('s2', 6.6)) hear('he', .35, A.shallow, [px, 10, cz + 32]); // 醒过来第一件事是找你还在不在
   } else {
     const px = own.px ??= clamp(P.x, cx - 20, cx + 20), tilt = span(t, 4, 7.4, .8) - span(t, 8.4, 11, .8); person.set({ ...bowAt(px), p0: 1.06, p1: 1.36 + br, rl: .22 * tilt }); person.look(...me); head.mood(t % 5.2 > 5 ? 'shut' : 'tender');
     head.getWorldPosition(hv); [hand, hand2].forEach((h, i) => { const s = i ? -1 : 1; lfV.set(-s * 9.6, -8.4, 3.4).applyQuaternion(head.quaternion).add(hv); putHand(h, lfV.x, lfV.y, lfV.z, dirV(s * .12, 1, .1), dirV(-s * .75, .35, .5), .34); }); person.reach(ez(t / .4), ez(t / .4));
@@ -553,9 +601,9 @@ function away(dt) {
 // 喂食：她只看碗空没空，不看是谁搬走的
 const inBowl = () => seeds.filter(s => s.zone === 'cage' && !s.bury && Math.hypot(s.m.position.x - cx - 36, s.m.position.z - cz - 17) < 4.6);
 function feed() {
-  if (inBowl().length) return say(S.fed ? '碗里还有，她就没再加。' : '碗里还剩着饲料，她就没加新的。', 4.5); if (S.fed >= 2) return say('碗空了。可她今天不加了。', 4);
-  ['pellet', 'seed', 'pellet', 'seed', 'pellet', 'seed'].forEach((k, i) => { const a = i * 1.05, e = k === 'seed' ? 1.3 : 2.5, h = 7.7 + i * 1.5, t = (Math.sqrt(16 + 180 * h) - 4) / 90; addFood(k, cx + 36 + Math.cos(a) * e - 11 * t, B + 1.3 + h, cz + 17 + Math.sin(a) * e - 7 * t, -4, 11, 7); }); // 瓜子落在中间，饲料散在边上
-  S.fed++; if (S.fed > 1) say('碗空了，她以为我全吃了，又添了一份。', 5); else once('seeds', '瓜子！塞进腮帮子带走。');
+  if (inBowl().length) return say(S.fed ? '碗里还有，她就没再加。' : '碗里还剩着饲料，她就没加新的。', 4.5); if (S.fed) return say('碗空了。可她今天不加了。', 4);
+  ['pellet', 'seed', 'pellet', 'pellet'].forEach((k, i) => { const a = i * 1.6, e = k === 'seed' ? 1.3 : 2.5, h = 7.7 + i * 1.5, t = (Math.sqrt(16 + 180 * h) - 4) / 90; addFood(k, cx + 36 + Math.cos(a) * e - 11 * t, B + 1.3 + h, cz + 17 + Math.sin(a) * e - 7 * t, -4, 11, 7); }); // 瓜子落在中间，饲料散在边上
+  S.fed++; once('seeds', '瓜子！塞进腮帮子带走。');
 }
 /* 光照到你没有。扫手电和起夜共用。
    趴平：软的地方不动，她当你是一团毛；硬地板上只骗得过光的边缘；一动就露馅 */
@@ -574,7 +622,7 @@ const CALL = { k: .68, t: 8.6 }; // 最后一晚她沿着同一条路走来：�
 const TORCH0 = torch.position.toArray(), PEE = { cv: new T.CatmullRomCurve3([[50, -58], [38, -14], [27, 34], [52, 78], [100, 110], [122, 136], [122, 198]].map(([x, z]) => new T.Vector3(x, 0, z))), go: 7.4, out: 14, p: new T.Vector3() };
 let doorV = 0, dtG = 0; const doorTick = dt => { const w = S.last || own.st === 'pee' && own.open ? 1 : 0; if (doorV !== w) { doorV = clamp(doorV + (w ? 1 : -1) * dt / .75, 0, 1); World.door(ez(doorV)); } };
 /* 雷雨（第 3 晚，之后偶尔）：先亮一下，过一两秒才打雷。雷声滚过的三秒多，什么动静她都听不见；可雨天她睡得浅，别的时候更容易醒。
-   所以这一晚的节奏是“闪电 → 准备 → 趁雷声跑”，和平时跟着呼噜走不一样。闪电是给看的提示，雷声是给听的，静音也能玩。 */
+   所以这一晚的节奏是“闪电 → 准备 → 趁雷声跑”，和平时跟着呼吸走不一样。闪电是给看的提示，雷声是给听的，静音也能玩。 */
 function weather(dt) {
   S.boom = Math.max(0, S.boom - dt); if (S.ev !== 'storm' || S.phase !== 'night') return; const q = S.sky; q.t -= dt;
   if (q.t <= 0) { q.t = rnd(17, 25); q.f = 0; q.at = rnd(1.1, 2); q.on = true; if (S.zone === 'room' || S.trips) once('bolt', '闪电。……雷马上就到。', 3); }
@@ -726,33 +774,38 @@ function owner(dt) {
     hand.curl(.12); hand2.curl(.12); cup(P.x, P.f - 2.5, P.z, 0, lerp(.6, 5.4, ez((t - .8) / 1))); /* 左手还没到，先用右手心托着 */ { const u = ez(t / 1), k = hand.quaternion.clone(), r = hand.position.clone(); hand.quaternion.copy(o.hq).slerp(k, u); hand.position.copy(o.hp).lerp(r, u); } person.reach(1, ez((t - .8) / 1));
     if (t > 1.8 + own.f.hf.T) { S.hugs++; S.hugDay = S.day; own.on = { x: P.x, z: P.z, f: P.f, hp: hand.position.clone(), hq: hand.quaternion.clone(), pose: person.now, t0: 2 }; const k = own.look; setOwn('ride'); own.t = 2; own.look = k; }
   } else if (own.st === 'ride') {
-    const o = own.on, t0 = o.t0 || 0 /* 吸完一口再出发的，已经在笼子外面了，从半路接上 */, k = clamp(t / 17, 0, 1), p = RIDE.getPoint(k), h = ez((t - t0) / 2.4), end = ez((t - 14) / 3), u = ez((t - t0) / (t0 ? 2 : 1)); P.x = lerp(o.x, p.x, u); P.z = lerp(o.z, p.z, u); P.f = lerp(o.f, p.y, u); P.vy = 0; P.speed = 0; P.h = lerp(P.h, EYE, dt * 4); P.y = P.f + P.h + (calm ? 0 : Math.sin(t * 4.2) * .35); P.bump = 0; S.stress = Math.max(0, S.stress - dt * .01);
+    const o = own.on, t0 = o.t0 || 0 /* 吸完一口再出发的，已经在笼子外面了，从半路接上 */, k = rideAt(t), tl = t - SIT, p = RIDE.getPoint(k), h = ez((t - t0) / 2.4), end = ez((tl - 14) / 3), u = ez((t - t0) / (t0 ? 2 : 1)); P.x = lerp(o.x, p.x, u); P.z = lerp(o.z, p.z, u); P.f = lerp(o.f, p.y, u); P.vy = 0; P.speed = 0; P.h = lerp(P.h, EYE, dt * 4); P.y = P.f + P.h + (calm ? 0 : Math.sin(t * 4.2) * .35); P.bump = 0; S.stress = Math.max(0, S.stress - dt * .01);
     lid.rotation.z = LID * (1 - ez((t - 2.4) / 1)); person.visible = true;
     // 她面朝要带你去看的东西，把你捧在胸前；快落地时转回来，坐下
     const lk = (own.f.looks ||= LOOKS()).filter(q => q[0] <= k).pop(), bw = calm ? 0 : Math.sin(t * 4.2) * .35, near = 41; own.pv = lerp(t < t0 + .1 ? 0 : own.pv || 0, clamp(angle((t < 2.2 || k > .8 ? 0 : Math.atan2(P.x - lk[1], P.z - lk[3])) - own.ph) * (k > .8 ? 2 : 1.2), -1.5, 1.5), Math.min(1, dt * 3)); own.ph += own.pv * dt; /* 转身有起有收 */ const sp = Math.sin(own.ph), cp = Math.cos(own.ph);
-    const st = PO.stand({ x: p.x + sp * near, z: p.z + cp * near, ry: Math.PI + own.ph }); person.set({ ...person.mix(person.mix(o.pose, st, h), PO.cross(Room.LAP), end), ...VRM.on && end > 0 && person.mix(person.mix(st, PO.kneel({ ...Room.LAP, hy: 20 }), ez((t - 14) / 1.9)), PO.cross(Room.LAP), ez((t - 15.7) / 1.3)) /* 先跪下来，再把小腿往两边分开坐下去：裙子一直盖在腿上面 */, walk: t > 1.1 && end < .02 }); hand.curl(.2); hand2.curl(.2);
+    const st = PO.stand({ x: p.x + sp * near, z: p.z + cp * near, ry: Math.PI + own.ph }); person.set({ ...person.mix(person.mix(o.pose, st, h), PO.cross(Room.LAP), end), ...VRM.on && end > 0 && person.mix(person.mix(st, PO.kneel({ ...Room.LAP, hy: 20 }), ez((tl - 14) / 1.9)), PO.cross(Room.LAP), ez((tl - 15.7) / 1.3)) /* 先跪下来，再把小腿往两边分开坐下去：裙子一直盖在腿上面 */, walk: t > 1.1 && end < .02 }); hand.curl(.2); hand2.curl(.2);
     if (t0) cup(P.x, P.f - 1.9 + bw, P.z, own.ph); else cup(p.x, p.y - 1.9 + bw, p.z, own.ph); if (!t0) { const q = hand.quaternion.clone(), r = hand.position.clone(); hand.quaternion.copy(o.hq).slerp(q, h); hand.position.copy(o.hp).lerp(r, u); } person.reach(1, t0 ? 1 : ez((t - .9) / 1.1)); // 左手等右手出了活门再托上来
-    person.look(P.x, P.y, P.z); head.mood(t > 13.5 ? 'tender' : 'calm'); if (at('sit', 16.4)) Room.sitter(true);
-    const g = lk, n = performance.now(); P.by += angle(Math.atan2(P.x - g[1], P.z - g[3]) - P.by) * Math.min(1, dt * 1.3); // 身体总是朝着她带你去看的东西；镜头想转就转，转过来能看见她的脸
-     if (third()) { // 从背后看，托着的两只手像一双脚丫；从侧前方看，才看得见自己和她。鼠标一动就归玩家，不再抢回来
-      if (!own.look) { P.yaw += angle(own.ph + 2.45 - P.yaw) * Math.min(1, dt * 2); P.pitch = lerp(P.pitch, .34, Math.min(1, dt * 2)); }
-    } else if (n - (own.look || 0) > 900) { const dx = g[1] - P.x, dz = g[3] - P.z, e = Math.min(1, dt * 1.3); P.yaw += angle(Math.atan2(-dx, -dz) - P.yaw) * e; P.pitch = lerp(P.pitch, clamp(Math.atan2(g[2] - P.y, Math.hypot(dx, dz)) + .38, -.9, .6), e); } // 比目标略抬高一点：正中间那对小指挤在画面底下不好看，让它们出画面
-    if (at('r1', 1.2)) say('起飞了——'); if (at('r2', 5)) say(tour()[0], 4); if (at('r3', 11)) say(tour()[1], 4);
-    if (t > 17.2) { S.zone = 'room'; Track.begin(Math.hypot(P.x + 60, P.z + 117, 42)); P.f = 1; lastX = P.x; lastZ = P.z; drawSeeds(); setOwn('sit'); }
+    person.look(P.x, P.y, P.z); head.mood(tl > 13.5 ? 'tender' : 'calm'); if (at('sit', 16.4 + SIT)) Room.sitter(true);
+    const g = lk; P.by += angle(Math.atan2(P.x - g[1], P.z - g[3]) - P.by) * Math.min(1, dt * 1.3); // 身体总是朝着她带你去看的东西；镜头想转就转，转过来能看见她的脸
+    // 镜头全程归这段戏管，鼠标动了也不抢（见 look）：停下来讲的时候画面是定住的
+    const c = own.shot = shotAt(t), e = Math.min(1, dt * 2.6), tall = innerHeight > innerWidth;
+    if (third()) { // 讲东西时从她肩膀边上越过你看过去；不讲的时候在侧前方，看得见你和她的脸
+      P.yaw += angle((c ? Math.atan2(P.x - c[1], P.z - c[3]) + (tall ? .1 : .42) : own.ph + 2.45) - P.yaw) * e; P.pitch = lerp(P.pitch, c ? (tall ? -.1 : .12) : .34, e);
+    } else { const [, gx, gy, gz] = c || g, dx = gx - P.x, dz = gz - P.z; P.yaw += angle(Math.atan2(-dx, -dz) - P.yaw) * e; P.pitch = lerp(P.pitch, clamp(Math.atan2(gy - P.y, Math.hypot(dx, dz)) + (c ? .2 : .38), -.9, .6), e); } // 比目标略抬高一点：正中间那对小指挤在画面底下不好看，让它们出画面
+    if (at('r1', 1.2)) say('起飞了——'); if (at('r2', SAY[0])) { say(tour()[0], 3.6); if (S.day === 4) S.seen.add('pack4'); } if (at('r3', SAY[1])) { say(tour()[1], 3.6); if (luggage()) S.seen.add('pack' + S.day); }
+    if (tl > 17.2) { S.zone = 'room'; Track.begin(Math.hypot(P.x + 60, P.z + 117, 42)); P.f = 1; lastX = P.x; lastZ = P.z; drawSeeds(); setOwn('sit'); }
   } else if (own.st === 'sit') { // 她盘腿坐着看你。随便逛，只能带一样回去；爬到她腿上会更亲
-    const k = ez(t / 1.4); person.visible = true; person.set(PO.cross({ ...Room.LAP, p1: .1 + .16 * clamp(1.3 - Math.hypot(P.x - Room.LAP.x, P.z - Room.LAP.z) / 60, 0, 1) })); person.look(P.x, P.y, P.z); head.mood(S.walk.bad ? 'smirk' : S.walk.lap ? 'tender' : S.walk.t < 12 ? 'sleepy' : 'calm'); if (t < 1.5) { cup(-8, 3.1, -20, 0, lerp(4.8, 9, k)); person.reach(1 - k, 1 - k); } else person.reach(0, 0); // 把你放下，手收回腿上
+    const k = ez(t / 1.4); person.visible = true; const bk = onBack(); own.f.bk = bk ? (own.f.bk || 0) + dt : 0; /* 你在她背后或者身上高处时，她朝前坐着，一动不动：她一转头，你就没地方抓了 */ person.set(PO.cross({ ...Room.LAP, p1: bk ? .1 : .1 + .16 * clamp(1.3 - Math.hypot(P.x - Room.LAP.x, P.z - Room.LAP.z) / 60, 0, 1) })); if (bk) person.look(Room.LAP.x, 48, Room.LAP.z - 90); else person.look(P.x, P.y, P.z); if (own.f.bk > .9) Room.climbUp(); if (P.f > 70 && !P.vy && at('crown', 0)) { A.purr(); say('她的头顶！……这里最高。她一动也不敢动。', 4.5); } head.mood(S.walk.bad ? 'smirk' : S.walk.lap ? 'tender' : S.walk.t < 12 ? 'sleepy' : 'calm'); if (t < 1.5) { cup(-8, 3.1, -20, 0, lerp(4.8, 9, k)); person.reach(1 - k, 1 - k); } else person.reach(0, 0); // 把你放下，手收回腿上
+    if ((own.f.fit = (own.f.fit ?? 0) - dt) <= 0) { own.f.fit = t < 2.5 ? .3 : 1; Room.settle(); } // 她会往前探身看你，裙子和手跟着动，脚下的地形也跟着重量
     S.walk.t -= dt; if (at('s1', .8)) say('她让我自己走走。看好路，晚上再来。', 5); if (at('s3', 6.5) && tour()[2]) say(tour()[2], 5); if (S.walk.t < 12 && at('s2', 0)) say('她打了个哈欠。快该回去了。');
     if (!S.walk.lap && P.f > 4.5 && Math.hypot(P.x + 8, P.z - 26) < 36) { S.walk.lap = true; S.trust = Math.min(5, S.trust + 1); S.stress = Math.max(0, S.stress - .25); A.purr(); own.gaze = t; found('lap'); say('腿上很暖和。她一动也不敢动。', 4.5); }
     if (own.gaze && t < own.gaze + 2.4 && performance.now() - own.look > 500) { const e = Math.min(1, dt * 2.2); P.yaw += angle(Math.atan2(P.x + 8, P.z - 26) - P.yaw) * e; P.pitch = lerp(P.pitch, .85, e); } // 爬上腿的那一刻，抬头看她一眼
     if (S.walk.t <= 0 || own.back) { own.back = false; leaveDen(true); S.daze = null; setOwn('fetch'); }
   } else if (own.st === 'fetch') {
     // 她挪到你跟前，两只手从两边兜过来。她总在靠房间中间的那一侧
+    // 你正趴在她身上：她坐着不动，两只手直接把你捧起来。以前她会站起来绕到跟前，你就悬在半空
+    if (!own.f.to && person.visible && person.now && P.f > 4 && Math.hypot(P.x - Room.LAP.x, P.z - Room.LAP.z) < 34) { own.f.to = own.f.from = { ...person.now }; own.f.d = own.f.w = 0; own.f.T = 1; }
     if (!own.f.to) { const d = Math.hypot(P.x, P.z), q = own.f.to = pickUp(P.x, P.z, P.f, d < 12 ? 0 : Math.atan2(-P.x, -P.z)); own.f.from = person.visible && person.now ? person.now : { ...q, x: q.x - Math.sin(q.ry) * 40, z: q.z - Math.cos(q.ry) * 40 }; own.f.d = Math.hypot(q.x - own.f.from.x, q.z - own.f.from.z); own.f.w = own.f.d > 45 ? clamp(own.f.d / 95, .7, 1.7) : 0; own.f.T = own.f.w ? own.f.w + 1.05 : 1; }
     const { from, to, w: wt, T } = own.f, g = ez((t - T + .25) / .6), w = ez((t - T + .5) / .55), ph = to.ry - Math.PI, s = Math.sin(ph), c = Math.cos(ph); person.visible = true; Room.sitter(false); let m = person.mix(from, to, ez(t / T));
     if (wt) { // 远：站起来 .6 秒，走过去，再蹲下 .5 秒。转身只在迈步的时候转
       const a = t - .5, k = clamp((ez(a / (wt + .1)) + a / (wt + .1)) / 2, 0, 1), hd = Math.atan2(to.x - from.x, to.z - from.z), ty = (p, q, e) => p + angle(q - p) * ez(e), at3 = { x: lerp(from.x, to.x, k), z: lerp(from.z, to.z, k), ry: ty(ty(from.ry, hd, a / .5), to.ry, (a - wt + .4) / .5) }, st = PO.stand(at3);
       m = { ...person.mix(person.mix({ ...from, ...at3 }, st, ez(t / .6)), { ...to, ...at3 }, ez((t - T + .55) / .55)), walk: a > 0 && a < wt + .1 }; }
-    person.set(m); person.look(P.x, P.y, P.z); hand.curl(.28); hand2.curl(.28); // 远的话站起来走过去，近的话跪着挪
+    person.set(m); if (!wt && P.f > 45) person.look(Room.LAP.x, 60, Room.LAP.z - 90); /* 在她头顶、肩上：她一仰头，你就悬在半空了 */ else person.look(P.x, P.y, P.z); hand.curl(.28); hand2.curl(.28); // 远的话站起来走过去，近的话跪着挪
     cup(P.x + s * lerp(9, 0, g), P.f + lerp(9, 1.6, g), P.z + c * lerp(9, 0, g), ph, lerp(12, 5.4, g)); person.reach(w, w); if (!third()) P.yaw += angle(Math.atan2(-s, -c) - P.yaw) * Math.min(1, dt * 5); P.pitch = lerp(P.pitch, third() ? .25 : .5, dt * 4);
     if (at('end', own.f.T + .5)) { const w = S.walk, i = w.more ? S.bag.lastIndexOf(w.more) : -1; if (i >= 0) { S.bag.splice(i, 1); drawSeeds(); } blink(w.bad ? '散步提前结束了' : '散步回来了', w.bad ? [i >= 0 && tr('多拿的{0}，她收走了。', tr(w.more === 'tissue' ? '纸巾' : FOOD[w.more].n)), tr('她一直看着呢。')].filter(Boolean).join('\n') : S.walk.got && S.cheeks ? tr('主人没发现你嘴里鼓着{0}。', names(S.bag)) : '路都记住了。', () => { reset(); S.walk = null; setOwn('away'); S.nestHint = 10; setTimeout(() => S.mode === 'play' && S.phase === 'day' && S.cheeks && say('回家了。把吃的吐进窝里。', 4.5), 1900); }, 3000); }
   } else if (own.st === 'warn') {
@@ -798,7 +851,28 @@ function owner(dt) {
     const o = own.on, u = ez(t / .6), h = ez((t - .9) / 2.4), w = t > 3.6 ? huff(t - 3.9, o.ph, !S.hugs, .35) : 0, s = Math.sin(o.ph), c = Math.cos(o.ph), x = o.hx + s * 9 * h, z = o.hz + c * 9 * h, y = 3.1 + 33 * h + (calm ? 0 : Math.sin(t * 2.6) * .2 * h); P.speed = 0; P.vy = 0; P.x = lerp(lerp(o.x, x, u), hfP.x, w); P.z = lerp(lerp(o.z, z, u), hfP.z, w); P.f = lerp(lerp(o.f, y + 1.9, ez(t / .32)) + Math.sin(Math.PI * clamp(t / .5, 0, 1)) * .9, hfP.y, w); P.h = lerp(P.h, EYE, Math.min(1, dt * 5)); P.y = P.f + P.h; S.stress = Math.max(0, S.stress - dt * .2);
     person.visible = true; person.set({ ...person.mix(o.pose, { ...o.pose, hy: 30, p0: .12, p1: .3 + .16 * w }, h), pole: t > 3.6 ? HUG : undefined, ...t > 3.6 && hfS }); if (t <= 3.6) { person.look(P.x, P.y, P.z); head.mood('tender'); } if (t > 3.6) cup(P.x, P.f - lerp(1.9, 2.5, w), P.z, o.ph, lerp(4.8, 5.4, w)); else cup(x, y, z, o.ph); hand.curl(lerp(.24, .12, w)); hand2.curl(lerp(.24, .12, w)); person.reach(1, 1);
     const e = Math.min(1, dt * 1.8); if (t <= 3.6) P.by += angle(o.ph + Math.PI - P.by) * e; if (t <= 3.6 && performance.now() - (own.look || 0) > 900) { P.yaw += angle((third() ? o.ph + 2.45 : o.ph + Math.PI) - P.yaw) * e; const hp = head.getWorldPosition(hv); P.pitch = lerp(P.pitch, third() ? .3 : clamp(Math.atan2(hp.y - P.y, Math.hypot(hp.x - P.x, hp.z - P.z)) - .06, .3, 1.15), e); } // 转过来，抬头看她：第一人称要抬到看得见脸，不然整段只看得到睡衣
-    if (at('h1', 1.3)) say('还是这么暖。', 4); if (at('h3', 5.6)) say(S.hugs ? '她又把脸埋进来了。' : '她把脸埋进来，吸了好大一口气。', 4); if (at('h2', 3.9 + (own.f.hf?.T ?? 9))) return full('palm'); // 出门前的那一口，在这儿变成了留下来的理由
+    if (at('h1', 1.3)) say('还是这么暖。', 4); if (at('h3', 5.6)) say(S.hugs ? '她又把脸埋进来了。' : '她把脸埋进来，吸了好大一口气。', 4); if (at('h2', 3.9 + (own.f.hf?.T ?? 9))) return full('palm'); // 出门前的那一口，在这儿变成了跟她走的理由
+  } else if (own.st === 'shell') { // 扭蛋壳：啪地扣下来，晃一下、两下、三下，咔哒。晃的时候狂按能撞开
+    /* 以前被照到就直接被捧起来，没有还手的余地，也没有悬念。现在这几秒是整个游戏里最紧张、也最好笑的：
+       - 每晚第一次容易撞开，之后一次比一次难（CAP_N），所以还是要躲，不能指望它。按住不放也慢慢算数，手不方便的人不会没得玩。
+       - 撞开了她会愣住几秒（hunt），来得及跑；没撞开就接上原来那段“捧起来、松一口气”。 */
+    const f = own.f; if (!f.to) { f.to = pickUp(P.x, P.z, P.f, F() + Math.PI); const g = f.to; f.from = person.visible && person.now && Math.hypot(person.now.x - g.x, person.now.z - g.z) < 90 ? person.now : PO.stand({ x: g.x - Math.sin(g.ry) * 40, z: g.z - Math.cos(g.ry) * 40, ry: g.ry, p0: .3, p1: .5 }); f.n = S.capN = (S.capN || 0) + 1; f.p = 0; P.hit = 0; f.by = P.by; }
+    const g = f.to, ph = g.ry, k = ez(t / .2), SL = .46, down = clamp((t - .16) / (SL - .16), 0, 1) ** 2, back = ez((t - SL - .15) / .6), W = [1.15, 2.5, 3.85], END = 5.3; person.visible = true; P.speed = 0; P.vy = 0; torch.intensity = (f.tq || 0) * (1 - k); World.setLamp(Math.max(World.env.lamp, k));
+    P.gz = .3; P.gl = false; P.gf = ph; P.lift = lerp(P.lift, .9 * down, Math.min(1, dt * 14)); P.by += angle(ph + Math.PI - P.by) * Math.min(1, dt * 9); // 转过来对着镜头：脸贴在壳上才好笑
+    const lean = ez((t - SL - .3) / .9) * (f.done ? 1 - ez((t - f.done) / .5) : 1); person.set(person.mix(f.from, { ...g, p0: g.p0 + .34 * lean, p1: g.p1 + .4 * lean }, ez(t / .42))); /* 趴低了凑过来看：脸和壳子要在同一个画面里 */ person.look(P.x, P.f + 5, P.z); head.mood(t < SL ? 'surprise' : f.done ? 'relief' : 'worry');
+    Shell.set(P.x, P.f, P.z, ph, down); hand.rotation.set(0, ph, 0); hand.position.set(P.x - Math.sin(ph) * 3, P.f + 15.5 + (1 - down) * 34 + back * 12, P.z - Math.cos(ph) * 3); hand.curl(.25); person.reach(ez(t / .3) * (1 - back));
+    if (at('w', .05)) A.whoosh(); if (at('slam', SL)) { A.clank(); A.snap(); if (!calm) P.shake = .5; Hamster.bump(6); say(f.n > 1 ? '又来——！' : '啪。……什么？！', 1.1); }
+    W.forEach((q, i) => { if (at('r' + i, q)) { f.i = i; Shell.kick((i % 2 ? -1 : 1) * 5.4); A.knock(); Hamster.bump(3); say(['一下。', '两下。', '三下……'][i], 1.1); } });
+    if (t > SL + .2 && !f.done) { const n = P.hit; P.hit = 0; f.p += (n + (key.KeyE || key.act || key.Space || key.stand ? dt * 1.5 : 0)) / CAP_N[Math.min(CAP_N.length, f.n) - 1]; if (n) { Shell.kick((f.s = -(f.s || 1)) * 3.4); A.bonk(); Hamster.bump(4); if (!calm) P.shake = Math.max(P.shake, .12); }
+      if (f.p >= 1) { Shell.pop(ph); A.pop(); A.whoosh(); found('pop'); S.stress = Math.min(1, S.stress); P.lift = 0; P.yaw = P.by = ph + Math.PI; P.gz = 0; P.gk = 0; P.warp = true; P.shake = calm ? 0 : .4; P.vy = 30; P.air = true; P.top = P.f0 = P.f; const p = person.now; setOwn('hunt'); own.f.g = g; own.f.p0 = p; say(f.n > 1 ? '又出来了！快躲！' : '啵——！快跑！躲起来！', 2.6); return person.solve(dt); }
+      if (t > END) { f.done = t; A.click(); A.ring(.6); say('咔哒。', 1.4); } }
+    if (f.done && t > f.done + 1.15) { const p = person.now; Shell.hide(); P.lift = 0; if (S.seen.has('relief')) { person.solve(dt); return taken(); } const kd = own.kind; setOwn('grab'); own.kind = kd; own.f.to = g; own.f.from = p; own.f.tq = 0; } // 第一次才演完整的那口气，之后直接收场
+  } else if (own.st === 'hunt') { // 壳子弹开了：她愣一下，再低头找。这时候没躲好，会再扣一次
+    const f = own.f, g = f.g, Q = 3.1, D = 4.3; person.visible = true; torch.intensity = 0; beam.visible = false;
+    if (t < D) { const s = ez(t / .3) * (1 - ez((t - Q + .5) / .5)), l = ez((t - Q) / .3); person.set({ ...g, p0: g.p0 - .5 * s, p1: g.p1 - .35 * s }); head.mood(t < Q ? 'surprise' : 'worry'); const a = g.ry + Math.sin((t - Q) * 4.4) * .9 * l; person.look(lerp(P.x, g.x + Math.sin(a) * 60, l), lerp(30, 4, l), lerp(P.z, g.z + Math.cos(a) * 60, l)); if (at('q', Q)) say('她在找了……', 1.4); }
+    else if (!f.ok) { if (S.zone === 'room' && !hidden() && !blob() && !S.squeeze) return caught('room'); f.ok = true; f.T = clamp(Math.hypot(g.x - 50, g.z + 58) / 62, .9, 3.2); say(S.zone === 'cage' ? '她没想到，我已经回家了。' : '……没找到。她回去睡了。', 4); }
+    else { const u = (t - D) / f.T, q = stride(clamp(u, 0, 1), g, { x: 50, z: -58 }), up = ez((t - D) / .5); person.set({ ...person.mix(g, PO.stand({ x: q.x, z: q.z, ry: q.h }), up), walk: u < 1 }); person.look(q.x + Math.sin(q.h) * 60, 34, q.z + Math.cos(q.h) * 60); head.mood('sleepy'); World.setLamp(1 - ez((u - .75) / .3)); if ((own.stp = (own.stp || 0) - dt) < 0 && u < 1) { own.stp = .5; hear('he', .6, A.foot, [q.x, 4, q.z]); }
+      if (u > 1.1) { World.setLamp(0); person.hide(); sleeper.visible = true; S.wake = 28; S.buzz = rnd(55, 80); torch.position.set(...TORCH0); setOwn('sleep'); return; } }
   } else if (own.st === 'grab') { // 灯亮了，她整个人就在你面前，手从上面伸下来
     if (!own.f.to) { const cage = own.kind === 'cage' || S.zone === 'cage'; own.f.to = cage ? PO.kneel({ ...KP, x: clamp(P.x - 11, cx - 44, cx + 44) }) : pickUp(P.x, P.z, P.f, F() + Math.PI); const g = own.f.to; own.f.from = person.visible && person.now && Math.hypot(person.now.x - g.x, person.now.z - g.z) < 90 && ['cage', 'day', 'foot'].includes(own.kind) ? person.now : cage ? { ...g, x: g.x - Math.sin(g.ry) * 34, z: g.z - Math.cos(g.ry) * 34 } : PO.stand({ x: g.x - Math.sin(g.ry) * 40, z: g.z - Math.cos(g.ry) * 40, ry: g.ry, p0: .3, p1: .5 }); } // 在外面：从站着扑过来跪下
     const g = own.f.to; person.visible = true; { const k = ez(t / .2); torch.intensity = (own.f.tq || 0) * (1 - k); if (own.kind !== 'day' && t < .5) World.setLamp(Math.max(World.env.lamp, k)); } // 开灯、灭手电都用五分之一秒，不然整个画面一帧里换一种颜色
@@ -821,14 +895,15 @@ function owner(dt) {
   } else { sleeper.rotation.z = 0; if (own.st === 'away') { away(dt); return; } if (person.visible) person.hide(); }
   if (person.visible) person.solve(dt);
 }
-function caught(kind) { if (own.st === 'grab') return; S.go = null; own.hatch = S.zone === 'room' || !!S.squeeze || atLid(); if (own.st === 'visit') lidA = lid.rotation.z / .17; /* 喂食时活门本来就开着，别啪地合上 */ own.pat = own.gave = own.leave = own.palm = 0; own.px = own.pry = null; own.rd = 0; S.life = null; noProps(); S.den = S.sip = S.daze = S.fling = null; P.wa = 0; S.wheel = false; S.roll = 0; S.squeeze = S.drag = S.climb = S.hang = S.ahead = null; $('squeeze').style.opacity = 0; setOwn('grab'); own.kind = kind; S.stress = Math.max(S.stress, .85); own.f.tq = torch.intensity; beam.visible = false; say(kind === 'dawn' ? '天亮了——' : '啊。', 1.6); }
+const CAP_N = [9, 16, 23, 30]; // 这一晚第几次被扣：要撞几下
+function caught(kind) { if (own.st === 'grab' || own.st === 'shell') return; S.go = null; own.hatch = S.zone === 'room' || !!S.squeeze || atLid(); if (own.st === 'visit') lidA = lid.rotation.z / .17; /* 喂食时活门本来就开着，别啪地合上 */ own.pat = own.gave = own.leave = own.palm = 0; own.px = own.pry = null; own.rd = 0; S.life = null; noProps(); S.den = S.sip = S.daze = S.fling = null; P.wa = 0; S.wheel = false; S.roll = 0; S.jam = S.squeeze = S.drag = S.climb = S.hang = S.ahead = null; $('squeeze').style.opacity = 0; setOwn(S.phase === 'night' && S.zone === 'room' && kind !== 'dawn' && kind !== 'cage' ? 'shell' : 'grab'); own.kind = kind; S.stress = Math.max(S.stress, .85); own.f.tq = torch.intensity; beam.visible = false; say(kind === 'dawn' ? '天亮了——' : '啊。', 1.6); }
 function taken() { // 放回最高的一件家具；在外面被抓，还会没收嘴里的粮、在天窗上压一本书。窝里的粮不动
   if (S.phase === 'day') return takenDay();
-  let back = ITEMS.filter(t => Math.hypot(t.x - t.x0, t.z - t.z0) > 3).sort((a, b) => b.h - a.h).slice(0, 1); const out = own.kind !== 'cage', lost = out ? names(S.bag) : '';
+  let back = ITEMS.filter(t => Math.hypot(t.x - t.x0, t.z - t.z0) > 3).sort((a, b) => b.h - a.h).slice(0, 1); const out = own.kind !== 'cage', lost = out ? seize(S.day + 1) : '';
   for (let i = 0; i < 3; i++) for (const t of ITEMS) if (!back.includes(t) && back.some(o => Math.abs(o.x0 - t.x) < o.hx + t.hx && Math.abs(o.z0 - t.z) < o.hz + t.hz)) back.push(t); // 原位被别的家具占着，就一起归位
-  if (out) { S.bag = []; S.trust = Math.max(0, S.trust - 1); S.guard = true; S.outN++; S.worry = true; } S.caughtN++;
-  const txt = [lost && tr('嘴里的{0}被没收了。', lost), back.length ? tr(out ? '她把{0}摆回了原位，又在天窗上压了一本书。' : '她把{0}摆回了原位。', Lang.list(back.map(t => tr(t.name)))) : tr(out ? '她在天窗上压了一本书。' : '她打着哈欠，把你放回窝里。')].filter(Boolean).join('\n');
-  blink('被拎回来了', txt, () => { World.resetItems(back); startDay(S.day + 1, true); }, 3800);
+  if (out) { S.trust = Math.max(0, S.trust - 1); S.guard = true; S.outN++; S.worry = true; } S.caughtN++;
+  const txt = [lost, back.length ? tr(out ? '她把{0}摆回了原位，又在天窗上压了一本书。' : '她把{0}摆回了原位。', Lang.list(back.map(t => tr(t.name)))) : tr(out ? '她在天窗上压了一本书。' : '她打着哈欠，把你放回窝里。')].filter(Boolean).join('\n') + hook();
+  replay(() => blink('被拎回来了', txt, () => { World.resetItems(back); startDay(S.day + 1, true); }, 3800));
 }
 
 // ---------- 水桶 ----------
@@ -839,8 +914,8 @@ function pailed() {
   blink('天亮了', '', () => { const q = Room.pail; S.sip = S.daze = S.climb = S.hang = S.ahead = S.cloth = null; S.lay = false; P.x = lastX = q.x; P.z = lastZ = q.z - 4; P.f = 1.9; P.vy = 0; P.air = false; P.yaw = P.by = Math.PI; P.pitch = 1.12; P.pk = P.pe = 1; P.warp = true; /* 退到一边、脸朝着她那边，抬头正好是一张正着的脸 */ for (const s of [...seeds]) if (s.bait) { World.scene.remove(s.m); seeds.splice(seeds.indexOf(s), 1); } World.setNight(false); World.setLamp(0); World.setClock('07:20'); $('top').hidden = true; setOwn('peer'); }, 2300);
 }
 function fished() { // 捞出来
-  const keep = S.baited && S.bag.includes('peanut'); if (keep) { S.bag.splice(S.bag.indexOf('peanut'), 1); S.stash.push('peanut'); } const lost = names(S.bag); S.bag = []; S.guard = true; S.caughtN++;
-  blink('被捞出来了', [keep && tr('桶里那颗花生，她让你留着。'), lost && tr('嘴里的{0}被没收了。', lost), tr('天窗上压了一本书。')].filter(Boolean).join('\n'), () => { startDay(S.day + 1, 'pail'); }, 4000);
+  const keep = S.baited && S.bag.includes('peanut'); if (keep) { S.bag.splice(S.bag.indexOf('peanut'), 1); S.stash.push('peanut'); } const lost = seize(S.day + 1); S.guard = true; S.caughtN++;
+  blink('被捞出来了', [keep && tr('桶里那颗花生，她让你留着。'), lost, tr('天窗上压了一本书。')].filter(Boolean).join('\n') + hook(), () => { startDay(S.day + 1, 'pail'); }, 4000);
 }
 
 // ---------- 换垫料 ----------
@@ -853,51 +928,74 @@ function freshBed() {
   S.stash = S.stash.filter(k => !ROT.includes(k)); for (const s of [...seeds]) if (s.zone === 'cage') { World.scene.remove(s.m); seeds.splice(seeds.indexOf(s), 1); }
   World.raise(0); World.flatten(); World.resetItems(); S.morn = null; S.nosyAt = 0; Track.clear(); reset(); setOwn('away'); S.visited = true; S.fed = 1;
   sow(); [[8, 18], [-4, 1], [-46, -11], [21, 21], [-12, -21], [44, -8], [-15, 21], [4, -10]].sort(() => Math.random() - .5).slice(0, 4).forEach(([x, z]) => bury(x + rnd(-1.5, 1.5), z + rnd(-1.5, 1.5), rnd(1.8, 2.8)));
-  ['pellet', 'seed', 'pellet', 'seed', 'pellet', 'seed'].forEach((k, i) => addFood(k, cx + 36 + Math.cos(i * 1.05) * (k === 'seed' ? 1.3 : 2.5), B + 1.8, cz + 17 + Math.sin(i * 1.05) * (k === 'seed' ? 1.3 : 2.5)).quiet = true);
+  ['pellet', 'seed', 'pellet', 'pellet'].forEach((k, i) => addFood(k, cx + 36 + Math.cos(i * 1.6) * (k === 'seed' ? 1.3 : 2.5), B + 1.8, cz + 17 + Math.sin(i * 1.6) * (k === 'seed' ? 1.3 : 2.5)).quiet = true);
   const own1 = S.stash.includes('tissue'); S.stress = clamp(S.stress + (own1 ? .12 : .28), 0, 1); pile(); drawSeeds();
   later(1900, () => say(own1 ? '全是新木屑味。只有旧纸巾，还是自己的味道。' : '全是新木屑味。这是……谁家？', 5));
-  later(11000, () => S.phase === 'day' && once('fresh', '新木屑里埋着瓜子。刨一刨，心也定下来了。', 5));
+  if (S.hoard.length) { S.missing = []; const l = names(S.hoard); later(6900, () => S.phase === 'day' && say(tr('她的{0}还在窝里。……她看见了，没拿走。', l), 5)); }
+  later(12400, () => S.phase === 'day' && once('fresh', '新木屑里埋着瓜子。刨一刨，心也定下来了。', 5));
 }
 
 // ---------- 昼夜流程 ----------
-function reset() { S.go = null; A.rain(0); P.gz = P.gk = 0; if (S.stuff) { World.scene.remove(S.stuff.m); S.stuff = null; } if (S.gv) { World.scene.remove(S.gv.m); S.gv = null; } Room.gifts(S.gifts); Room.tabs(clamp(S.day - 1, 0, 7)); Room.shot(S.seen.has('shot') ? S.coat : null); noProps(); own.rd = own.wt = 0; Room.nuts.back(); S.den = S.sip = S.daze = S.fling = null; S.rev = P.wa = 0; Sense.clear(); own.pat = own.gave = own.leave = 0; S.zone = 'cage'; S.wheel = false; S.squeeze = S.drag = S.climb = S.hang = S.ahead = null; S.roll = 0; P.air = false; P.vy = P.buf = 0; S.landed = false; S.cover = S.wake = S.gap = S.bite = S.boom = 0; S.gift = false; own.open = own.pee = false; doorV = 0; World.door(0); torch.position.set(...TORCH0); S.buzz = 99; own.palm = own.gaze = 0; own.pry = null; own.back = false; Room.sitter(false); own.bye = own.px = null; person.hide(); Room.screen(false); $('squeeze').style.opacity = 0; P.lift = P.bump = P.vy = P.cg = P.scr = P.cp = P.cr = 0; hold = 0; P.x = cx + 26; P.z = cz - 11; P.f = B; P.y = B + EYE; P.yaw = P.by = Math.PI / 2; P.pitch = 0; P.warp = true; P.py = P.f; S.lay = false; P.flat = 0; beam.visible = false; torch.intensity = 0; lid.rotation.z = 0; World.setLamp(0); World.doorLight.position.set(122, 7, 150); cam.fov = FOV(); cam.updateProjectionMatrix(); body.g.visible = true; }
+const onBack = () => P.f > 22 || P.z > Room.LAP.z + 4 && Math.hypot(P.x - Room.LAP.x, P.z - Room.LAP.z) < 75;
+const DOOR_C = World.doorLight.color.clone();
+function reset() { Group.shut(); S.snap = null; S.plug = false; Room.phoneDown(S.seen.has('told')); World.doorLight.color.copy(DOOR_C); S.go = S.jam = null; letGo(); A.rain(0); P.gz = P.gk = 0; if (S.stuff) { World.scene.remove(S.stuff.m); S.stuff = null; } if (S.gv) { World.scene.remove(S.gv.m); S.gv = null; } Room.gifts(S.gifts); Room.tabs(clamp(S.day - 1, 0, 7)); Room.shot(S.seen.has('shot') ? S.coat : null); noProps(); own.rd = own.wt = 0; Room.nuts.back(); S.den = S.sip = S.daze = S.fling = null; S.rev = S.hot = S.hotN = P.wa = 0; Sense.clear(); own.pat = own.gave = own.leave = 0; S.zone = 'cage'; S.wheel = false; S.jam = S.squeeze = S.drag = S.climb = S.hang = S.ahead = null; S.roll = 0; P.air = false; P.vy = P.buf = 0; S.landed = false; S.cover = S.wake = S.gap = S.bite = S.boom = 0; S.gift = false; own.open = own.pee = false; doorV = 0; World.door(0); torch.position.set(...TORCH0); S.buzz = 99; own.palm = own.gaze = 0; Shell.hide(); S.capN = S.flung = S.dead = 0; own.pry = null; own.back = false; Room.sitter(false); own.bye = own.px = null; person.hide(); Room.screen(false); $('squeeze').style.opacity = 0; P.lift = P.bump = P.vy = P.cg = P.scr = P.cp = P.cr = 0; hold = 0; P.x = cx + 26; P.z = cz - 11; P.f = B; P.y = B + EYE; P.yaw = P.by = Math.PI / 2; P.pitch = 0; P.warp = true; P.py = P.f; S.lay = false; P.flat = 0; beam.visible = false; torch.intensity = 0; lid.rotation.z = 0; World.setLamp(0); World.doorLight.position.set(122, 7, 150); cam.fov = FOV(); cam.updateProjectionMatrix(); body.g.visible = true; }
+/* 第 1 天木桩和拱门已经挨在一起，只差把花盆拖进拱门和木屋中间：先让人看见房间，尝到甜头，再考搭台阶。
+   第 4 天换垫料，全部打散（回到 world.js 里的位置），这时才要自己从头搭一遍。前三天被抓，花盆放回的也是这里的位置。 */
+const START = [[-7.5, -1.3], [-7.5, -11.5], [6.6, 11] /* 正对着那个空位：直着推就到，从旁边绕会被木屋卡住 */], LOOSE = ITEMS.map(t => [t.x0, t.z0]);
+const homes = n => ITEMS.forEach((t, i) => [t.x0, t.z0] = (n < 4 ? START : LOOSE)[i]);
 const built = () => ITEMS.some(t => Math.hypot(t.x - t.x0, t.z - t.z0) > 3);
 function startDay(n, caught) {
-  Cast.reset(); kept = false; S.last = false;
+  Cast.reset(); kept = false; S.last = false; homes(n);
   S.day = n; S.phase = 'day'; S.t = 0; liftAt = -9; S.morn = null; /* 第一帧再记：读档时家具是随后才摆上的 */ S.nosyAt = S.fuss = 0; S.visitAt = n === 1 ? 7 : bedDay(n) ? 6 : 20; S.peekAt = n > 1 && n % 2 === 0 && !bedDay(n) ? 6 : 0; Room.pail.show(false); S.pailT = 0; S.nestHint = 0; S.visitedDay = S.walkedDay = S.patDay = S.giveDay = S.spoke = false; S.calls = S.fed = 0; S.walk = null; S.haul = []; reset(); World.setNight(false); World.cal(n); setOwn('away'); $('top').hidden = true; World.setClock('16:20'); Room.dish.visible = false;
-  if (n === 1) { Track.clear(); World.flatten(); World.resetItems(); seeds.forEach(s => World.scene.remove(s.m)); seeds = []; Object.assign(S, { hugs: 0, hugDay: 0, bag: [], stash: [], trust: 0, stress: .3, guard: false, trips: 0, caughtN: 0, outN: 0, pats: 0, petDays: 0, gifts: [], named: false }); seedIn(2, 3); seedIn(-14, -18); bury(8, 17, 2.4); sow(); bury(20, 20, 3); }
-  else { growing(); S.stress = clamp((caught === 'pail' ? .5 : caught ? .82 : S.stress * .5 + .14) - Math.min(4, S.stash.filter(k => k === 'tissue').length) * .04, 0, 1); if (seeds.filter(s => s.bury || s.grow).length < 4) { bury(rnd(-14, 10), rnd(12, 22), rnd(2.2, 3.2)); if (!seeds.some(s => s.zone === 'cage' && (s.bury || s.grow) && wet(s.m.position.x - cx, s.m.position.z - cz))) sow(); else bury(rnd(-14, 10), rnd(-6, 2), rnd(2, 3)); } } // 纸巾铺窝，睡得更安稳
-  if (n === 1) { S.nut = { p: 0, open: false, clip: false }; scent.far = 90; } S.showAt = 0; if (S.nut.open && !S.nut.clip) { S.nut.clip = true; S.showAt = 4.5; S.peekAt = 0; S.visitAt = Math.max(S.visitAt, 14); } Room.nuts.set(S.nut.p, S.nut.open, S.nut.clip); // 她发现了：举着袋子来看看你，然后夹上
-  S.life = n === 1 || S.showAt || bedDay(n) || caught === 'pail' ? null : S.worry ? 'doze' : LIFE[n] || ['chin', 'read', 'noodle', 'doze'][n % 4]; S.worry = false; if (S.life) { if (S.peekAt) S.peekAt = 44; /* 先让她安安静静待一会儿，敲玻璃挪到喂食以后 */ setOwn('life'); if (third()) P.yaw = 2.5; }
-  restock(); Room.guard.visible = S.guard; pile(); drawSeeds();
-  later(1900, () => S.day === n && S.phase === 'day' && say(n === 1 ? '醒了。木屑味，很安全。' : bedDay(n) ? '塑料袋哗啦哗啦的……她拎着什么过来了。' : caught === 'pail' ? '明知道是圈套。可是真的很香。' : caught ? S.stress > .65 ? '心还在跳。先去跑两圈，或者打个滚。' : '她没全收走。' : S.life ? '她在那儿。……今天起得真早。' : '新的一天。继续装乖。', 4.5));
-  if (worth(S.stash) >= GOAL) later(3600, dusk); // 桶里那颗花生也可能正好凑满
+  if (n === 1) { Track.clear(); World.flatten(); World.resetItems(); seeds.forEach(s => World.scene.remove(s.m)); seeds = []; Object.assign(S, { hugs: 0, hugDay: 0, bag: [], stash: [], trust: 0, stress: .3, guard: false, trips: 0, caughtN: 0, outN: 0, pats: 0, petDays: 0, gifts: [], loot: [], lootDay: 0, hoard: [], missing: [], named: false }); seedIn(2, 3); seedIn(-14, -18); bury(-13, 15, 2.4); sow(); bury(20, 20, 3); }
+  else { growing(); S.stress = clamp((['pail', 'bag', 'case'].includes(caught) ? .5 : caught ? .82 : S.stress * .5 + .14) - Math.min(4, S.stash.filter(k => k === 'tissue').length) * .04, 0, 1); if (seeds.filter(s => s.bury || s.grow).length < 4) { bury(rnd(-14, 10), rnd(12, 22), rnd(2.2, 3.2)); if (!seeds.some(s => s.zone === 'cage' && (s.bury || s.grow) && wet(s.m.position.x - cx, s.m.position.z - cz))) sow(); else bury(rnd(-14, 10), rnd(-6, 2), rnd(2, 3)); } } // 纸巾铺窝，睡得更安稳
+  if (n === 1) { S.nut = { p: 0, open: false, clip: false }; scent.far = 90; } S.showAt = 0; if (S.nut.open && !S.nut.clip) { S.nut.clip = true; if (caught !== 'bag') { S.showAt = 4.5; S.peekAt = 0; S.visitAt = Math.max(S.visitAt, 14); } /* 早上刚从袋子里把你倒出来，不用再举着袋子问一遍 */ } Room.nuts.set(S.nut.p, S.nut.open, S.nut.clip); if (n < 2) Room.nuts.away(); Room.trip.set(n < 2 ? 0 : n < 4 ? n - 1 : 3); // 她发现了：举着袋子来看看你，然后夹上
+  S.life = n === 1 || S.showAt || bedDay(n) || caught === 'pail' ? null : S.worry ? 'doze' : LIFE[n] || ['chin', 'read', 'noodle', 'doze'][n % 4]; S.worry = false; const gone = S.life && S.missing.length ? names(S.missing) : ''; if (gone) { S.missing = []; if (!S.seen.has('seek')) { S.seen.add('seek'); S.life = 'seek'; } else later(7000, () => S.day === n && S.phase === 'day' && say(tr('她的{0}不见了。……她没找，直接看了我一眼。', gone), 5)); } if (S.life) { if (S.peekAt) S.peekAt = 44; /* 先让她安安静静待一会儿，敲玻璃挪到喂食以后 */ setOwn('life'); if (third()) P.yaw = 2.5; }
+  restock(); layLoot(); Room.guard.visible = S.guard; pile(); drawSeeds();
+  later(1900, () => S.day === n && S.phase === 'day' && say(n === 1 ? '醒了。木屑味，很安全。' : bedDay(n) ? '塑料袋哗啦哗啦的……她拎着什么过来了。' : caught === 'pail' ? '明知道是圈套。可是真的很香。' : caught === 'bag' ? '脸还麻着。……早知道，就吐一颗了。' : caught ? S.stress > .65 ? '心还在跳。先去跑两圈，或者打个滚。' : '她没全收走。' : S.life === 'seek' ? '她趴在地上。……在找什么？' : S.life ? '她在那儿。……今天起得真早。' : '新的一天。继续装乖。', 4.5));
+  if (S.day >= OPEN && worth(S.stash) >= GOAL) later(3600, dusk); // 桶里那颗花生也可能正好凑满
   if (n > 1) keepSave();
 }
 function startNight() {
   Cast.reset(); Track.fade(.62); const kept = S.phase === 'day' && moved().length > 0; S.nosyAt = 0;
-  S.phase = 'night'; S.night = 0; S.snore = 1; reset(); World.setNight(true); setOwn('sleep'); $('top').hidden = false;
-  S.ev = S.day < 4 ? ['phone', 'pee', 'storm'][S.day - 1] : (l => l[Math.random() * l.length | 0])(['phone', 'pee', 'storm'].filter(k => k !== S.evL)); if (S.force) S.ev = S.force; S.evL = S.ev; S.peed = false; S.boom = S.stuck = 0; S.sky = { t: 17, f: 0, on: false }; if (S.ev === 'pee') S.buzz = 55; const rainy = S.ev === 'storm'; World.storm(rainy); A.rain(rainy ? 1 : 0); // 每晚换一种麻烦：前三晚固定，之后随机，不和昨晚一样
+  S.phase = 'night'; S.night = 0; reset(); Reel.clear(); World.setNight(true); setOwn('sleep'); $('top').hidden = false;
+  S.ev = S.day < 5 ? ['phone', 'pee', 'storm', 'storm'][S.day - 1] : (l => l[Math.random() * l.length | 0])(['phone', 'pee', 'storm'].filter(k => k !== S.evL)); if (S.force) S.ev = S.force; S.evL = S.ev; S.both = S.day === 4 && !S.force; S.peed = false; S.boom = S.stuck = 0; S.sky = { t: 17, f: 0, on: false }; if (S.ev === 'pee' || S.both) S.buzz = 55; const rainy = S.ev === 'storm'; World.storm(rainy); A.rain(rainy ? 1 : 0); // 每晚换一种麻烦：前三晚固定，第 4 晚雷雨和起夜一起来，之后随机，不和昨晚一样
   /* 信任满了，天窗整晚开着。前面每一晚她都是“每次不扣”，到这里才让人明白：她一直都知道，是故意的。
      压着书就不算，说明刚被抓过。检查时她也不会按回去 */
   S.gift = S.trust >= 5 && !S.guard; if (S.gift) { S.gap = 3; found('gift'); } S.snack = S.trust >= 3; Room.dish.visible = S.snack; if (S.snack) addFood('cookie', -34, 4, -72).quiet = true;
   const trap = S.outN >= 2; S.baited = false; Room.pail.show(trap); if (trap) Object.assign(addFood('peanut', Room.pail.x, 4, Room.pail.z), { quiet: true, bait: true, far: 190 }); // 在外面被抓两次，她就开始想办法了
-  setTimeout(() => S.mode === 'play' && say(S.gift && once('gift', '天窗……她今晚没关。是给我留的？', 6) ? '天窗……她今晚没关。是给我留的？' : bedDay(S.day + 1) ? S.stash.some(k => ROT.includes(k)) ? '明天换垫料。窝里的奶酪、草莓干，她都会扔掉。' : '明天换垫料。地里的东西，今晚都收回来。' : trap && !S.seen.has('trap') && S.seen.add('trap') ? '笼子前面多了一段台阶。有花生味，好浓。' : S.snack && once('snack', '她睡前在笼子外面放了块饼干。给我的？', 5.5) ? '她睡前在笼子外面放了块饼干。给我的？' : kept ? '白天搬的，她没发现。今晚省事了。' : built() ? '她睡了。今晚去哪儿找吃的？' : '她睡了。出去找吃的，天亮前回窝。得先垫高，够到天窗。', 6), 2300);
-  if (rainy) setTimeout(() => S.mode === 'play' && S.phase === 'night' && once('storm', '下雨了。雨天她睡得浅，一点动静就会醒。', 5.5), 9000); // 不抢开场那句：换垫料的预告只有当晚说才有用
+  setTimeout(() => S.mode === 'play' && say(S.gift && once('gift', '天窗……她今晚没关。是给我留的？', 6) ? '天窗……她今晚没关。是给我留的？' : bedDay(S.day + 1) ? S.stash.some(k => ROT.includes(k)) ? '明天换垫料。窝里的奶酪、草莓干，她都会扔掉。' : '明天换垫料。地里的东西，今晚都收回来。' : trap && !S.seen.has('trap') && S.seen.add('trap') ? '笼子前面多了一段台阶。有花生味，好浓。' : S.snack && once('snack', '她睡前在笼子外面放了块饼干。给我的？', 5.5) ? '她睡前在笼子外面放了块饼干。给我的？' : S.loot.length ? '昨晚被收走的，还在她床头。……去拿回来。' : kept ? '白天搬的，她没发现。今晚省事了。' : built() ? '她睡了。今晚去哪儿找吃的？' : '她睡了。出去找吃的，天亮前回窝。得先垫高，够到天窗。', 6), 2300);
+  if (rainy) setTimeout(() => S.mode === 'play' && S.phase === 'night' && (S.both ? once('storm2', '又下雨了。……她睡前喝了好多水。', 5.5) : once('storm', '下雨了。雨天她睡得浅，一点动静就会醒。', 5.5)), 9000); // 不抢开场那句：换垫料的预告只有当晚说才有用
 }
 // 纸巾不堆在粮里，撕成条铺进窝
-const pile = () => { Room.pile(S.stash.filter(k => k !== 'tissue')); World.nest(S.stash.filter(k => k === 'tissue').length); };
+const pile = () => { Room.pile(S.stash.filter(k => k !== 'tissue')); World.nest(S.stash.filter(k => k === 'tissue').length); Room.hoard(S.hoard, k => { const [x, y, z, a] = HOLE[k]; return [cx + x, B + .3 + y, cz + z, a]; }); };
 /* 吐进窝里才算数。一样一样从腮帮子里推出来，看得见脸一点点瘪下去、粮堆一点点高起来；吐到一半走开也行，剩下的还含着。
    one：只吐一样（走着玩的时候）。不传就一口气全放下（睡觉、天亮时，反正画面要黑了） */
 function store(one) {
-  const l = one ? [S.bag.pop()] : S.bag.splice(0), seen = S.unl = (S.unl || []).concat(l); S.haul.push(...l); S.stash.push(...l); drawSeeds(); pile(); l.forEach((_, i) => setTimeout(A.pop, i * 110)); if (one) { P.stuff = .3; Hamster.bump(1.3); }
-  const v = worth(S.stash); if (S.bag.length && v < GOAL) return; S.unl = null;
-  say(v >= GOAL ? '满了。这个冬天不怕了。' : (seen.includes('tissue') ? tr('纸巾撕成条，铺上了。') + Lang.gap : '') + tr('窝里的粮：{0} / {1}', v, GOAL), 4.5); if (v >= GOAL) later(1800, dusk);
+  const l = one ? [S.bag.pop()] : S.bag.splice(0), seen = S.unl = (S.unl || []).concat(l); const eat = l.filter(k => !mine(k)), got = l.filter(mine); S.haul.push(...eat); S.stash.push(...eat); S.hoard.push(...got); S.missing.push(...got); if (got.length) found('steal'); drawSeeds(); pile(); l.forEach((_, i) => setTimeout(A.pop, i * 110)); if (one) { P.stuff = .3; Hamster.bump(1.3); }
+  const v = worth(S.stash), go = v >= GOAL && S.day >= OPEN; if (S.bag.length && !go) return; S.unl = null; if (v >= GOAL) found('full');
+  say(go ? '满了。够吃一个冬天。……可以走了。' : v >= GOAL && !S.seen.has('fullW') && S.seen.add('fullW') ? '够吃一个冬天了。……得等门打开。' : (seen.some(mine) ? tr('她的{0}，藏好了。', names(seen.filter(mine))) + Lang.gap : '') + (seen.includes('tissue') ? tr('纸巾撕成条，铺上了。') + Lang.gap : '') + tr('窝里的粮：{0} / {1}', v, GOAL), 4.5); if (go) later(1800, dusk);
   else if (seen.some(k => ROT.includes(k)) && !S.seen.has('rot')) setTimeout(() => S.mode === 'play' && once('rot', '奶酪和草莓干放不住。她换垫料的时候会扔掉。', 5), 4700); // 先说清楚，扔的时候才不冤
 }
+/* 睡前的悬念：每天结束的卡片，最后一句留一个还没解开的问题。这是人决定要不要关掉的时候。平安回家和被抓都有 */
+const hook = () => { const l = { 1: '她在日历上画了个圈。那天是什么日子？', 2: '床边多了个大箱子。闻起来像很远的地方。', 3: S.stash.some(k => ROT.includes(k)) ? '明天换垫料。奶酪和草莓干，她都会扔掉。' : '箱子里全是她的衣服。……以后谁来喂我？', 4: worth(S.stash) < GOAL ? '箱子合上了。……还来得及吗？' : '' }[S.day]; return l ? '\n\n' + tr(l) : ''; };
+Reel.use({ S, P, cam, ren, person, body, beam, face, tr, $, A });
+// 纸箱上那台宠物监控：看得见你就跟着转，转的时候有很轻的马达声
+let camT = 0, camSee = false, camQ = 0;
+function watched(dt) {
+  const c = Room.petcam, on = S.phase === 'night' && !S.last; if ((camT -= dt) < 0) { camT = .2; camSee = on && !S.den && Reel.sees([P.x, P.f, P.z], true) > 0; } if (c.tick(camSee ? P : null, on, dt)) hear('cam', 0, A.servo, [c.x, c.y, c.z]);
+  camQ = sayT > 0 ? 0 : camQ + dt; if (camSee && camQ > 1.2 /* 等别的话都说完 */ && S.night > 5 && own.st === 'sleep' && !S.seen.has('cam')) { hv.set(c.x, c.y, c.z); const d = hv.distanceTo(cam.position); hv.project(cam); if (d < 130 && hv.z < 1 && Math.abs(hv.x) < .8 && Math.abs(hv.y) < .95 /* 真的在画面里才说 */) once('cam', '箱子上有只黑眼睛。……它跟着我转。', 5); }
+}
+// 夜里结束、出字之前，先放她手机里那段监控（见 petcam.js）。没拍到什么就直接出字
+function replay(then) {
+  S.mode = 'reel'; $('cardH').textContent = $('cardP').textContent = ''; document.body.classList.add('shut'); $('thought').classList.remove('on'); setTimeout(() => { if (S.mode === 'reel' && !Reel.play(then)) then(); }, 700);
+}
 function endNight() { // 平安过完一天。不出笼也算
-  if (S.stuff) gulp(true); if (S.bag.length) store(); if (worth(S.stash) >= GOAL) return; const v = worth(S.stash);
-  blink(tr('第 {0} 天过完了', S.day), (S.haul.length ? tr('今天攒下{0}。', names(S.haul)) : tr('今天什么也没攒下。')) + '\n' + tr('窝里的粮：{0} / {1}', v, GOAL), () => startDay(S.day + 1), 4200);
+  if (S.stuff) gulp(true); if (S.bag.length) store(); if (worth(S.stash) >= GOAL && S.day >= OPEN - 1) return S.day >= OPEN ? 0 : dusk();
+  replay(() => tally(tr('第 {0} 天过完了', S.day)));
+}
+function tally(h, p) { // 这一天的小结，然后进第二天
+  const v = worth(S.stash); blink(h, (p ? tr(p) + '\n' : '') + (S.haul.length ? tr('今天攒下{0}。', names(S.haul)) : tr('今天什么也没攒下。')) + (S.missing.length ? '\n' + tr('还藏了她的{0}。', names(S.missing)) : '') + '\n' + tr('窝里的粮：{0} / {1}', v, GOAL) + hook(), () => { unGag(); startDay(S.day + 1); }, 4200);
 }
 // text 是函数：结局停在屏幕上时换语言，要能当场重写
 function ending() { const [h, l] = S.ending(); $('endH').textContent = h; $('back').textContent = tr(S.last ? '回到那天晚上' : '回到今天早上'); $('endP').textContent = l.filter(Boolean).map(t => tr(t)).join('\n'); }
@@ -910,39 +1008,173 @@ function finale(text, scene) {
    - 天窗和门开着，配乐换成白天的八音盒：不用写字，也听得出今晚不一样。门外的风画成一缕浅蓝的味道，带你走到门口。
    - 还剩一点好感（trust ≥ 1），走近门口她就会醒。门槛故意放低：夜里被抓会扣好感，要是定高了，很多人会错过整个游戏最要紧的一幕。脚步声还是那个怕了好几晚的脚步声，这次她跪下，只把手摊在地上，不催、不拦、不追。
      一直躲着她、咬她的人，她不会醒。没有人留你，所以走也走得轻。
-   - 不弹菜单，也不标哪个是“好结局”。磨蹭到天亮就算留下：没下决心离开的人，本来就还在家里。
+   - 不弹菜单，也不标哪个是“好结局”。磨蹭到天亮就算跟她走：没下决心离开的人，她早上会一起带上。
    - 从这一晚开始存档；两个结局都能“回到那天晚上”，想看另一边不用重攒几天。
    原型捷径：她走来的路线是固定的；只要手摊开了就一直等到天亮。 */
 const WIND = { kind: 'wind', m: { position: new T.Vector3(122, 5, 154) }, zone: 'room', far: 420 };
 function dusk() {
   if (S.last || S.mode !== 'play') return; found('full'); const n = S.day; if (S.phase === 'night') S.day++; S.last = true; S.bag = []; keepSave();
-  blink(tr('第 {0} 天\n过冬的粮攒够了', n), [S.trust && tr('她蹲在笼子前，看了那堆粮很久。'), tr('今晚不用再找吃的了。')].filter(Boolean).join('\n'), lastNight, 5200);
+  blink(tr('第 {0} 天\n过冬的粮攒够了', n), [S.trust && tr('她蹲在笼子前，看了那堆粮很久。'), tr('大箱子搬到门口去了。\n今晚不走，就来不及了。')].filter(Boolean).join('\n'), lastNight, 5200);
 }
 function lastNight() {
-  Cast.reset(); Track.fade(.62); S.last = true; S.phase = 'night'; S.night = 0; S.snore = 1; S.nosyAt = 0; S.walk = null; S.ev = 'last'; S.haul = []; S.guard = S.snack = S.baited = S.peed = S.sawDoor = false; S.stress = .1; S.pailT = S.stuck = 0; S.sky = { t: 1e9, f: 0, on: false };
-  reset(); World.setNight(true); setOwn('sleep'); own.soft = false; World.storm(false); $('top').hidden = true; Room.dish.visible = Room.guard.visible = false; Room.pail.show(false);
+  Cast.reset(); Track.fade(.62); S.last = true; S.phase = 'night'; S.night = 0; S.nosyAt = 0; S.walk = null; S.ev = 'last'; S.both = false; S.haul = []; S.guard = S.snack = S.baited = S.peed = S.sawDoor = false; S.stress = .1; S.pailT = S.stuck = 0; S.sky = { t: 1e9, f: 0, on: false };
+  reset(); World.setNight(true); setOwn('sleep'); own.soft = false; World.storm(false); $('top').hidden = true; Room.dish.visible = Room.guard.visible = false; Room.pail.show(false); Room.trip.set(4);
   for (const s of seeds) if (s.zone === 'room') World.scene.remove(s.m); seeds = seeds.filter(s => s.zone !== 'room');
   S.gap = 3; S.buzz = 1e9; doorV = 1; World.door(1); World.doorLight.intensity *= .55; /* 起夜时只亮几秒，亮一点有冲击；这里要待很久，太橙会把手和毛都染掉 */ pile(); drawSeeds(); later(2300, () => say('天窗开着。……门也开着。', 6));
 }
+const inCrate = () => { const c = Room.trip.crate; return S.last && P.f < 6 && Math.abs(P.x - c.x) < 12 && Math.abs(P.z - c.z) < 8.5; };
+/* 箱子的事，仓鼠自己一句一句猜。散步时经过箱子就说；没散步的人，夜里看见箱子再说。不能漏，第 3 天那句是整个故事的动机 */
+const PACK = { 2: ['笼子外面多了个大箱子。空的。', ''], 3: ['箱子里全是她的衣服。……她要走了？', '那以后，谁来喂我？……得快点攒。'], 4: ['大箱子合上了。……没几天了。', ''] };
+const whoFeeds = () => worth(S.stash) < GOAL ? PACK[3][1] : '那以后，谁来喂我？'; // 手快的人这时已经攒满了，不用再催
+const seesTrip = () => { const t = Room.trip, dx = t.x - P.x, dz = t.z - P.z, d = Math.hypot(dx, dz), y = S.day === 4 ? 40 : 18; if (d > 130 || (-Math.sin(F()) * dx - Math.cos(F()) * dz) / d < .7) return false; for (let i = 1; i < 12; i++) { const k = i / 12; if (d * (1 - k) > 24 && Room.peak(P.x + dx * k, P.z + dz * k, 999) > lerp(P.f + 4, y, k)) return false; } return true; }; // 真的看得见才说
+function packing() {
+  if (sayT > 0 || S.last || S.squeeze || S.climb || S.hang || S.seen.has('pack' + S.day)) return; if (S.phase === 'day' ? own.st !== 'away' || !S.visitedDay || S.zone !== 'cage' || S.day < 6 : S.zone !== 'room' || own.st !== 'sleep' || S.night < 8 || !(S.day > 5 || seesTrip())) return;
+  const l = PACK[S.day] || S.day > 5 && ['她把红圈往后挪了一天。……还来得及。', '']; if (!l || !once('pack' + S.day, l[0], 4.6)) return; if (l[1]) later(5000, () => say(whoFeeds(), 5));
+}
 function nearDoor() { // 走近门口：记下来过；处得好，她就醒了
-  if (P.z < 60 || Math.hypot(P.x - 122, P.z - 150) > 118) return; if (P.z > 112) S.sawDoor = true;
+  if (P.z < 60 || Math.hypot(P.x - 122, P.z - 150) > 118) return; if (P.z > 112) S.sawDoor = true; { const c = Room.trip.crate, d = Math.hypot(P.x - c.x, P.z - c.z); if (own.st !== 'home' && sayT <= 0 && d < 34 && !once('crate', '小笼子。……里面铺的是我的木屑。', 4.6) && d < 22) once('crate2', '……她是要带我一起走？', 5.5); }
   if (own.st === 'sleep' && S.trust && !S.squeeze) { setOwn('call'); own.stp = 0; sleeper.visible = false; hear('him', .8, A.rustle); say('床响了一下。……她醒了。', 4); }
 }
-function full(how = 'nest') { // 留下来
+function full(how = 'nest') { // 没走。她第二天出发，把你一起带上：误会在这里说破
   found('full'); const n = S.day + 1, saw = S.sawDoor;
-  finale(() => [tr('第 {0} 天\n留下来过冬', n), [S.trips ? tr('出门 {0} 趟，被抓 {1} 次。', S.trips, S.caughtN) : '一次也没出过笼子。日子也能这么过。', how === 'palm' ? '那晚门开着。\n你爬回了她的手心。' : saw ? '那晚门开着。\n你闻了闻外面的风，没有走。' : '那晚门开着。\n你没去看。', S.gifts.length ? '床头柜上那排吃的，\n她到现在也没舍得动。' : S.trust >= 5 ? '从那以后，天窗再也没关过。' : S.trust >= 3 ? '她又在笼边放了块饼干。\n粮已经够了。可那是饼干。' : S.trust ? '那只大手又伸进来了。\n今天让她多摸一会儿吧。' : '她还是不太敢把手伸进来。']], h => {
-    World.setNight(false); World.flatten(); World.resetItems(); sleeper.visible = false; lid.rotation.z = 0; S.endK = 'full'; Room.dish.visible = false; const wide = innerWidth > innerHeight; S.stage = { x: cx + (wide ? 3 : 5), y: B + .9, z: cz + 20.6, yaw: Math.PI - .1, cheeks: .35 }; Room.heap(S.stash, cx + (wide ? 12.4 : 11.5), B - .3, cz + 20.4); cam.fov = wide ? 34 : 46; cam.updateProjectionMatrix(); });
+  finale(() => [tr('第 {0} 天\n跟她一起走', n), [S.trips ? tr('出门 {0} 趟，被抓 {1} 次。', S.trips, S.caughtN) : '一次也没出过笼子。日子也能这么过。', how === 'palm' ? '那晚门开着。\n你爬回了她的手心。' : how === 'crate' ? '那晚门开着。\n你自己钻进了那只小笼子。' : saw ? '那晚门开着。\n你闻了闻外面的风，没有走。' : '那晚门开着。\n你没去看。', S.gifts.length ? '床头柜上那排吃的，\n她也一颗一颗包好带上了。' : '', S.hoard.length ? tr('你偷的{0}，她也放进来了。', names(S.hoard)) : '', '小笼子里，木屑早就铺好了。\n她一直都打算带你走。']], h => {
+    World.setNight(false); World.flatten(); World.resetItems(); sleeper.visible = false; lid.rotation.z = 0; S.endK = 'full'; Room.dish.visible = false; const wide = innerWidth > innerHeight, c = Room.trip.crate; Room.trip.set(4); World.door(1); /* 第二天早上，在门口的小提笼里，马上出发。走廊那盏灯这时当晨光用，颜色在 reset 里还回去 */ World.doorLight.color.set(0xffe2b8); World.doorLight.position.set(104, 34, 140); World.doorLight.intensity = 3.6; S.stage = { x: c.x - 3, y: 1.9, z: c.z + (wide ? .5 : 0), yaw: Math.PI / 2 + .12, cheeks: .35 }; Room.heap(S.stash.slice(0, 5), c.x + 4, 1.9, c.z - 3); Room.hoard(S.hoard, [[c.x - 6.5, 2.2, c.z + 5.6], [c.x + 5.5, 2.4, c.z + 5], [c.x - 8, 2.2, c.z - 4.5]]); cam.fov = wide ? 34 : 46; cam.updateProjectionMatrix(); });
+}
+/* 出糗：糊在玻璃上、卡在坚果袋里、在她箱子里睡着。演一小段，然后接着往下过。游戏里没有会倒退的坏结局。
+   本来都要“回到今天早上”，可是倒回去等于这一天白玩，比笑话本身重得多。现在只丢掉这一段剩下的时间：
+   - 白天糊住 → 直接天黑（她今天就没来喂、没来摸）；夜里糊住 → 直接天亮，粮照样算。
+   - 卡在袋子里、被寄去机场 → 直接第二天，嘴里的照被抓的规矩没收。窝里的不动，没收的摆在她床头，下一晚还能去拿，所以第二天有事可做。不扣好感：她在笑。
+   S.gag 每帧管镜头、仓鼠、她和道具，见 view 里 S.gag 那几行。run(t)：摆位置；after(t)：仓鼠的姿势算完以后再压扁、吹圆；cam：镜头；off：收摊；end：几秒演完。then 里要有 blink：黑屏以后才能 unGag */
+function skit(k, set, then) {
+  if (S.mode !== 'play') return; if (S.stuff) gulp(true); later(0, () => found(k)); S.mode = 'gag'; A.rain(0); $('cardH').textContent = $('cardP').textContent = ''; document.body.classList.add('shut'); $('thought').classList.remove('on');
+  setTimeout(() => {
+    $('hud').hidden = true; document.body.classList.add('gag'); S.wheel = S.plug = false; body.g.visible = false; person.hide(); torch.intensity = 0; beam.visible = false; World.setLamp(0); $('fear').style.opacity = 0; sleeper.visible = false; Room.nuts.back(); Room.sitter(false); S.stage = { x: 0, y: 1, z: 0, yaw: Math.PI, cheeks: .1, busy: 1 };
+    const q = S.gag = { t: 0, then, ...set(innerWidth > innerHeight) }; q.did = {}; q.at = (n, t) => q.t >= t && !q.did[n] && (q.did[n] = true); document.body.classList.remove('shut');
+  }, 1000);
+}
+/* 安检：第 3 晚箱子里铺满了衣服，钻进去就睡着了；早上她合上箱子，先寄去了机场（见 Room.trip.set、xray.js）。
+   - 不提前暗示，坏事清单里也只写「???」。自己撞上才好笑。先看图，黑屏以后才出字：标题一出来就等于把笑话说破了。
+   - 只有第 3 晚能碰上：第 2 晚箱子是空的，她一眼就看见你；第 4 天起合上了。所以退回来那天一定是第 4 天。
+   - 代价和卡在坚果袋里一样。卡片上不放“明天会怎样”那句，前因后果已经够长了。 */
+const inCase = () => Room.trip.on === 2 && S.phase === 'night' && P.f > 5 && P.f < 9 && Math.abs(P.x - Room.trip.x) < 21 && Math.abs(P.z - Room.trip.z) < 9.5;
+function customs() {
+  A.cloth(); skit('xray', () => { Xray.show(S.bag, k => A[k]()); return { end: Xray.end(S.bag.length), run() { }, cam() { }, off() { Xray.hide(); } }; }, () => {
+    const lost = S.bag.length ? seize(S.day + 1) : tr('腮帮子里什么也没查出来。\n白跑一趟。'); S.guard = true; S.caughtN++;
+    blink('安检没过，退回原笼', [tr('你在她的毛衣上睡着了。\n她合上箱子，先寄去了机场。'), lost, tr('天窗上压了一本书。')].join('\n'), () => { unGag(); startDay(S.day + 1, 'case'); }, 4600);
+  });
+}
+// 机位压到地毯上往上拍：仓鼠在前面，她整个人（要看得见脸）在后面
+const lowCam = (w, X, hz) => { cam.fov = w ? 50 : 58; cam.updateProjectionMatrix(); const x = X + (w ? -17 : 0); cam.position.set(x, 9, w ? hz + 60 : Math.min(hz + 84, 88)); /* 再往后就退进那摞书里了 */ cam.lookAt(x, w ? 35 : 20, hz - 40); };
+const unGag = () => { const q = S.gag; if (!q) return; S.gag = null; q.off?.(); Hamster.g.scale.setScalar(1); $('hud').hidden = false; document.body.classList.remove('gag'); };
+/* 跑轮：同一天甩飞过两次，第三次就抓得住了，可以跑得比以前都快；还不松手，才飞出来糊在笼子前面那块玻璃上。笼子有盖，飞不出去，所以是贴在里侧。
+   不能和前两次一样，加速一下就没了：那样只像出了意外。所以中间多一段 S.hot（走着 6.5 秒，跑着 5 秒），一直看得见要出事：
+   第二次甩飞说“下次抓紧点” → “抓住了！” → 整架轮子晃、吱嘎响、木屑往外飞、脚一下一下打滑 → “再不停，要飞出去了” → 飞。松手随时能停。
+   要一眼看出它贴在玻璃上，而不是陷进垫料里：
+   - 镜头贴着玻璃从外面拍，它占大半个画面；轮子还在后面转。
+   - 四只脚的肉垫按在玻璃上，嘴边一团哈气一收一放；往下滑的时候，每个脚趾拖出一道印子。
+   - 滑到后脚碰着垫料就停，垫料的边露在它下面。 */
+const PADS = [0, 1].map(f => { const c = document.createElement('canvas'); c.width = c.height = 128; const q = c.getContext('2d'), e = (x, y, a, b, r = 0) => { for (const [k, l] of [[1.16, '#8f2f2c55'], [1, '#c4463f'], [.6, '#e58a7c']]) { q.fillStyle = l; q.beginPath(); q.ellipse(x, y, a * k, b * k, r, 0, TAU); q.fill(); } }; e(64, 82, 27, f ? 20 : 27); (f ? [[26, 44, -.5], [50, 26, -.15], [78, 26, .15], [102, 44, .5]] : [[18, 48, -.6], [40, 26, -.25], [64, 19, 0], [88, 26, .25], [110, 48, .6]]).forEach(([x, y, r]) => e(x, y, 9.5, 14, r)); return new T.CanvasTexture(c); });
+const tight = () => S.flung > 1 && (own.st === 'away' || own.st === 'sleep') && !S.last && (S.phase === 'night' || S.visitedDay || S.day > 1 && !bedDay(S.day)); // 她正在跟前就照旧甩飞。第一天和换垫料那天，要等她来过才算
+function rock() { // 整架轮子以底座为支点晃
+  const w = World.spinG.parent, k = calm ? 0 : S.hot ** 1.5, a = k * .075 * Math.sin(S.t * 14), b = k * .055 * Math.sin(S.t * 10.3 + 1); w.rotation.set(b, 0, a); w.position.set(-30 - Math.sin(a) * 12.6, B + 12.6 * Math.cos(a), -13 + Math.sin(b) * 12.6);
+}
+function splat() {
+  const night = S.phase === 'night'; skit('splat', wide => {
+    const D = wide ? 20 : 23, zc = cz + CAGE.hd - 2.6, x0 = cx - 17.5, bed = soil.height(x0 - cx, CAGE.hd - 4), end = bed + 5.7, top = end + 5.4, C = [x0 - (wide ? 5 : 0), bed + (wide ? 6.2 : 2), zc + D], HIT = 1.5, G = [], sheet = (map, w, h, o = 1, n = 5) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map, transparent: true, opacity: o, depthTest: false, depthWrite: false, fog: false })); m.renderOrder = n; m.visible = false; World.scene.add(m); G.push(m); return m; }, paint = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d')); return new T.CanvasTexture(c); };
+    const pads = Hamster.feet.map(f => sheet(PADS[f.userData.f ? 1 : 0], f.userData.f ? 1.9 : 2.3, f.userData.f ? 1.9 : 2.3, .92, 8)), fog = sheet(paint(128, 128, q => { const g = q.createRadialGradient(64, 64, 4, 64, 64, 62); g.addColorStop(0, 'rgba(255,255,255,.75)'); g.addColorStop(.55, 'rgba(255,255,255,.42)'); g.addColorStop(1, 'rgba(255,255,255,0)'); q.fillStyle = g; q.fillRect(0, 0, 128, 128); }), 1, 1, .6, 7);
+    const streak = paint(64, 256, q => { const g = q.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, 'rgba(255,255,255,.15)'); g.addColorStop(.2, 'rgba(255,255,255,.8)'); g.addColorStop(1, 'rgba(255,255,255,.95)'); q.fillStyle = g; for (const x of [9, 23, 38, 52]) q.fillRect(x, (x * 7) % 23, 5, 256); }), trails = pads.map(() => sheet(streak, 1, 1, .36, 4)), smear = sheet(paint(128, 256, q => { for (let i = 0; i < 60; i++) { q.fillStyle = `rgba(255,255,255,${.03 + Math.random() * .12})`; q.fillRect(8 + Math.random() * 108, Math.random() * 90, 1 + Math.random() * 6, 256); } q.globalCompositeOperation = 'destination-in'; const g = q.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, '#0000'); g.addColorStop(.35, '#000'); g.addColorStop(.7, '#000'); g.addColorStop(1, '#0000'); q.fillStyle = g; q.fillRect(0, 0, 128, 256); }), 1, 1, .6, 3), shine = sheet(paint(256, 256, q => { q.rotate(.5); q.fillStyle = 'rgba(255,255,255,.055)'; q.fillRect(150, -160, 44, 520); q.fillRect(208, -160, 12, 520); }), 34, 20, 1, 9);
+    if (night) G.forEach(m => pads.includes(m) ? m.material.color.setRGB(.42, .4, .52) : m.material.color.setScalar(.7)); // 这些贴片不吃光，夜里得自己压暗
+    let sq = 0, sv = 0, y = top; const from = pads.map(() => null), v = new T.Vector3();
+    return { end: 6.4,
+      run(t, dt) {
+        const s = S.stage, k = clamp((t - .75) / (HIT - .75), 0, 1), hit = t > HIT; World.spinG.rotation.z -= dt * 9 * Math.exp(-t * .35); if (this.at('go', .7)) { A.whoosh(); A.squeak(1, 1.3); } if (this.at('hit', HIT)) { A.soft(); A.knock(); A.squeeze(); sq = .6; sv = 9; }
+        const u = Math.max(0, (t - HIT - 1) / .75), n = Math.floor(u), lim = top - end, drop = Math.min(lim, 1.25 * (n + ez((u - n) * 2.4))); y = top - (hit ? drop : 0); if (hit && drop < lim - .3 && u > 0 && this.at('s' + n, 0)) A.squeak(.5, .25 + (n % 3) * .2); this.drop = hit ? drop : 0;
+        Object.assign(s, { x: lerp(cx - 30, x0, k), y: lerp(B + 6, y - 5.4, k) + Math.sin(k * Math.PI) * 9, z: lerp(cz - 13, zc, k ** 1.5), yaw: Math.PI, rear: 1, reach: 0, cheeks: hit ? 1.3 : .3, strain: hit && t < HIT + 1.3 ? 1 : 0, dizzy: hit && t > HIT + 1.3 && t < HIT + 4 ? .6 : 0, warp: !hit && k < .02, shut: 0, busy: 1, pin: hit ? (d, f) => ({ x: d * (f ? 4.5 : 3.5), y: f ? 6.5 : 1.5, z: 5.2, a: Math.PI / 2, w: 1, ry: 0 }) : undefined });
+        sv += ((hit ? 1 : 0) - sq) * 260 * dt - sv * 13 * dt; sq += sv * dt;
+      },
+      after(t) {
+        const g = Hamster.g, k = clamp((t - .75) / (HIT - .75), 0, 1), hit = t > HIT; G.forEach(m => m.visible = hit); if (!hit) { g.visible = k > 0; g.rotation.z = (1 - k) * 12; return; }
+        g.scale.set(1 + .22 * sq, 1 + .06 * sq, Math.max(.2, 1 - .68 * sq)); g.position.z = zc + 2 - 5.1 * g.scale.z; g.rotation.z = -.13 + Math.sin(y * 1.7) * .05; g.updateMatrixWorld(true); const zg = zc + 2.4, d = this.drop, br = calm ? .5 : .5 + .5 * Math.sin(t * 2.6);
+        Hamster.feet.forEach((f, i) => { f.getWorldPosition(v); const p = pads[i], fr = f.userData.f; p.position.set(v.x, v.y + (fr ? -.1 : .1), zg); p.rotation.z = g.rotation.z - f.userData.s * (fr ? .3 : .5) * -1; const set = clamp((t - HIT - .16) / .12, 0, 1); p.visible = set > 0; p.scale.setScalar(1.25 - .25 * set); /* 爪子要先按到玻璃上 */ if (t > HIT + .5) from[i] ||= p.position.y; const h = Math.max(.01, (from[i] || p.position.y) - p.position.y), q = trails[i]; q.visible = h > .3; q.scale.set(1.5, h, 1); q.position.set(v.x, p.position.y + .75 + h / 2, zg); });
+        Hamster.mouth(v, .4, -.4); fog.position.set(v.x, v.y - .5, zg); fog.scale.setScalar(2.2 + 1.5 * br); fog.material.opacity = .2 + .4 * br; smear.visible = d > .4; smear.scale.set(9.5, d + 2.5, 1); smear.position.set(x0, y + 2.6 + d / 2, zg); shine.position.set(C[0], C[1], zg);
+      },
+      cam(w, t) { const s = t > HIT && !calm ? Math.exp(-(t - HIT) * 9) * .5 : 0; cam.fov = w ? 44 : 62; cam.updateProjectionMatrix(); cam.position.set(C[0] + rnd(-s, s), C[1] + rnd(-s, s), C[2]); cam.lookAt(cam.position.x, cam.position.y, C[2] - 40); Post.mix.uniforms.rng.value.set(26, 95); },
+      off() { G.forEach(m => { World.scene.remove(m); if (!PADS.includes(m.material.map)) m.material.map.dispose(); m.material.dispose(); }); } };
+  }, () => {
+    if (night) { if (S.bag.length) store(); return tally('糊到了天亮', '她起床以后，拿湿巾擦了很久。'); }
+    const l = moved(); blink('糊了一下午', [tr('她回来以后，拿湿巾擦了很久。'), l.length && tr('她把{0}摆回了原位。', thing(l))].filter(Boolean).join('\n'), () => { unGag(); restore(l); startNight(); }, 3200); // 白天搬过东西的话，她人都站到笼子前了，不会看不见
+  });
+}
+/* 坚果袋：和别处一样往腮帮子里塞，不是当场吃（仓鼠不会站在粮堆里吃，会先全塞进嘴里带走）。
+   外面三颗正好一嘴，里面还有两颗，本来该跑两趟（见 chewable 上面那段）。一口气全塞进嘴，脸就比自己咬的洞还宽，出不去。
+   出事得是自己贪，所以一路都有话：满了 → 脸快和洞口一样宽了 → 按钮上写着会出不去 → 真卡住了，还能吐一样再走。
+   卡住以后按住“死也不吐”，就在里面待到早上。反过来也一样：脸太大，从外面也钻不进来。 */
+const PLUG = 10, inBag = () => S.zone === 'room' && S.nut.open && !S.nut.clip && P.f < 5 && P.x > 11 && P.x < 36 && Math.abs(P.z - Room.nuts.z) < 10;
+function plugged(ox) { // 洞口：身子能过，塞满的脸过不去
+  if (S.cheeks < PLUG || !S.nut.open || S.nut.clip || P.f > 5 || P.x > 36 || Math.abs(P.z - Room.nuts.z) > 10) { S.plug = false; return; }
+  if (ox >= 12.4) { if (P.x < 12.4) { P.x = 12.4; if (!S.plug) { S.plug = true; Hamster.bump(4); A.rustle(); if (!calm) P.shake = Math.max(P.shake, .15); say('脸卡在洞口了。……吐一颗就能走。', 5); } } }
+  else if (P.x > 5) { P.x = Math.min(P.x, Math.max(5, ox)); once('bagBig', '脸比洞口还宽，钻不进去。', 4); }
+}
+function feast() {
+  A.rustle(); skit('ball', wide => {
+    const X = -8, Z = -30, hx = X + (wide ? 12 : 9), bx = hx + 1, HIT = 2.05, g = Room.nuts.g, m4 = new T.Matrix4().makeBasis(new T.Vector3(0, 1, 0), new T.Vector3(0, 0, 1), new T.Vector3(1, 0, 0)); Room.nuts.set(1, true, false); let sq = 0, sv = 0; S.nut.open = true;
+    /* 先从袋子外面看它一眼：脸正好堵住整个洞。玩的时候镜头在背后，看不见这张脸。T0 秒以后切到早上 */
+    const T0 = 2.7; Room.nuts.back(); World.setNight(true); person.visible = false;
+    return { end: T0 + 4.9,
+      run(t, dt) {
+        if (t < T0) { Room.nuts.cut(false); Room.nuts.tick(dt); const w = calm ? 0 : Math.sin(t * 15) * Math.max(0, Math.sin(t * 3.4)); if (this.at('p1', .35) || this.at('p2', 1.9)) { A.squeeze(); Hamster.bump(4); } if (this.at('p3', 1.2)) A.squeak(.6, .5); Object.assign(S.stage, { x: 13.4 - .5 * Math.max(0, Math.sin(t * 3.4)), y: .7, z: 129 + w * .22, yaw: Math.PI / 2, cheeks: 2.3, rear: 0, strain: 1, dizzy: 0, warp: t < .1 }); return; }
+        if (this.at('cut', T0)) { World.setNight(false); S.stage.strain = 0; g.visible = true; S.stage.warp = true; } t -= T0;
+        const shk = calm ? 0 : Math.sin(t * 24) * (t > .7 && t < 1.7 ? 1 : 0), p = PO.kneel({ x: X - 7, z: Z, ry: .22, hy: 21, p0: .1, p1: .16 }); person.visible = true; person.set(p); head.mood(t < HIT ? 'worry' : t < HIT + 1.7 ? 'surprise' : 'smirk'); person.look(hx, t < HIT ? 30 : 5, Z + 40);
+        const by = 36 + shk * 1.1 + ez(t / .6) * 3; g.visible = true; g.quaternion.setFromRotationMatrix(m4); g.rotateY(shk * .03); g.position.set(bx, by, Z + 29); putHand(hand2, bx - 1, by + 17, Z + 28, dirV(.3, .1, 1), dirV(.2, -1, 0), 1.1); person.reach(0, 1); person.solve(dt); Room.nuts.tick(dt);
+        if (this.at('r1', T0 + .75) || this.at('r2', T0 + 1.25)) A.rustle(); if (this.at('hit', T0 + HIT)) { A.thud(1); A.soft(); sv = 9; Hamster.bump(6); }
+        const f = clamp((t - HIT + .3) / .3, 0, 1), b = t > HIT ? Math.abs(Math.sin((t - HIT) * 7.5)) * 3.2 * Math.exp(-(t - HIT) * 3.4) : 0; Object.assign(S.stage, { x: hx, y: lerp(by - 13, 1.2, f * f) + b, z: Z + 30 + 11 * ez((t - HIT + .3) / .9), yaw: Math.PI - .12, cheeks: 2.5, dizzy: 0, rear: 0, warp: t < .1 }); sv += -sq * 190 * dt - sv * 7 * dt; sq += sv * dt;
+      },
+      after(t) { const m = Hamster.g; if (t < T0) { m.visible = true; return; } t -= T0; m.scale.set(1.25 + sq * .22, 1.25 - sq * .3, 1.25 + sq * .2); m.visible = t > HIT - .32; m.rotation.z = t > HIT ? Math.sin((t - HIT) * 5) * .3 * Math.exp(-(t - HIT) * 1.3) : .5; },
+      cam(w, t) { if (t < T0) { cam.fov = w ? 34 : 52; cam.updateProjectionMatrix(); cam.position.set(-16, 6, 129 + (w ? 6 : 0)); cam.lookAt(12, 4.4, 129); return; } lowCam(w, X, Z + 41); },
+      off() { Hamster.g.visible = true; Room.nuts.back(); } };
+  }, () => { const lost = seize(S.day + 1); S.guard = true; S.caughtN++; blink('从袋子里倒出来了', [lost, tr('她夹好了袋子，又在天窗上压了一本书。')].filter(Boolean).join('\n') + hook(), () => { unGag(); startDay(S.day + 1, 'bag'); }, 4200); });
+}
+/* 手机：在她手机上踩来踩去，照片和一串「啊」发进了班级群。照片是真的拍的：用你现在这身毛、这张脸，从后面、开着闪光灯。
+   倒霉的是她，不是仓鼠，所以游戏照常往下走：
+   - 夜里那半：右上角滑出她的手机，同学一条一条回。每条都让手机震一下，她就离醒更近一点。想看完热闹，得担着被抓的险。
+   - 第二天那半：她解释、没人信、被老师叫走。这是她的坏结局。以后手机都扣着放，不能再来一次。 */
+const onPhone = () => S.zone === 'room' && P.f > 46 && P.f < 50 && Math.abs(P.x - 41) < 5 && Math.abs(P.z + 147) < 8.5;
+const CHAT = [['me', '啊啊啊啊啊啊啊啊啊啊啊', .7], ['pic', '', 1.1], ['', '？？？', 1.5], ['', '屁股', 1.1], ['', '谁的屁股？', 1], ['', '保存了', 1.3], ['', '设成头像了', 1.2]], CHAT2 = [['small', '早上 7:20', 1], ['me', '不是我！！是仓鼠！！', .9], ['', '哦', 1.5], ['t', '老师：下课来一趟办公室。', 1.6]];
+const Group = {
+  q: null, pic: null,
+  open(l, each, end) { const L = $('chatL'); L.innerHTML = ''; if (l !== CHAT) { if (this.pic) L.append(this.pic); CHAT.slice(2).forEach(m => this.add(m)); } /* 第二天接着昨晚的往下看。中途刷新过页面，照片就没了 */ $('chatT').textContent = tr('三班（41）'); this.q = { l, i: 0, t: 0, each, end }; $('chat').hidden = false; $('chat').classList.remove('off'); },
+  add([c, s]) { let e; if (c === 'pic') e = this.pic; else { e = document.createElement(c === 'small' ? 'small' : 'p'); if (c && c !== 'small') e.className = c; e.textContent = tr(s); } $('chatL').append(e); return e; },
+  tick(dt) { const q = this.q; if (!q) return; if (S.mode !== 'play') { if (S.mode !== 'pause') this.shut(); return; } q.t += dt; const m = q.l[q.i]; if (m) { if (q.t < m[2]) return; q.t = 0; q.i++; const e = this.add(m); if (!calm) e.animate([{ transform: 'translateY(14px) scale(.9)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 200, easing: 'ease-out' }); q.each(m, q.i); } else if (q.t > 3) { this.q = null; $('chat').classList.add('off'); setTimeout(() => { if (!this.q) $('chat').hidden = true; }, 420); q.end?.(); } },
+  shut() { if (this.q && this.q.l !== CHAT && this.q.i < CHAT2.length) S.seen.delete('told'); /* 没看到最后就被打断（她过来换垫料了），等会儿再放一遍 */ this.q = null; $('chat').hidden = true; }
+};
+function stomp() {
+  S.seen.add('sent'); Group.pic = document.createElement('canvas'); Group.pic.width = 480; Group.pic.height = 360; Room.phone(true); Hamster.bump(3);
+  Group.open(CHAT, ([c]) => {
+    if (c === 'pic') { S.snap = Group.pic; A.shutter(); if (!calm) $('flash').animate([{ opacity: 0 }, { opacity: .5 }, { opacity: 0 }], 260); found('group'); return; } A.pop(); if (c === 'me') return say('踩到什么了？……字自己跑出去了。', 4);
+    hear('phone', .5, A.buzz, [41, 48, -147]); if (own.st === 'sleep' && S.phase === 'night') { S.wake = Math.min(100, S.wake + 15); if (S.wake >= 100) rouse(); }
+  }, () => Room.phone(false));
+}
+// 拍那一张：同一帧里先从后面画一遍，抄下来，再照常画给玩家看。拍糊、拍歪、曝光过头：是不小心按到的
+function snapshot() {
+  const to = S.snap, lamp = World.env.lamp, vis = Hamster.g.visible; S.snap = null; Hamster.mode('full'); Hamster.tick(.001, { x: 41, y: 48.1, z: -147, yaw: .25, cheeks: Math.max(.3, face(S.cheeks)), speed: 0, step: 0, busy: 1, warp: true }); World.setLamp(.9); World.seeThru.uHC.value.w = 0;
+  cam.fov = 2 * Math.atan(.565 / Math.min(1.33, cam.aspect)) * 180 / Math.PI; cam.updateProjectionMatrix(); cam.position.set(44.4, 51.4, -135.5); cam.lookAt(41, 50.6, -147); cam.updateMatrixWorld(); light(); draw();
+  const s = Math.max(480 / cv.width, 360 / cv.height), w = 480 / s, h = 360 / s, q = to.getContext('2d'); q.save(); q.translate(240, 180); q.rotate(-.12); q.scale(1.16, 1.16); q.drawImage(cv, (cv.width - w) / 2, (cv.height - h) / 2, w, h, -240, -180, 480, 360); q.restore(); q.globalCompositeOperation = 'screen'; const f = q.createRadialGradient(240, 190, 20, 240, 190, 300); f.addColorStop(0, 'rgba(255,250,235,.42)'); f.addColorStop(1, 'rgba(255,250,235,0)'); q.fillStyle = f; q.fillRect(0, 0, 480, 360);
+  World.setLamp(lamp); P.warp = true; Hamster.g.visible = vis;
+}
+function groupNews() { // 第二天下午她回来：群里后来怎么样了
+  if (!S.seen.has('sent') || S.seen.has('told') || S.t < 6 || sayT > 0 || S.phase !== 'day' || own.st !== 'away' && own.st !== 'life') return; S.seen.add('told'); Room.phoneDown(true);
+  Group.open(CHAT2, ([c]) => { A.pop(); if (c === 't') { A.ring(.5); pinUp(tr('达成坏结局（她的）')); } }, () => S.phase === 'day' && say('她从办公室回来了。……盯着我看。', 5));
 }
 function win() { // 真的走了。不清存档：平时几分钟就能碰上，碰一次就把攒了几天的粮全抹掉，太亏
   found('door'); const last = S.last, met = last && own.st === 'call';
-  finale(() => [tr('第 {0} 夜\n真的走了', S.day), last ? [met ? '她没有追出来。\n两只手还摊在地上，等着。' : '她翻了个身，没有醒。', S.gifts.length ? '窝里那堆粮，也留给她了。\n和床头柜上那排摆在一起。' : '窝里那堆粮，就留给她了。'] : [S.bag.length ? tr('腮帮子里带着{0}。', names(S.bag)) : '什么也没带。', S.stash.length ? '窝里那堆粮，就留给她了。' : '', S.trust >= 2 ? '早上她会先看见空笼子，再看见地上的木屑。' : '']], h => {
+  finale(() => [tr('第 {0} 夜\n真的走了', S.day), last ? [met ? '她没有追出来。\n两只手还摊在地上，等着。' : '她翻了个身，没有醒。', '腮帮子塞得满满的，够吃一个冬天。', S.gifts.length || S.trust >= 3 ? '窝里留了一颗，是给她的。' : '窝里一颗也没剩。', S.hoard.length ? tr('她的{0}，还藏在窝里。', names(S.hoard)) : '', '门口的小笼子铺好了木屑，空着。'] : [S.bag.length ? tr('腮帮子里带着{0}。', names(S.bag)) : '什么也没带。', S.stash.length ? '窝里那堆粮，就留给她了。' : '', S.trust >= 2 ? '早上她会先看见空笼子，再看见地上的木屑。' : '', '冬天还很长。']], h => {
     const wide = innerWidth > innerHeight; S.endK = 'door'; sleeper.visible = !met;
     if (last) { // 从走廊往回看：你站在门槛上回头，她跪在屋里
-      S.stage = { x: wide ? 124 : 118, y: 0, z: 172, yaw: wide ? .1 : 0, cheeks: S.cheeks / MAXC }; World.doorLight.position.set(108, 52, 168); cam.fov = wide ? 36 : 54; cam.updateProjectionMatrix();
+      S.stage = { x: wide ? 124 : 118, y: 0, z: 172, yaw: wide ? .1 : 0, cheeks: 1 }; World.doorLight.position.set(108, 52, 168); cam.fov = wide ? 36 : 54; cam.updateProjectionMatrix();
       if (met) { const q = { x: wide ? 114 : 120, z: VRM.on ? 80 : 88, ry: .06, d: VRM.on ? 46 : 38 }; person.visible = true; person.set(PO.kneel({ ...q, hy: 22, p0: .3, p1: .4 })); head.mood('tender', true); cup(q.x + Math.sin(q.ry) * q.d, 3.1, q.z + Math.cos(q.ry) * q.d, q.ry - Math.PI, 5.4); hand.curl(.24); hand2.curl(.24); person.reach(1, 1); person.look(S.stage.x, 5, S.stage.z); for (let i = 0; i < 40; i++) person.solve(1 / 30); }
       return;
     }
-    S.stage = { x: wide ? 109 : 122, y: 0, z: 138, yaw: wide ? .35 : 0, cheeks: S.cheeks / MAXC, rear: 1, busy: 1 }; World.doorLight.position.set(S.stage.x + 6, 13, 119); cam.fov = wide ? 42 : 62; cam.updateProjectionMatrix(); });
+    S.stage = { x: wide ? 109 : 122, y: 0, z: 138, yaw: wide ? .35 : 0, cheeks: face(S.cheeks), rear: 1, busy: 1 }; World.doorLight.position.set(S.stage.x + 6, 13, 119); cam.fov = wide ? 42 : 62; cam.updateProjectionMatrix(); });
 }
 
 // ---------- 可互动的东西：同一时刻只提示一个 ----------
@@ -958,8 +1190,9 @@ const walkTo = (id, label, fn, k = 'W') => ({ id, key: k, label: document.body.c
 const spaceKey = () => tr('空格'), goTo = (x, z, r, fn) => { S.go = { x, z, r, fn, t: 0 }; };
 const find = () => { const a = find1(); return a && a.off && a.fn ? { id: a.id, label: a.name, fn: a.fn, extra: a.extra } : a; };
 function find1() { // 面前有爬得上去的东西，就在原有提示旁边加一条
+  if (own.st === 'shell') return own.t > .66 && !own.f.done ? { id: 'shell', label: '狂按！撞开它！', off: true, key: 'E', shell: true } : null;
   if (S.climb || S.daze || S.fling) return null; if (S.den) return BUSY.includes(own.st) || S.seen.has('denOut') ? null : { id: 'out', label: '往外走就出来', off: true }; // 自己出来过一次，就不再提示
-  const den = S.zone === 'room' && !S.hang && !S.squeeze && !BUSY.includes(own.st) && denAt(), up = ['warn', 'sweep', 'pee'].includes(own.st) && !own.out; if (den && up) return den; // 她醒了的时候，能躲的地方排在吃的前面
+  const den = S.zone === 'room' && !S.hang && !S.squeeze && !BUSY.includes(own.st) && denAt(), up = ['warn', 'sweep', 'pee', 'hunt'].includes(own.st) && !own.out; if (den && up) return den; // 她醒了的时候，能躲的地方排在吃的前面
   if (up && S.zone === 'room' && !hidden() && onSoft() && P.flat < .5 && !S.hang) return { id: 'lay', key: 'C', label: '趴平，装成一团毛', off: true };
   const a = find0(); if (den && (den.l < 8 || !(S.ahead || S.cloth))) return a && !a.extra ? { ...a, extra: den } : a || den; if (!(S.ahead || S.cloth) && !a) return cliff(); if (!(S.ahead || S.cloth) || S.drag || S.wheel || S.squeeze || S.hang || S.sip || S.roll > 0 || BUSY.includes(own.st) || a?.extra) return a;
   const c = walkTo('climb', S.ahead ? '爬上去' : '抓着往上爬', null, spaceKey()); return a ? { ...a, extra: c } : c;
@@ -983,7 +1216,7 @@ function sipping(dt, m, vx) {
 }
 function denning(dt, vx, vz) {
   const q = S.den, d = q.d, k = ez(q.t / .5), two = d.ends.length > 1; q.t += dt; P.flat = lerp(P.flat, 0, Math.min(1, dt * 9)); S.lay = false; P.vy = 0;
-  let t = d.cv.getTangentAt(q.s / d.L); const go = vx * t.x + vz * t.z, v = q.t > .5 && Math.abs(go) > .25 ? 18 * Math.sign(go) * (1 - S.cheeks * .045) : 0, lo = d.inn, hi = two ? d.L - d.inn : d.inn, s0 = q.s;
+  let t = d.cv.getTangentAt(q.s / d.L); const go = vx * t.x + vz * t.z, v = q.t > .5 && Math.abs(go) > .25 ? 18 * Math.sign(go) * (1 - load() * .045) : 0, lo = d.inn, hi = two ? d.L - d.inn : d.inn, s0 = q.s;
   q.s = clamp(q.s + v * dt, lo, hi); const out = v < 0 && q.s <= lo || v > 0 && two && q.s >= hi; q.push = out ? q.push + dt : 0; if (q.push > .12) return leaveDen();
   const real = Math.abs(q.s - s0) / dt, p = d.cv.getPointAt(q.s / d.L); t = d.cv.getTangentAt(q.s / d.L); const was = Math.floor(P.step / Math.PI); P.speed = lerp(P.speed, real, Math.min(1, dt * 12)); P.step += real * dt * .62; if (Math.floor(P.step / Math.PI) !== was && real > 3) A.step('cloth');
   P.x = lerp(q.x, p.x, k); P.z = lerp(q.z, p.z, k); P.f = lerp(q.f, d.y, k); P.h = lerp(P.h, 2.9, Math.min(1, dt * 7)); P.y = P.f + P.h;
@@ -1002,34 +1235,41 @@ function lump(dt) {
 function find0() {
   if (S.squeeze || S.hang || S.sip || S.stuff || S.roll > 0 || own.st === 'visit' && own.pat && !own.gave || BUSY.includes(own.st)) return null;
   if (S.drag) return { id: 'drag', label: tr('拖着{0}', tr(S.drag.name)), drag: S.drag };
+  if (S.tow) return { id: 'tow', label: tr('拖着{0}', tr(S.tow.q.name)), drag: true };
   if (S.wheel) return null;
   if (own.st === 'visit' && !own.pat && !own.leave && own.t > ready() && own.f.of && near(own.f.of.p.x, own.f.of.p.z, 12)) return S.stress > .65 ? { id: 'pat', label: '蹭蹭手指', hold: .5, fn: pat } : walkTo('pat', '蹭蹭手指', () => { const h = own.f.of.p; goTo(h.x, h.z, 7, () => own.st === 'visit' && !own.pat && !own.leave && pat()); }); // 太紧张会咬人，还会掉好感：不能因为走路蹭到就算，得自己按
   if (own.st === 'visit' && S.gv) return null;
   if (own.st === 'visit' && own.palm && !own.leave && own.t > own.palm + .7 && Math.hypot(P.x - cx - 25, P.z - cz - 8) < 13) { const w = walkTo('palm', '爬上手心', () => { own.let = true; goTo(cx + 25, cz + 8, 5.5, () => own.st === 'visit' && own.palm && !S.gv && board()); }), k = !S.giveDay && giftOf(); return k ? { id: 'give', label: tr('分给她：{0}', tr(FOOD[k].n)), fn: give, extra: w } : w; }
   if (own.st === 'call' && own.soft && P.f < 6 && near(own.f.x, own.f.z, P.z > 147 ? 15 : 26) /* 站在门边时 E 留给“走出去” */) return walkTo('palm', '爬上手心', () => { own.f.let = true; goTo(own.f.x, own.f.z, 1.5); });
   if (holdId === 'dig' && hold > 0) return { id: 'dig', label: '刨垫料', dig: true }; // 刨到一半不被别的提示打断
+  if (S.plug && inBag() && S.phase === 'night') { const q = { id: 'spit', key: 'Q', label: '吐一样', off: true }; return own.st === 'sleep' ? { id: 'plug', label: '死也不吐', hold: 1.6, fn: feast, extra: q } : q; } // 她醒着就没空赌气了
+  if (inBag() && S.cheeks > 3 && S.cheeks < PLUG - 2) once('gutIn', '里面还有！……脸再挤挤，塞得下。', 4);
   let best = null, bd = 99; /* 碗里混着放：先挑瓜子，饲料排在后面 */ for (const s of seeds) { const p = s.m.position; if (s.zone !== S.zone || s.wait > 0 || s.bury || Math.abs(p.y - P.f) > 6) continue; const d = Math.hypot(p.x - P.x, p.z - P.z); const e = d + (s.kind === 'pellet' ? 4 : 0); if (e < bd && near(p.x, p.z, 9.5)) { bd = e; best = s; } }
-  if (best && bd < sips() + 1 && !(sips() < 99 && S.cheeks + FOOD[best.kind].s > MAXC) /* 水壶边有吃的可嘴里满了：E 留给喝水 */ && !(inPail() && S.cheeks + FOOD[best.kind].s > MAXC)) { const f = FOOD[best.kind]; const more = S.walk?.got && S.cheeks + f.s <= MAXC; if (more) return { id: 'more' + seeds.indexOf(best), label: tr('偷偷再塞：{0}', tr(f.n)), fn: () => { S.walk.more = best.kind; take(best); tut('more'); } }; return S.cheeks + f.s <= MAXC ? { id: 'seed' + seeds.indexOf(best), label: best.kind === 'seed' ? '塞进腮帮子' : tr('塞进腮帮子：{0}', tr(f.n)), v: f.v, s: f.s, fn: () => take(best) } : { id: 'full' + best.kind, label: tr('腮帮子装不下{0}', tr(f.n)), v: f.v, off: true }; }
+  if (best && bd < sips() + 1 && !(sips() < 99 && S.cheeks + FOOD[best.kind].s > MAXC) /* 水壶边有吃的可嘴里满了：E 留给喝水 */ ) { const f = FOOD[best.kind]; const more = S.walk?.got; if (more) return { id: 'more' + seeds.indexOf(best), label: tr('偷偷再塞：{0}', tr(f.n)), fn: () => { S.walk.more = best.kind; take(best); tut('more'); } }; return { id: 'seed' + seeds.indexOf(best), label: inBag() && S.cheeks + f.s >= PLUG ? '还塞？脸会出不去的' : S.cheeks + f.s > MAXC ? tr('硬塞：{0}', tr(f.n)) : best.kind === 'seed' ? '塞进腮帮子' : tr('塞进腮帮子：{0}', tr(f.n)), v: f.v, s: f.s, fn: () => take(best) }; }
   const out = mouth(); if ((atLid() || out) && (S.phase === 'night' || own.st !== 'visit' && own.st !== 'sit')) { // 她的手正从天窗伸进来，或者正看着你散步，就别顶了
     if (S.phase === 'day') once('loose', '一顶就动。……可她还醒着。');
     const b = S.gap < 3 && { id: 'lid', label: S.gap ? '再顶开一点' : '顶开天窗', lift: true };
-    const fit = S.gap > 0 && (S.cheeks <= cap() ? { id: 'go', key: spaceKey(), label: out ? '钻回笼子' : '钻出去', off: true } : { id: 'spit', key: 'Q', label: '腮帮子卡住了，吐一样', off: true });
-    return b ? { ...b, extra: fit } : fit;
+    const fit = S.gap > 0 && (S.cheeks <= cap() ? { id: 'go', key: spaceKey(), label: out ? '钻回笼子' : '钻出去', off: true } : { id: 'jam', key: spaceKey(), label: S.jam ? '再挤！' : '脸太大了，硬挤', off: true, jam: true, extra: { id: 'spit', key: 'Q', label: '吐一样', off: true } });
+    return !b ? fit : S.jam ? fit : { ...b, extra: fit };
   }
   if (inPail()) return S.pailT > 2.6 && own.st === 'sleep' ? { id: 'pail', label: '等天亮', hold: 1.2, fn: pailed } : null; // 先让它自己试着爬两下
   if (S.zone === 'room') {
-    if (S.last) return P.z > 148 && P.x > DOOR.x0 && P.x < DOOR.x1 ? (once('gapL', '门开着。外面还有更大的外面。', 5), { id: 'door', label: '走出去，不回来了', hold: 1.8, fn: win }) : null;
+    if (inCase()) { if (own.st !== 'sleep') return null; once('case', '软的。全是她的味道。……好困。', 4.5); return { id: 'case', label: '钻进毛衣里，睡一会儿', hold: 1.4, fn: customs }; }
+    if (S.phase === 'night' && own.st === 'sleep' && !S.last && onPhone()) { if (S.seen.has('told')) { once('phDown', '扣着放了。……她学乖了。', 4); return null; } if (!S.phOn) { S.phOn = true; Room.phone(true); setTimeout(() => { Room.phone(false); S.phOn = false; }, 6000); once('ph', '亮了！……好多字在跳。', 4); } return S.seen.has('sent') ? null : { id: 'ph', label: '在手机上踩几脚', hold: 1, fn: stomp }; }
+    if (S.last && inCrate()) return own.st === 'home' ? null : { id: 'crate', label: '就待在这儿，跟她走', hold: 1.4, fn: () => full('crate') };
+    if (S.last) return P.z > 148 && P.x > DOOR.x0 && P.x < DOOR.x1 ? (once('gapL', '门开着。粮也够了。……走吗？', 5), { id: 'door', label: '走出去，不回来了', hold: 1.8, fn: win }) : null;
     if (chewable()) { if (own.st === 'sit') once('nutD', '坚果！……可她看着呢。'); return own.st === 'sleep' || own.st === 'sit' || own.out ? { id: 'nut', label: S.nut.p ? '接着咬' : '咬破袋子', nut: true } : null; } // 夜里她醒着就先躲，别咬
-    if (S.tissue && P.f < 3 && near(Room.TB.x, Room.TB.z + 8, 7)) return S.cheeks < MAXC ? { id: 'tis', label: S.walk?.got ? tr('偷偷再塞：{0}', tr('纸巾')) : '抽一张纸巾', hold: .9, fn: () => { Room.tissue(--S.tissue); if (S.walk?.got) { S.walk.more = 'tissue'; tut('more'); } A.cloth(); noise(8, 1); take(addFood('tissue', P.x - Math.sin(F()) * 4, P.f + 1.5, P.z - Math.cos(F()) * 4)); } } : { id: 'full', label: '腮帮子塞不下了', off: true };
+    if (S.tissue && P.f < 3 && near(Room.TB.x, Room.TB.z + 8, 7)) return { id: 'tis', label: S.walk?.got ? tr('偷偷再塞：{0}', tr('纸巾')) : '抽一张纸巾', hold: .9, fn: () => { Room.tissue(--S.tissue); if (S.walk?.got) { S.walk.more = 'tissue'; tut('more'); } A.cloth(); noise(8, 1); take(addFood('tissue', P.x - Math.sin(F()) * 4, P.f + 1.5, P.z - Math.cos(F()) * 4)); } };
+    { const q = P.z < 148 && !P.vy && Loose.find(P, -Math.sin(F()), -Math.cos(F())); if (q && q.q.kind && S.phase === 'night') return { id: 'own' + q.q.kind, label: tr(PENS.includes(q.q.kind) ? '横着塞进嘴里：{0}' : S.cheeks + 2 > MAXC ? '硬塞：{0}' : '塞进腮帮子：{0}', tr(q.q.name)), s: FOOD[q.q.kind].s, fn: () => { const { kind, x, y, z } = q.q; take(addFood(kind, x, y + 1, z)); once('own', '有她的味道。……带回去。', 4); } }; if (q) return { id: 'tow' + Loose.list.indexOf(q.q), label: tr('抓住{0}，走着拖', tr(q.q.name)), tow: q }; }
     if (own.st === 'sit' && own.t > 3 && Math.hypot(P.x + 8, P.z - 26) < 38) return { id: 'home', label: '让她抱回去', hold: .7, fn: () => own.back = true };
-    if (P.z > 148 && P.x > DOOR.x0 && P.x < DOOR.x1) return S.phase === 'day' ? own.st === 'sit' ? (once('gapD', '门缝！……可她看着呢。'), { id: 'doorD', label: '钻出门缝', hold: 1.2, fn: () => tut('door') }) : null : (once('gap', '门缝。外面还有更大的外面。', 5), { id: 'door', label: '钻出门缝，不回来了', hold: 1.8, fn: win });
+    if (P.z > 148 && P.x > DOOR.x0 && P.x < DOOR.x1) return S.phase === 'day' ? own.st === 'sit' ? (once('gapD', '门缝！……可她看着呢。'), { id: 'doorD', label: '钻出门缝', hold: 1.2, fn: () => tut('door') }) : null : (worth(S.stash) < GOAL ? once('gap', '门缝。外面好冷。……粮还没攒够。', 5) : once('gapF', '门缝。……太窄了，这么多粮带不出去。', 5), { id: 'door', label: '钻出门缝，不回来了', hold: 1.8, fn: win });
     return null;
   }
   if (inBox(L(-42, -22, 9, 21), P.x, P.z)) return { id: 'bath', label: '打个滚', fn: () => { S.roll = Hamster.BATH; S.stress = Math.max(0, S.stress - .22); A.rustle(); once('bath', '沙子从毛里漏下去。舒服多了。'); } };
   const t = nearItem(); if (t && S.phase === 'day') once('item', tr('{0}，推得动。……可她还醒着。', tr(t.name)), 4.5); if (t) return { id: 'grab' + t.name, label: tr('抓住{0}，走着拖', tr(t.name)), grab: t };
   if (sips() < 99) return walkTo('drink', '喝水', () => goTo(cx - 38.05, cz + 1, 1.3, () => { S.sip = { t: 0, l: 0, g: 0 }; }));
   if (P.f < B + 5 && P.z - cz > -8 && near(cx - 30, cz - 8, 8) && !wheelHold) return walkTo('wheel', '上跑轮', () => goTo(cx - 30, cz - 5, 1.6, onWheel));
-  if (inNest() && S.phase === 'day' && own.st === 'away' && S.visited && !near2()) return { id: 'sleep', label: '睡到天黑', hold: .8, fn: () => blink('夜深了', bedDay(S.day + 1) ? '主人把一大袋新垫料放在笼子边，才去睡的。' : '主人打起了呼噜。', startNight, 3000) };
+  if (inNest() && S.phase === 'day' && own.st === 'away' && S.visited && !near2()) return { id: 'sleep', label: '睡到天黑', hold: .8, fn: () => blink('夜深了', bedDay(S.day + 1) ? '主人把一大袋新垫料放在笼子边，才去睡的。' : '主人睡着了。', startNight, 3000) };
   if (S.last && inNest()) return S.night > 8 ? { id: 'sleepN', label: '哪儿也不去，睡到天亮', hold: 1, fn: () => full('nest') } : null; // 先让人听完“门也开着”，别一上来就睡过去
   if (inNest() && S.phase === 'night' && own.st === 'sleep') return { id: 'sleepN', label: S.trips || S.day > 1 || S.haul.length ? '睡到天亮' : '哪儿也不去，睡到天亮', hold: 1, fn: endNight };
   if (corner() && !(!third() && P.pitch < -.45)) return { id: 'scr', label: S.phase === 'day' ? '挠玻璃，叫她过来' : '挠玻璃', hold: 1.7, scr: true, fn: callHim }; // 低头看着垫料时还是刨
@@ -1080,17 +1320,17 @@ function pat() {
   own.pat = own.t; S.pats++; own.gf = P.yaw; P.go = null;
 }
 /* 塞进腮帮子：捧起来，一下一下往里推。东西越大推得越久，这段时间走不了、也做不了别的，所以越值钱的越要先挑时机。
-   - 大的（花生以上）还会窸窸窣窣响，跟着呼噜塞就盖得住。瓜子、虫干不出声，也只要一眨眼，不打断节奏。
+   - 大的（花生以上）还会窸窸窣窣响，跟着呼吸塞就盖得住。瓜子、虫干不出声，也只要一眨眼，不打断节奏。
    - 不能中途反悔：能随时松口就没有风险了。但最长的 2.8 秒比她醒来到打手电的 3.3 秒短，塞到一半她醒了，也还来得及躲。
    - 被抓、被抱走时，手里这样算已经在嘴里（见 setOwn），照样会被收走。
    第三人称时身子转成侧面，不然镜头在背后，什么也看不见。 */
 const STUFF = [0, .85, 1.75, 2.8], PUSH = [0, 2, 4, 6], CRAM = .32; // 按占几格腮帮子算：一共几秒、推几下；CRAM：捧起来要多久
 function take(q) {
-  if (q.bait) S.baited = true; const n = FOOD[q.kind].s, m = q.m;
+  if (q.loot) { S.loot.splice(S.loot.indexOf(q.kind), 1); once('loot' + S.day, '拿回来了。本来就是我的。', 4); } if (q.bait) S.baited = true; const n = FOOD[q.kind].s, m = q.m;
   seeds.splice(seeds.indexOf(q), 1); if (m.glow) m.glow.visible = false; m.traverse(o => { if (o.isMesh) o.castShadow = false; }); // 捧在脸前，影子会把脸盖黑
   let side = 0; if (third()) { const a = angle(P.by - P.yaw), free = w => freeAhead(-Math.sin(P.yaw + w), -Math.cos(P.yaw + w)); side = (a < 0 ? -1 : 1) * 1.95; if (free(side) < 3 && free(-side) > free(side)) side = -side; }
   S.stuff = { kind: q.kind, m, n, t: 0, d: STUFF[n], k: 0, p: 0, from: m.position.clone(), q0: m.quaternion.clone(), s0: m.scale.x, by: side ? P.yaw + side : P.by }; markSeeds(); A.rustle();
-  if (n > 2) once('big', '好大一块……得慢慢塞，跑不了。', 3.5);
+  if (n > 2 && !q.loot) once('big', '好大一块……得慢慢塞，跑不了。', 3.5);
 }
 function stuffing(dt) {
   const q = S.stuff; q.t += dt; P.tap = false; P.sp = true; P.speed = 0; P.vy = 0; P.air = false; S.lay = false; P.flat = lerp(P.flat, 0, Math.min(1, dt * 12)); P.h = lerp(P.h, EYE, Math.min(1, dt * 8)); P.f = lerp(P.f, ground(P.x, P.z, P.f), Math.min(1, dt * 14)); P.y = P.f + P.h; if (third()) P.by += angle(q.by - P.by) * Math.min(1, dt * 11);
@@ -1103,14 +1343,29 @@ function gulp(quiet) { // 咽进腮帮子。quiet：被抱走时来不及说话
   const { kind, m } = S.stuff; S.stuff = null; World.scene.remove(m); S.bag.push(kind); drawSeeds(); Hamster.bump(1.4); P.stuff = .12; if (S.walk) S.walk.got = 1; if (quiet) return; A.crunch();
   if (!S.seen.has('view')) { S.seen.add('view'); S.viewT = 8; }
   const left = kind === 'seed' && S.phase === 'day' ? inBowl() : [];
-  if (kind === 'tissue' && once('tissue', '软的。铺在窝里，睡得更踏实。')); else if (kind === 'pellet' && once('pellet', '饲料粮。不好吃，也算不上过冬的粮。', 4.5)); else if (left.length && left.every(s => s.kind === 'pellet') && once('bowl', '好吃的挑完了。可碗里还有剩，她就不会再加。', 5.5)); else if (S.cheeks >= MAXC) say(S.zone === 'room' ? '满了。该回家了。' : '满了。再塞脸要裂了。'); else if (S.zone === 'room' && !S.walk && once('back', '含在嘴里不算。天亮前带回窝，才是我的。', 5)); else if (S.cheeks >= 4) once('fat', '越塞越沉了，走路也响。');
+  if (inBag() && S.cheeks >= PLUG - 2) { A.rustle(); return say(S.cheeks >= PLUG ? '洞口……怎么变小了？' : '脸快和洞口一样宽了。再塞，怕是出不去。', 5); }
+  if (kind === 'tissue' && once('tissue', '软的。铺在窝里，睡得更踏实。')); else if (kind === 'pellet' && once('pellet', '饲料粮。不好吃，也算不上过冬的粮。', 4.5)); else if (left.length && left.every(s => s.kind === 'pellet') && once('bowl', '好吃的就这一颗。想要更多，得出去找。', 5.5)); else if (S.cheeks > 13) { found('face'); if (!once('face', '我的脸，比我还宽了。', 5)) say('还能塞。……大概。'); } else if (PENS.includes(kind) && once('pen', '横着。……进门怎么办？', 4.5)); else if (S.cheeks > MAXC) { if (!once('over', '还塞得下！……走路有点晃。', 4.5)) say('脸要裂了。……再来一样？'); } else if (S.cheeks === MAXC) say(S.zone === 'room' ? '满了。该回家了。' : '满了。再塞脸要裂了。'); else if (S.zone === 'room' && !S.walk && once('back', '含在嘴里不算。天亮前带回窝，才是我的。', 5)); else if (S.cheeks >= 4) once('fat', '越塞越沉了，走路也响。');
 }
 // 捧在嘴边的那样东西画在哪。要等身子的姿势算完，所以在 view 里调
-const grip = new T.Vector3(), eyeAt = new T.Vector3(), stE = new T.Euler();
+const grip = new T.Vector3(), eyeAt = new T.Vector3(), stE = new T.Euler(), stQ = new T.Quaternion();
 function morsel(k) {
   const q = S.stuff, hm = World.seeThru.uHM.value; if (!q) { if (own.st === 'visit' && person.visible) { hv.copy(hand.position).applyMatrix4(cam.matrixWorldInverse); hm.set(hv.x, hv.y, hv.z, 11); } else hm.w = 0; return; } /* 摸你的那只手也不能打成网点 */ const lift = ez(q.t / CRAM), p = q.p, big = q.n > 2 ? 1 : q.n > 1 ? .55 : 0, k1 = lerp(.92, .3, p ** 1.5), half = [0, .8, 1.35, 2][q.n] * k1; // 越推越小：装作有一截已经进了嘴。贴着嘴唇，不能插进脸里
   Hamster.mouth(grip, half * lerp(1.25, .35, p * p) + .1 - .4 * p * p, .05 - .3 * half); eyeAt.set(0, lerp(-1.75 - big * .5, -2.7, p), lerp(-4.4 - big * 1.2, -3.1, p)).applyMatrix4(cam.matrixWorld); grip.lerp(eyeAt, 1 - k);
-  q.m.position.copy(q.from).lerp(grip, lift); q.m.position.y += Math.sin(lift * Math.PI) * .8; q.m.scale.setScalar(q.s0 * lerp(1, k1, lift)); q.m.quaternion.copy(q.q0); q.m.rotateY(q.t * .5 + (calm ? 0 : Math.sin(q.t * 23) * .05 * lift)); q.m.rotateX(.35 * lift); q.m.visible = p < .985; hv.copy(q.m.position).applyMatrix4(cam.matrixWorldInverse); hm.set(hv.x, hv.y, hv.z, 1.6 + q.n * .8);
+  q.m.position.copy(q.from).lerp(grip, lift); q.m.position.y += Math.sin(lift * Math.PI) * .8; q.m.scale.setScalar(q.s0 * lerp(1, k1, lift)); q.m.quaternion.copy(q.q0); if (PENS.includes(q.kind)) { q.m.scale.setScalar(q.s0); q.m.position.x += Math.cos(P.by) * (1 - p) * 5 * lift; q.m.position.z -= Math.sin(P.by) * (1 - p) * 5 * lift; q.m.quaternion.slerp(stQ.setFromEuler(stE.set(0, P.by, (calm ? 0 : Math.sin(q.t * 23) * .05), 'YXZ')), lift); q.m.visible = true; hm.w = 0; return; } /* 从一边往里推，推到两头一样长 */ q.m.rotateY(q.t * .5 + (calm ? 0 : Math.sin(q.t * 23) * .05 * lift)); q.m.rotateX(.35 * lift); q.m.visible = p < .985; hv.copy(q.m.position).applyMatrix4(cam.matrixWorldInverse); hm.set(hv.x, hv.y, hv.z, 1.6 + q.n * .8);
+}
+/* 横着塞的笔：不会进腮帮子里不见，两头一直戳在脸外面。走路跟着头晃；鼠眼里横在画面底下。 */
+const bite = {};
+function gnawed(k) {
+  let n = 0; for (const p of PENS) {
+    const on = S.bag.includes(p); if (!on) { if (bite[p]) { World.scene.remove(bite[p]); delete bite[p]; } continue; }
+    const m = bite[p] ||= Room.food(p, 0, 0, 0, false), i = n++; Hamster.mouth(grip, -.3 + i * .4, -.42 + i * .3); eyeAt.set(0, -2.5 + i * .3, -5).applyMatrix4(cam.matrixWorld); grip.lerp(eyeAt, 1 - k); m.position.copy(grip); m.rotation.set(0, P.by + (i % 2 ? .1 : -.06), (calm ? 0 : Math.sin(P.step) * .07 * (P.speed > 2 ? 1 : 0)) + (i % 2 ? .05 : -.04), 'YXZ'); m.visible = S.mode !== 'title';
+  }
+}
+// 壳里的仓鼠跟着壳一起晃：绕着球心转同一个角度
+const rkA = new T.Vector3(), rkC = new T.Vector3(), rkQ = new T.Quaternion();
+function rocked() {
+  const a = Shell.roll, ry = own.f.to?.ry; if (ry == null || !a) return; const m = Hamster.g; rkC.set(P.x, P.f + Shell.R, P.z); rkQ.setFromAxisAngle(rkA.set(Math.sin(ry), 0, Math.cos(ry)), a);
+  m.position.sub(rkC).applyQuaternion(rkQ).add(rkC); m.position.x -= Math.cos(ry) * a * Shell.R; m.position.z += Math.sin(ry) * a * Shell.R; m.quaternion.premultiply(rkQ); m.updateMatrixWorld(true);
 }
 const smell = () => seeds.some(s => s.bury && Math.hypot(s.m.position.x - P.x, s.m.position.z - P.z) < 7);
 // 跑轮不用按键：朝着它走进去就开跑；停下来歇一会儿，或者往别处走，就自己下来。
@@ -1132,25 +1387,42 @@ function flinging(dt) {
   const g = ground(q.x, q.z, B + 3), u = q.t = Math.min(1, q.t + dt / .5), k = Math.min(1, dt * 9); P.x = lerp(cx - 30, q.x, u); P.z = lerp(cz - 13, q.z, u); P.f = lerp(B + 1.5, g, u) + Math.sin(u * Math.PI) * 6.5; P.y = P.f + P.h;
   P.by += angle(Math.PI - P.by) * k; if (!third()) P.yaw += angle(Math.PI - P.yaw) * k;
   if (u < 1) return; S.fling = null; P.f = g; A.soft(); A.ring(.6); Hamster.bump(8); puff(P.x, P.f + .6, P.z, 9, World.M.curl, 13); if (!calm) P.shake = .22;
-  found('fling'); S.daze = { t: 0, d: 1.3, soft: true }; if (!once('fling', '……谁把地转起来了。', 4)) say('又被甩出来了。', 2.6); // soft：晕，但不疼——没有红屏，不掉吃的，也不加压力
+  found('fling'); S.daze = { t: 0, d: 1.3, soft: true }; if (!once('fling', '……谁把地转起来了。', 4)) say(S.flung === 2 ? '又被甩出来了。……下次抓紧点。' : '又被甩出来了。', 3); // soft：晕，但不疼——没有红屏，不掉吃的，也不加压力
+}
+let hotT = 0;
+function hotter(dt, run) { // 第三次：抓住了，接着加速
+  S.hot = Math.min(1, S.hot + dt / (run ? 5 : 6.5)); if (!S.hotN) { S.hotN = 1; say('抓住了！……这次没掉下来。', 2.4); } else if (S.hotN < 2 && S.hot > .45) { S.hotN = 2; say('轮子在晃。……再不停，要飞出去了。', 4); }
+  if ((hotT -= dt) > 0) return; hotT = .3 - .14 * S.hot; hear('wheel', 0, () => A.creak(S.hot < .5)); if (S.hot > .2) puff(cx - 30 + rnd(-7, 7), B + 2, cz - 7, 1 + S.hot * 2 | 0, World.M.curl, 6 + 7 * S.hot);
 }
 let shown = '';
 function drawAct(a) {
   // 换视角在游戏里也提一句：等玩家自己塞进第一颗吃的（走和 E 都会了，手上正好空下来）再说，不和开场挤在一起。
   // 默认在身后看着自己；鼠眼是另一种玩法，只提这一次，不催。触屏上「视角」按钮一直在，不用教
   const v = S.viewT > 0 && !document.body.classList.contains('touch') ? { id: 'view', key: 'V', label: S.tp ? '换成鼠眼看' : '换视角，看着自己' } : null;
-  const can = a && !a.off; if (a?.dig && (a.quiet || holdId === 'dig' && hold > 0)) a = a.extra || null; // 正在刨的时候也不用再提示一遍。「动手」照样亮着，说明按了有用
+  const can = a && (!a.off || a.shell); if (a?.dig && (a.quiet || holdId === 'dig' && hold > 0)) a = a.extra || null; // 正在刨的时候也不用再提示一遍。「动手」照样亮着，说明按了有用
   const k = (a ? a.id + a.label + (a.extra ? a.extra.id : '') + S.cheeks : '') + (v ? 'V' : ''); if (k !== shown) { shown = k; const one = q => `<div class="act${q.off && !q.key ? ' off' : ''}">${q.off && !q.key ? '' : `<kbd>${q.key || 'E'}</kbd>`}<span>${tr(q.label)}</span>${q.v == null ? '' : `<em>${tr('{0} 粮', q.v)}</em>`}<i></i></div>`; $('acts').innerHTML = (a ? one(a) + (a.extra ? one(a.extra) : '') : '') + (v ? one(v) : ''); want = a?.s || 0; markSeeds(); }
-  const i = a && $('acts').querySelector('i'); if (i) i.style.width = (a.lift ? S.bite : a.nut ? S.nut.p : a.hold ? hold / a.hold : 0) * 100 + '%';
+  const i = a && $('acts').querySelector('i'); if (i) i.style.width = (a.shell ? Math.min(1, own.f.p || 0) : a.jam ? S.jam?.p || 0 : a.lift ? S.bite : a.nut ? S.nut.p : a.hold ? hold / a.hold : 0) * 100 + '%';
   $('bSpit').hidden = !(S.cheeks && (S.zone === 'room' || atLid())); $('bAct').style.opacity = can ? 1 : .4;
 }
+/* 小东西（loose.js）：走过去一碰就滚，按住 E 叼着拖。松手、爬高、钻洞、被抱走都会掉 */
+const letGo = () => { if (!S.tow) return; S.tow.q.live = true; S.tow = null; }; let lsX = 0, lsZ = 0, towT = 0;
+function dropped(q, h) { // 从高处掉下来，硬的会响。夜里她听得见，和自己摔下来一个道理
+  const at = [q.x, q.y, q.z], w = Room.surface(q.x, q.z, q.y), soft = q.cloth || w === 'cloth' || Math.hypot(q.x + 8, q.z + 14) < 58 && q.y < 2; hear('loose', 0, () => soft ? A.step('cloth') : A.tap(Math.min(1, .35 + h / 70)), at); if (soft || h < 12) return;
+  if (S.phase === 'night' && own.st === 'sleep' && !(S.boom > 0)) { S.wake = Math.min(100, S.wake + Math.min(13, h * .17) * nearK()); once('dropN', '啪嗒。……好响。她没醒吧？', 4.5); if (S.wake >= 100) rouse(); } else once('dropD', '推下去了。……再推一个。', 4);
+}
+function loose(dt) {
+  const on = S.zone === 'room' && !BUSY.includes(own.st), vx = (P.x - lsX) / dt, vz = (P.z - lsZ) / dt, mv = Math.hypot(vx, vz) < 90; lsX = P.x; lsZ = P.z; if (S.tow && (!on || S.climb || S.hang || S.den || P.f - S.tow.q.y > 6)) { letGo(); eLock = true; }
+  if (S.tow) { const r = Loose.tow(S.tow.q, S.tow.s, P, -Math.sin(F()), -Math.cos(F()), dt); if (r.moved > .02 && !S.tow.q.cloth && (towT -= dt) < 0) { towT = .2; A.drag(true); } if (r.off > 6) { letGo(); eLock = true; } } // 卡在东西后面了：松口
+  Loose.tick(dt, on && !S.den && !S.climb && !S.hang ? P : null, mv ? vx : 0, mv ? vz : 0, S.tow?.q, { bump: (q, k) => { q.cloth ? A.step('cloth') : A.tap(k * .35); if (q.roll) once('roll', '会滚。……再碰一下。', 3.5); }, land: dropped });
+}
 function interact(dt) {
-  const e = key.KeyE || key.act; if (!e) { eLock = false; hold = 0; if (S.drag) { S.drag = null; A.bonk(); } } cur = find();
+  const e = key.KeyE || key.act; if (!e) { eLock = false; hold = 0; if (S.drag) { S.drag = null; A.bonk(); } if (S.tow) letGo(); } cur = find();
   P.grip = lerp(P.grip, (cur?.lift || S.drag) && e ? 1 : 0, Math.min(1, dt * 12)); let dig = 0;
   if (cur && !cur.off && e && !eLock) {
     if (cur.lift) liftLid(dt);
     else if (cur.nut) chew(dt);
     else if (cur.dig) { holdId = 'dig'; hold += dt; dig = 1; digging(dt); }
+    else if (cur.tow) { S.tow = cur.tow; A.nib(1); }
     else if (cur.grab) { S.drag = cur.grab; A.bonk(); once('grab', '抓牢了。走到哪，拖到哪。'); }
     else if (!cur.drag) { if (holdId !== cur.id) { hold = 0; holdId = cur.id; } hold += dt; if (cur.scr) clawing(dt); if (hold >= (cur.hold || 0)) { eLock = true; hold = 0; cur.fn(); cur = find(); } }
   }
@@ -1158,19 +1430,19 @@ function interact(dt) {
 }
 let gt = 0, clawT = 0;
 /* 坚果袋：整间屋只有这一袋咬得开。收获最大（五颗，将近半个冬天的粮），所以风险也要一路往上走，不能是按住等进度条：
-   1. 塑料袋响得要命。只有她打呼噜那两秒多盖得住，所以是跟着呼噜一口一口咬。一直按着不放，咬不完她就醒了。
+   1. 塑料袋响得要命。只有她呼吸声响着的那两秒多盖得住，所以是跟着呼吸一口一口咬，被子也跟着一起一伏。一直按着不放，咬不完她就醒了。
       （顶天窗是靠跑轮盖声音，那是准备好了再动手；这里靠听，是当场的节奏。）
    2. 破开那一下哗啦一声，醒意猛涨一截：最大的风险就在得手的时候。
    3. 三颗滚出来，正好装满一嘴；还有两颗在袋子里，得再跑一趟，踩着袋子进去拿。
    洞会留到第二晚，咬不完不白咬。破开以后第二天她就夹上了，不能当粮仓。
-   不做当场吃（没有饥饿，吃掉没有取舍），也不做咬塑料会生病（只会让人不敢试）。 */
-const chewable = () => !S.nut.open && !S.nut.clip && P.f < 3 && P.x > -5 && P.x < 9 && Math.abs(P.z - Room.nuts.z) < 11 && -Math.sin(F()) > .3 /* 顶着整条封边都能咬，不用对准正中 */, scent = { kind: 'almond', m: { position: new T.Vector3(15, 1.5, 129) }, zone: 'room', far: 90 };
+   不想跑两趟，一口气全塞进嘴，会卡在自己咬的洞口，见 plugged。不做当场吃（没有饥饿，吃了没用），也不做咬塑料会生病（只会让人不敢试）。 */
+const chewable = () => S.day > 1 && !S.nut.open && !S.nut.clip && P.f < 3 && P.x > -5 && P.x < 9 && Math.abs(P.z - Room.nuts.z) < 11 && -Math.sin(F()) > .3 /* 顶着整条封边都能咬，不用对准正中 */, scent = { kind: 'almond', m: { position: new T.Vector3(15, 1.5, 129) }, zone: 'room', far: 90 };
 function chew(dt) {
   if (own.st === 'sit' && (S.walk.nib = (S.walk.nib || 0) + dt) > 1) return tut('nut'); // 就在她眼皮底下，咬不了几口
   const q = S.nut, hush = under(), k = Math.min(1, dt * 6), z = clamp(P.z, Room.nuts.z - 2.5, Room.nuts.z + 2.5), a = Math.atan2(-(Room.nuts.x + 7 - P.x), -(Room.nuts.z - P.z)); q.p = Math.min(1, q.p + dt / CHEW); Room.nuts.bite(q.p); scent.far = 90 + q.p * 70; noise(hush ? 4 : 46, dt);
   P.x = lerp(P.x, 1.6 + q.p * 1.6, k); P.z = lerp(P.z, z, k); P.by += angle(a - P.by) * k; if (!third()) { P.yaw += angle(a - P.yaw) * k; P.pitch = lerp(P.pitch, -.12, k); } P.stuff = .22;
   if ((gt -= dt) <= 0) { gt = .14; A.nib(hush); if (!calm) P.shake = Math.max(P.shake, hush ? .02 : .09); }
-  if (!hush && S.wake > 24) once('nutLoud', '太响了！她打呼噜那会儿，才盖得住。', 5);
+  if (!hush && S.wake > 24) once('nutLoud', '太响了！跟着她的呼吸声，一口一口咬。', 5);
   if (q.p >= 1) spill();
 }
 function spill() {
@@ -1192,8 +1464,8 @@ function liftLid(dt) {
   liftAt = S.t; const m = S.cover > 0, out = mouth(); S.bite += dt / (S.guard ? 5.6 : 3.2); noise(m ? 3 : S.guard ? 34 : 30, dt); gt -= dt; if (S.guard) once('guard' + S.day, '她在天窗上压了本书。沉多了。', 4.5);
   P.by += angle((out ? 1 : -1) * Math.PI / 2 - P.by) * Math.min(1, dt * 5); if (!third()) { P.yaw = P.by; P.pitch = lerp(P.pitch, out ? -.1 : .5, Math.min(1, dt * 5)); } P.x = lerp(P.x, cx + (out ? 40 : 31.5), dt * 5); P.z = lerp(P.z, cz - 9.5, dt * 5); /* 站到屋脊上，才够得着 */ P.h = lerp(P.h, out ? 2.6 : Math.min(6.4, lidY(33) - P.f - 1.5), Math.min(1, dt * 12)); P.pushing = true;
   if (gt <= 0) { gt = .24; A.creak(m); if (!calm) P.shake = .12; }
-  if (!m && S.wake > 24) once('loud', '太响了，她的呼噜都乱了！跑轮转着的时候，她就听不见。', 5);
-  if (S.bite >= 1) { S.bite = 0; S.gap++; A.snap(); eLock = true; say(S.cheeks > cap() ? '开了条缝，可腮帮子太鼓。再顶开点，或者吐掉一样。' : S.gap === 3 ? '全开了。' : '脑袋能过，身子就能过。', 4.5); }
+  if (!m && S.wake > 24) once('loud', '太响了，她睡得不安稳了！跑轮转着的时候，她就听不见。', 5);
+  if (S.bite >= 1) { S.bite = 0; S.gap++; A.snap(); eLock = true; say(S.cheeks > cap() ? '开了条缝，可腮帮子太鼓。再顶开点，或者硬挤。' : S.gap === 3 ? '全开了。' : '脑袋能过，身子就能过。', 4.5); }
 }
 const angle = a => { while (a > Math.PI) a -= TAU; while (a < -Math.PI) a += TAU; return a; };
 
@@ -1215,7 +1487,7 @@ function startClimb(h) {
 const GRACE = 1.4, HANG = 4.5; // HANG：吊着的时候，脚离边有多远
 function catchable(dx, dz) { const h = climbable(dx, dz, 4.6); return h && h.top - P.f0 <= P.cl + GRACE ? h : null; }
 function startGrab(h) {
-  startClimb(h); const c = S.climb, lo = Math.min(P.f, Math.max(c.top - HANG, ground(P.x, P.z, P.f) + .2)); Object.assign(c, { grab: true, lo, near: Math.max(0, h.d - 2.2), st: 0, dur: .8 + (c.top - lo) * .15 + S.cheeks * .05, ti0: 1.2 }); A.step('wood'); Hamster.bump(4); if (!calm) P.shake = .09;
+  startClimb(h); const c = S.climb, lo = Math.min(P.f, Math.max(c.top - HANG, ground(P.x, P.z, P.f) + .2)); Object.assign(c, { grab: true, lo, near: Math.max(0, h.d - 2.2), st: 0, dur: .8 + (c.top - lo) * .15 + load() * .05, ti0: 1.2 }); A.step('wood'); Hamster.bump(4); if (!calm) P.shake = .09;
 }
 const KICK = [0, .1, .32, .8], TOPK = [.3, .56, .8]; // 蹬一下上去一截，又滑回来一点，第三下才翻得过去：滑回来那一下才读得出“在使劲”
 function grabbing(dt, back) {
@@ -1236,10 +1508,11 @@ function climbing(dt, on) {
 
 // 抓着布或绳子往上爬：多高都行，松手会慢慢滑下来。塞得越满越慢
 function hanging(dt, on, back) {
-  const h = S.hang, beat = calm ? 1 : 1 + .62 * Math.cos(2 * P.hp - .9), /* 一把一把地上：手刚抓牢时拽得最快，伸手去够时几乎不动 */ v = on ? 14 * beat * (1 - S.cheeks * .06) : back ? -20 : h.t < .25 ? 0 : -7; h.t = on ? 0 : h.t + dt; P.f += v * dt; P.hp += v * dt / STRIDE * TAU; h.v = v; h.cl = Math.min(1, (h.cl || 0) + dt * 5); P.speed = 0; P.vy = 0; P.h = lerp(P.h, EYE, Math.min(1, dt * 9)); h.cp = (on ? .62 : back ? -.4 : .25) * hg0(); // 往上爬就抬头看顶，往下滑就低头看地：不然满眼都是布，读不出高度
+  const h = S.hang, beat = calm ? 1 : 1 + .62 * Math.cos(2 * P.hp - .9), /* 一把一把地上：手刚抓牢时拽得最快，伸手去够时几乎不动 */ v = on ? 14 * beat * (1 - load(10) * .06) : back ? -20 : h.t < .25 ? 0 : -7; h.t = on ? 0 : h.t + dt; P.f += v * dt; P.hp += v * dt / STRIDE * TAU; h.v = v; h.cl = Math.min(1, (h.cl || 0) + dt * 5); P.speed = 0; P.vy = 0; P.h = lerp(P.h, EYE, Math.min(1, dt * 9)); h.cp = (on ? .62 : back ? -.4 : .25) * hg0(); // 往上爬就抬头看顶，往下滑就低头看地：不然满眼都是布，读不出高度
   const g = ground(P.x, P.z, P.f); if ((h.s -= Math.abs(v) * dt) < 0) { h.s = 3.4; A.cloth(); if (!calm) P.shake = .04; }
   if (P.f <= g) { P.f = g; if (!on) S.hang = null; }
-  if (on) for (let d = R; d <= R + 3.4; d += .4) { const x = P.x + h.dx * d, z = P.z + h.dz * d, t = Room.peak(x, z, P.f), n = Room.peak(x + h.dx * 2, z + h.dz * 2, P.f); if (t > P.f - .5 && t <= P.f + CL && n <= t + 3.8) { S.hang = null; startClimb({ d, top: t, dx: h.dx, dz: h.dz, tag: h.nar || 1.75 }); break; } } // 快到顶了：翻上去
+  const her = own.st === 'sit' && onBack(); if (on && her && P.f > 26) { const a0 = Math.atan2(-h.dx, -h.dz), da = angle(Math.atan2(P.x - Room.LAP.x, P.z - Room.LAP.z + 5) - a0) * Math.min(1, dt * 1.6), a = a0 + da; h.dx = -Math.sin(a); h.dz = -Math.cos(a); if (third()) P.by += da; else P.yaw += da; } /* 斜着爬上来的，越往上越转向她头顶正中，不然会从头侧面翻过去掉下来 */ if (on && her) for (let i = 0; i < 6 && !Room.soft(P.x + h.dx * (R + .5), P.z + h.dz * (R + .5), P.f, .2) && Room.soft(P.x + h.dx * (R + 7), P.z + h.dz * (R + 7), P.f, .2); i++) { P.x += h.dx * 3 * dt; P.z += h.dz * 3 * dt; } // 她的头发越往上越往里收：贴着往上爬，不是直着升到半空
+  if (on) for (let d = R; d <= R + 3.4; d += .4) { const x = P.x + h.dx * d, z = P.z + h.dz * d, t = Room.peak(x, z, P.f), n = Room.peak(x + h.dx * 2, z + h.dz * 2, P.f); if (t > P.f - .5 && t <= P.f + CL && n <= t + 3.8 && !(her && Room.peak(x + h.dx * 5, z + h.dz * 5, P.f) > t + 7) /* 发梢上的小台阶站不住，接着爬 */) { S.hang = null; startClimb({ d, top: t, dx: h.dx, dz: h.dz, tag: h.nar || 1.75 }); break; } } // 快到顶了：翻上去
   if (S.hang && !Room.soft(P.x + h.dx * 3.2, P.z + h.dz * 3.2, P.f, -3)) S.hang = null; P.y = P.f + P.h;
 }
 const clothNear = () => { for (let i = 0; i < 8; i++) { const x = P.x + Math.cos(i * .785) * 3.3, z = P.z + Math.sin(i * .785) * 3.3; if (Room.soft(x, z, P.f, 1)) return true; } return false; };
@@ -1271,11 +1544,11 @@ function move(dt) {
   if (S.wheel) { // 跑得越久，惯性留下的掩护越长，封顶 13 秒
     // 上来时镜头会转，手里还按着原来那个键：没换方向之前都算在跑，不然一上来就被判成要走
     if (wheelLock && S.wheelT < .1) wheelLock = { x: r, y: f }; else if (wheelLock && (S.wheelT > .5 && !tp || m < .2 || r * wheelLock.x + f * wheelLock.y < .7 * Math.min(1, m))) wheelLock = null;
-    const along = wheelLock || (tp ? vz < .6 * Math.min(1, m) : vx > .5 * Math.min(1, m)), go = !S.wheelOut && m > .2 && along; wheelAway = !along && m > .3 ? wheelAway + dt : 0; wheelIdle = m < .2 ? wheelIdle + dt : 0; if (go) { S.cover = Math.max(S.cover - dt, Math.min(13 + 5 * S.rev, S.cover + dt * (run ? 4.4 : 3.2))); if (S.cover >= 13) S.rev = Math.min(1, S.rev + dt / (run ? 2 : 3.6)); /* 满了还跑：越转越急 */ P.step += dt * 15 * (1 + S.rev * .6); P.speed = 44 + 18 * S.rev; if (S.rev > .3) { once('rev', '越转越快了……腿快跟不上了。', 3); if (!calm) P.shake = Math.max(P.shake, .03 + S.rev * .07); } } else { S.cover = Math.max(0, S.cover - dt); P.speed = 0; }
+    const along = wheelLock || (tp ? vz < .6 * Math.min(1, m) : vx > .5 * Math.min(1, m)), go = !S.wheelOut && m > .2 && along; wheelAway = !along && m > .3 ? wheelAway + dt : 0; wheelIdle = m < .2 ? wheelIdle + dt : 0; if (go) { S.cover = Math.max(S.cover - dt, Math.min(13 + 5 * S.rev, S.cover + dt * (run ? 4.4 : 3.2))); if (S.cover >= 13) S.rev = Math.min(1, S.rev + dt / (run ? 2 : 3.6)); /* 满了还跑：越转越急 */ if (S.rev >= 1 && tight()) hotter(dt, run); P.step += dt * 15 * (1 + S.rev * .6 + S.hot * .5); P.speed = 44 + 18 * S.rev + 16 * S.hot; if (S.rev > .3) { once('rev', '越转越快了……腿快跟不上了。', 3); if (!calm) P.shake = Math.max(P.shake, .03 + S.rev * .07 + S.hot * .12); } } else { S.cover = Math.max(0, S.cover - dt); P.speed = 0; }
     // 上去和下来都用零点几秒转过去，不硬切：现在是走着走着就上去的，画面突然一甩会懵。转完鼠标就归玩家
     const out = S.wheelOut > 0, k = Math.min(1, dt * 10), face = out ? Math.PI : -Math.PI / 2; S.wheelT += dt; if (out) { S.wheelOut += dt; P.speed = 0; }
     P.x = lerp(P.x, cx - 30, k); P.z = lerp(P.z, cz - (out ? 4.5 : 13), k); if (out || S.wheelT < .5) { P.by += angle((out && !tp && !S.wheelTurn ? P.yaw : face) - P.by) * k; if (!tp) { if (!out || S.wheelTurn) P.yaw += angle(face - P.yaw) * k; } else if (!out) P.yaw += angle(.35 - P.yaw) * k; P.pitch = lerp(P.pitch, tp ? P.pitch : 0, k); } else if (!tp) P.by = face;
-    P.wa = lerp(P.wa, calm || !go ? 0 : .34 * ez((S.rev - .3) / .7), Math.min(1, dt * 6)); if (S.rev >= 1 && go) return fling(); // 跟不上轮子，身子一点点被带到后面去
+    P.wa = lerp(P.wa, calm || !go ? 0 : .34 * ez((S.rev - .3) / .7) + S.hot * (.45 + .4 * Math.sin(S.t * 5.5)), Math.min(1, dt * 6)); if (S.rev >= 1 && go) { if (!tight()) { S.flung++; return fling(); } if (S.hot >= 1) return splat(); } // 跟不上轮子，身子一点点被带到后面去
     P.f = B; P.y = B + (out ? lerp(1.6, 0, clamp(S.wheelOut / .3, 0, 1)) : lerp(0, 1.6, clamp(S.wheelT / .3, 0, 1))) + P.h + (calm ? 0 : Math.sin(P.step * 2) * .16 * (go && !out ? 1 : 0));
     if (S.wheelOut > .4) { S.wheel = false; S.wheelOut = 0; P.z = cz - 4.5; } else if (wheelAway > .1) offWheel(false); else if (wheelIdle > 1.1) offWheel(Math.abs(angle(P.yaw + Math.PI / 2)) < .9); return; // 自己歇下来的才帮忙转身朝外；按着方向下来的不动镜头
   }
@@ -1283,18 +1556,18 @@ function move(dt) {
   if (S.roll > 0) { // 动作本身在 hamster.js 的 bathe；这里管挪到沙盆中间、扬沙、压出窝
     const b = Hamster.BATH - S.roll, k = Math.min(1, dt * 4); S.roll -= dt; P.speed = 0; P.h = lerp(P.h, S.roll > .3 ? 2 : EYE, Math.min(1, dt * 9)); P.y = P.f + P.h; P.x = lerp(P.x, clamp(P.x, cx - 37, cx - 27), k); P.z = lerp(P.z, clamp(P.z, cz + 14, cz + 16), k); P.by += angle((Math.sin(P.by) < 0 ? -1 : 1) * Math.PI / 2 - P.by) * k; if (b < .5) World.sandPress(P.x - cx, P.z - cz, .02); else if (b < 2.4) World.sandPress(P.x - cx, P.z - cz, .05);
     if ((sandT -= dt) < 0) { const hit = [.8, 1.4, 2.62, 3.2].some(h => Math.abs(b - h) < .07); sandT = b < .5 ? .09 : hit ? .05 : .16; puff(P.x + rnd(-2, 2), P.f + .7, P.z + rnd(-2, 2), hit ? 6 : 2, World.M.sand, hit ? 12 : 7); if (b < .5 || hit) A.dig(); else A.cloth(); } return; } if (S.sip) return sipping(dt, m, vx); reach(dt);
-  const cage = S.zone === 'cage', slow = (1 - S.cheeks * .045) * (1 - .4 * ez(((P.hill || 0) - .4) / .5)) /* 上陡坡是一步一步爬的 */, dash = run && m > .3 && !S.lay && !rear && !S.drag ? (P.rt = (P.rt || 0) + dt) : (P.rt = 0), v0 = (S.lay ? 4.5 : rear ? 8 : run ? RUN * (1 + .3 * Math.exp(-dash / .16)) : WALK) * slow * Math.min(1, m), v = P.air ? Math.min(v0, 50) /* 跳得多远不跟着变，不然原来要垫脚的地方一跳就过去了 */ : v0, hd = tp ? m > .05 ? Math.atan2(-vx, -vz) : P.by : P.yaw, s = Math.sin(hd), c = Math.cos(hd), ox = P.x, oz = P.z;
+  const cage = S.zone === 'cage', slow = (1 - load() * .045) * (1 - .4 * ez(((P.hill || 0) - .4) / .5)) /* 上陡坡是一步一步爬的 */, dash = run && m > .3 && !S.lay && !rear && !S.drag ? (P.rt = (P.rt || 0) + dt) : (P.rt = 0), v0 = (S.lay ? 4.5 : rear ? 8 : run ? RUN * (1 + .3 * Math.exp(-dash / .16)) : WALK) * slow * Math.min(1, m), v = P.air ? Math.min(v0, 50) /* 跳得多远不跟着变，不然原来要垫脚的地方一跳就过去了 */ : v0, hd = tp ? m > .05 ? Math.atan2(-vx, -vz) : P.by : P.yaw, s = Math.sin(hd), c = Math.cos(hd), ox = P.x, oz = P.z;
   if (dash && dash <= dt && !P.vy) Hamster.bump(3); const digs = P.dig > .3; let blocked = null; if (tp) f = Math.min(1, m); // 从这里往下，f 都是“往身体前方使多大劲”
   S.ahead = !S.drag && P.vy > -25 ? climbable(-s, -c, 4.6) : null; if (P.air && S.ahead && S.ahead.top - P.f0 > P.cl) S.ahead = null; S.cloth = !cage && (!P.vy || P.air) && !S.ahead && !!(Room.soft(P.x - s * 3.4, P.z - c * 3.4, P.f) || Room.soft(P.x - s * 2.6, P.z - c * 2.6, P.f)); hangT = S.cloth && (f > .3 || up) ? hangT + dt : Math.max(0, hangT - dt * .6);
   const mm = Math.max(.01, Math.min(1, m)), into2 = !cage && m > .3 && !digs && !P.air && denIn(vx / mm, vz / mm); if (into2) { S.ahead = S.cloth = null; hangT = climbT = 0; if ((denT += dt) > .1) { denT = 0; return enterDen(into2.d, into2.i); } } else denT = 0;
   if (cage && !digs && walkInto(dt, vx / mm, vz / mm, m)) return;
   // 跳得多高：刚好一级矮台阶。更高的还是得爬，不然垫脚、找布就都没意义了。腮帮子越满越跳不动
-  const hop = 43 * (1 - S.cheeks * .055), low = S.ahead && S.ahead.top - P.f < hop * hop / 400 - .5; if ((press && (m > .05 || low) || free && P.spT < .24 && !P.hopped) && !S.cloth && (!S.ahead || low)) P.buf = .14;
+  const hop = 43 * (1 - load(9) * .055), low = S.ahead && S.ahead.top - P.f < hop * hop / 400 - .5; if ((press && (m > .05 || low) || free && P.spT < .24 && !P.hopped) && !S.cloth && (!S.ahead || low)) P.buf = .14;
   if (P.buf > 0 && !P.vy && P.f - ground(P.x, P.z, P.f) < 1.2 && !S.drag && !S.lay && !digs && !inNest() && !(!cage && Room.wall(P.x, P.z, P.f + 2.6)) && !(S.gap > 0 && (atLid() || mouth()))) { P.buf = 0; P.f0 = P.f; P.hopped = P.air = true; P.vy = hop; P.top = P.f; P.lunge = low && m < .05 ? 1 : 0; climbT = 0; A.hop(); Hamster.bump(-5); }
   if (P.air && P.vy < 8 && P.vy > -60 && !digs && !S.drag && (m > .05 ? f > .3 : P.lunge)) { const h = catchable(-s, -c); if (h) return startGrab(h); }
   if (P.air && P.lunge && m < .05) { P.x -= s * 17 * dt; P.z -= c * 17 * dt; } // 站着对准台阶按空格，会往前蹦上去
   if (hangT > .18) { hangT = 0; P.air = false; S.hang = { dx: -s, dz: -c, t: 0, s: 0 }; once('hang', '布和绳子，爪子勾得住。多高都能爬。', 4.5); return; } climbT = S.ahead && f > .3 && S.ahead.d < 3.4 ? climbT + dt : Math.max(0, climbT - dt * .6); if (S.ahead && !digs && !P.air && (up || climbT > .3 && f > .3)) return startClimb(S.ahead); // 空格也能爬：很多人看到台阶会先按空格
-  if (S.drag) dragging(vx, vz, dt); else { const f1 = P.f, go = m > .05 && !digs, n = go ? Math.max(1, Math.ceil(v * dt / 1.6)) : 1; if (P.air) P.f = Math.min(P.f, P.f0 + 2.6); for (let i = 0; i < n; i++) { if (go) { const u = v * dt / n * (cage ? 1 : clamp(1.2 - (P.up || 0) * .5, .3, 1)); /* 踩上衣服、裤腿这种软坎：身子先上去再往前，不然脸会从布里穿过去 */ P.x += vx * u; P.z += vz * u; } blocked = collide() || blocked; } /* 卡顿时一帧能跑出去四厘米，分几小步走，不然会穿过薄的东西 */ P.f = f1;
+  if (S.drag) dragging(vx, vz, dt); else { const f1 = P.f, go = m > .05 && !digs, n = go ? Math.max(1, Math.ceil(v * dt / 1.6)) : 1; if (P.air) P.f = Math.min(P.f, P.f0 + 2.6); for (let i = 0; i < n; i++) { if (go) { const u = v * dt / n * (cage ? 1 : clamp(1.2 - (P.up || 0) * .5, .3, 1)); /* 踩上衣服、裤腿这种软坎：身子先上去再往前，不然脸会从布里穿过去 */ P.x += vx * u; P.z += vz * u; } blocked = collide() || blocked; } /* 卡顿时一帧能跑出去四厘米，分几小步走，不然会穿过薄的东西 */ P.f = f1; if (!cage) plugged(ox);
     if (m < .05) wheelHold = false; const toWheel = cage && !wheelHold && !P.vy && !digs && !S.lay && m > .3 && P.f < B + 5 && Math.abs(P.x - cx + 30) < 8 && P.z - cz > -8 && P.z - cz < -7.8 + R + .8 && vz < -(tp ? .55 : .8) * Math.min(1, m) && (tp || f > .3 && c > .8); wheelIn = toWheel ? wheelIn + dt : 0; if (wheelIn > .12) return onWheel(); } // 跳只够翻上一级矮台阶：不能把跳的高度和爬的高度加在一起
   const tall = cage && blocked && blocked < 60 && blocked > P.f + P.cl && f > .3 && !S.drag && !inNest() && ground(P.x - s * 3.4, P.z - c * 3.4, 99) > P.f + P.cl; clawT -= dt; P.scr = lerp(P.scr, tall || clawT > 0 ? 1 : 0, Math.min(1, dt * 8));
   if (tall) { if ((shortT -= dt) < 0) { shortT = 9; say(P.f > B + 2 ? '还差一截。再垫高一点。' : '太高了，一次只爬得上矮的。'); } if ((scrT -= dt) < 0) { scrT = .16; A.dig(); } } else shortT = Math.min(shortT, 3);
@@ -1313,7 +1586,7 @@ function move(dt) {
   if (!cage && real > 3 && !air && S.phase === 'night') {
     if (surf === 'foil') { noise(run ? 130 : 46, dt); once('chips', '哗啦——！轻点！'); }
     else if (surf === 'keys') { noise(run ? 122 : 65, dt); if (S.buzzK !== S.day) { S.buzzK = S.day; Room.screen(true); setTimeout(() => Room.screen(false), 9000); once('keys', '踩到键盘了！屏幕亮了！'); } }
-    else if (surf === 'wood') { if (real > LOUD) { noise(32, dt); /* 吵多少按跑过的路算，和以前一样：跑得快，一秒里就响得多 */ if (S.wake > 24) once('run', '木头太响，她的呼噜都乱了。慢慢走，或者走地毯和衣服。', 5); } else if (S.cheeks > 3) noise(3 + S.cheeks * .6, dt); }
+    else if (surf === 'wood') { if (real > LOUD) { noise(32, dt); /* 吵多少按跑过的路算，和以前一样：跑得快，一秒里就响得多 */ if (S.wake > 24) once('run', '木头太响，她睡得不安稳了。慢慢走，或者走地毯和衣服。', 5); } else if (S.cheeks > 3) noise(3 + S.cheeks * .6, dt); } else if (S.cheeks > MAXC) noise(1.5 + (S.cheeks - MAXC) * .5, dt); /* 脸拖在地上，毯子上也有声音了 */
     else if (surf === 'rug' || surf === 'cloth') once('rug', '软的。跑起来也没声音。');
     if (P.x > 72 && P.z < 39 && P.f < 10) once('under', '床底下。谁也看不见我。');
   }
@@ -1323,11 +1596,18 @@ function move(dt) {
 
   // 钻天窗：开了缝，往外走就会往外挤；按空格也行，不用对方向
   const slip = S.phase === 'night' || own.st === 'away' || own.st === 'nosy', leap = press && slip && S.gap > 0; if (leap && atLid()) push = 9; if (leap && mouth()) pushIn = 9; const toOut = atLid() && slip && S.gap > 0 && vx > .4 && m > .5 && P.x > cx + 29; push = toOut || push > 8 ? push + dt : 0;
-  if (push > .3) { push = -.9; if (S.cheeks > cap()) stuck(); else { S.squeeze = { t: 0, x: P.x, z: P.z }; A.squeeze(); } }
+  if (push > .3) { push = -.9; if (S.cheeks > cap()) wedge(); else { S.squeeze = { t: 0, x: P.x, z: P.z }; A.squeeze(); } }
   const toIn = slip && mouth() && S.gap > 0 && vx < -.4 && m > .5 && P.x < cx + 41; pushIn = toIn || pushIn > 8 ? pushIn + dt : 0; // 回家也一样：往缝里走就会挤进去
-  if (pushIn > .25) { pushIn = -.9; if (S.cheeks > cap()) stuck(); else { S.squeeze = { t: 0, x: P.x, z: P.z, in: true }; A.squeeze(); } }
+  if (pushIn > .25) { pushIn = -.9; if (S.cheeks > cap()) wedge(true); else { S.squeeze = { t: 0, x: P.x, z: P.z, in: true }; A.squeeze(); } }
+  if (S.jam && ((S.jam.t += dt) > 1.6 || !(atLid() || mouth()))) { S.jam.p -= dt * .25; if (S.jam.p <= 0 || !(atLid() || mouth())) S.jam = null; } // 歇着就慢慢滑回来，走开就算了
 }
-function stuck() { A.squeeze(); say(S.gap < 3 ? '腮帮子卡住了。把天窗再顶开点，或者吐一样。' : '卡住了。得吐一样。', 4); P.shake = .5; $('squeeze').animate([{ opacity: 0 }, { opacity: .8 }, { opacity: 0 }], 600); }
+/* 脸比天窗大：不拦着，自己硬挤。每按一下空格（或往里拱一下）进去一点，超出多少就要多挤几下，每下都咯吱响。
+   以前是“卡住了，吐一样”，等于一道墙；现在是一笔账：吐掉一样，还是赌她听不见。歇一口气她的呼吸会稳回来，可脸也会慢慢滑回来。 */
+function wedge(back) {
+  const n = 1 + S.cheeks - cap(), j = S.jam ||= { p: 0, k: 0, t: 0 }; j.p += 1 / n; j.t = 0; j.k++; noise(40, .1); Hamster.bump(j.k % 2 ? 4.5 : 3); if (!calm) P.shake = Math.max(P.shake, .3); A.squeeze(); $('squeeze').animate([{ opacity: 0 }, { opacity: .8 }, { opacity: 0 }], 380);
+  if (j.p < .999) { if (j.k === 1 && !once('jam', '脸卡住了！……使劲！', 3)) say('又卡住了。使劲！', 2); return; }
+  S.jam = null; S.squeeze = { t: .12, x: P.x, z: P.z, in: back }; A.pop(); Hamster.bump(7); if (n > 5) found('jam'); say('啵。', 1.6);
+}
 function land(h, hop) { Hamster.bump(clamp(h * .55, 1.5, 9)); if (hop && h < 9) { const w = S.zone === 'cage' ? 'bed' : Room.surface(P.x, P.z, P.f) || (onRug() ? 'rug' : 'wood'); A.step(w); if (w === 'bed') puff(P.x, P.f + .5, P.z, 3, World.M.curl, 6); else if (S.phase === 'night' && own.st === 'sleep' && !(S.boom > 0) /* 雷声盖得住跑步声，也该盖得住落地声 */ && ['wood', 'foil', 'keys', 'plate'].includes(w)) { S.wake = Math.min(100, S.wake + (w === 'wood' ? 7 : 22) * nearK()); if (S.wake >= 100) rouse(); } } // 硬地上蹦，落地那一下她听得见 // 从笼顶跳到备用垫料袋上是软的，直接跳到地板上是一声闷响
   if (h < 5) return; if (S.zone === 'cage') return A.soft(); const w = Room.surface(P.x, P.z, P.f), soft = w === 'cloth' || (!w && onRug() && h < 12);
   const rug = !w && onRug(); if (soft) { A.soft(); if (!calm) P.shake = .1; if (h > 12) once('bag', '软的。没出声。'); }
@@ -1353,7 +1633,7 @@ function dazing(dt) {
 // 照真的掉下去算一遍：边上有布能勾住就会滑下去，底下是软的也没事，这两种都不提醒。每 .12 秒算一次就够
 let cliffT = 0, cliffA = false;
 function cliff() {
-  if (S.zone !== 'room' || P.vy || P.f <= HIGH || own.st === 'home' || own.st === 'grab') return null; if (Math.abs(S.t - cliffT) > .12) { cliffT = S.t; cliffA = falls(); } return cliffA ? { id: 'cliff', label: '太高了，会摔懵', off: true } : null;
+  if (S.zone !== 'room' || P.vy || P.f <= HIGH || own.st === 'home' || own.st === 'grab' || own.st === 'shell') return null; if (Math.abs(S.t - cliffT) > .12) { cliffT = S.t; cliffA = falls(); } return cliffA ? { id: 'cliff', label: '太高了，会摔懵', off: true } : null;
 }
 function falls() {
   const s = -Math.sin(F()), c = -Math.cos(F()), go = (P.rt ? RUN : WALK) * .04; /* 一步 .04 秒走多远，和 move 用同一个速度 */ let x = P.x, z = P.z, y = P.f, d = 0;
@@ -1378,14 +1658,14 @@ function update(dt) {
   { const g = P.gk > .35 || !!S.gv || ['ride', 'sniff', 'home'].includes(own.st); if (g !== own.gaze && (g || sayT <= 0)) { own.gaze = g; document.body.classList.toggle('gaze', g); } const cut = S.mode === 'play' && (['ride', 'sniff', 'home', 'fetch'].includes(own.st) && own.t > .6 || own.st === 'grab'); const hug = !third() && S.mode === 'play' && !!own.f.hf?.eyes; if (hug !== !!own.hug) { own.hug = hug; document.body.classList.toggle('hug', hug); } if (cut !== !!own.cut) { own.cut = cut; document.body.classList.toggle('cut', cut); } /* 被捧着、被抓着时什么也按不了：按键和时间先收起来，画面留给她和仓鼠 */ } /* 竖屏上抬头看她的时候，字挪到上面去，别盖住她的脸；一句话没说完不挪回来 */
   S.t += dt; if (sayT > 0 && (sayT -= dt) <= 0) $('thought').classList.remove('on');
   for (const d of dust) if (d.l > 0) { d.l -= dt; d.v.y -= 40 * dt; d.m.position.addScaledVector(d.v, dt); d.m.rotation.x += dt * 9; if (d.l <= 0) d.m.visible = false; }
-  Room.nuts.tick(dt); if (!S.last && S.zone === 'room' && S.mode === 'play' && S.phase === 'night' && sayT <= 0 && P.f < 3 && Math.hypot(P.x - Room.nuts.x, P.z - Room.nuts.z) < 13) { if (S.nut.clip) once('nutClip', '夹上了。……她知道是我。', 5); else if (!S.nut.open) once('nut', '坚果！就隔着一层塑料。', 4.5); }
+  packing(); Room.nuts.tick(dt); if (!S.last && S.zone === 'room' && S.mode === 'play' && S.phase === 'night' && sayT <= 0 && P.f < 3 && Math.hypot(P.x - Room.nuts.x, P.z - Room.nuts.z) < 13) { if (S.day < 2); else if (S.nut.clip) once('nutClip', '夹上了。……她知道是我。', 5); else if (!S.nut.open) once('nut', '坚果！就隔着一层塑料。', 4.5); }
   for (const s of seeds) { if (s.wait > 0) s.wait -= dt; if (s.m.glow) { const q = s.m.position, n = clamp(1.25 - Math.hypot(q.x - P.x, q.z - P.z, (q.y - P.y) * .8) / 45, 0, 1); s.m.glow.material.opacity = n * (S.phase === 'night' ? .3 : .1) * (1 + Math.sin(S.t * 2.4 + q.x) * .25); } if (s.bury) continue; if (s.grow) { const q = s.m.position, dx = q.x - P.x, dz = q.z - P.z, d = Math.hypot(dx, dz) || 1, a = S.zone === 'cage' ? clamp(1.35 - d / 4.6, 0, 1) * .75 : 0; s.a = lerp(s.a || 0, a, Math.min(1, dt * 9)); s.m.rotation.set(dz / d * s.a, s.ry, -dx / d * s.a + (calm ? 0 : Math.sin(S.t * 1.7 + q.x) * .025)); if (d < 15 && S.mode === 'play' && (found('sprout'), 1)) once('sprout', '湿木屑里冒了棵苗。……是我忘了吃的那颗瓜子。', 5); } const p = s.m.position, g = floorAt(s); if (p.y > g + .05) { s.vy -= 90 * dt; p.y += s.vy * dt; p.x += s.vx * dt; p.z += s.vz * dt; if (p.y <= g) { p.y = g; s.vy = s.vx = s.vz = 0; if (S.mode === 'play' && !s.quiet) A.step('bed'); s.quiet = false; } } else p.y = g; }
   lidA = lerp(lidA, own.st === 'grab' && S.zone === 'cage' ? 9 : S.squeeze ? Math.max(S.gap, 1 + .75 * Math.sin(clamp(S.squeeze.t, 0, 1) * Math.PI)) /* 钻的时候是拿背顶着门过去的 */ : S.gap + S.bite, Math.min(1, dt * 9)); if (own.st !== 'visit') lid.rotation.z = lidAng(lidA);
-  const w = Math.min(1, S.cover / 2.5) * (S.cover > 0 ? 1 : 0); const rv = w * 4.2 * (1 + S.rev * 1.2) * dt; if (!S.fling && !(S.wheel && P.speed > 1)) S.rev = Math.max(0, S.rev - dt * .14); World.spinG.rotation.z -= rv; rungA += rv; if (rungA > .5) { rungA = 0; const v = S.zone === 'cage' ? 1 : .35; const far = S.zone === 'room', wave = far && S.t - wheelT > 1.5; if (wave) wheelT = S.t; hear('wheel', wave ? .4 : 0, () => { A.rung(v); if (Math.random() < .55 + S.rev * .45) A.squeak(v, S.rev); }); }
+  const w = Math.min(1, S.cover / 2.5) * (S.cover > 0 ? 1 : 0); const rv = w * 4.2 * (1 + S.rev * 1.2 + S.hot * .8) * dt; if (!S.fling && !(S.wheel && P.speed > 1)) S.rev = Math.max(0, S.rev - dt * .14); if (!(S.wheel && P.speed > 1 && S.rev >= 1) && S.hot && !(S.hot = Math.max(0, S.hot - dt * .5))) S.hotN = 0; rock(); World.spinG.rotation.z -= rv; rungA += rv; if (rungA > .5) { rungA = 0; const v = S.zone === 'cage' ? 1 : .35; const far = S.zone === 'room', wave = far && S.t - wheelT > 1.5; if (wave) wheelT = S.t; hear('wheel', wave ? .4 : 0, () => { A.rung(v); if (Math.random() < .55 + S.rev * .45) A.squeak(v, S.rev); }); }
   if (S.mode === 'play') {
-    if (own.st !== 'grab') { if (S.squeeze) squeezing(dt); else if (own.st === 'sniff' || own.st === 'ride' || own.st === 'fetch' || own.st === 'peer' || own.st === 'home' || own.st === 'swap' && own.t > 2.4) { P.speed = 0; } else { if (own.pat && !own.gave || S.gv && S.gv.t < .8) { P.speed = 0; } else if (S.fling) flinging(dt); else if (S.daze) dazing(dt); else if (S.stuff) stuffing(dt); else move(dt); } }
+    if (own.st !== 'grab' && own.st !== 'shell') { if (S.squeeze) squeezing(dt); else if (own.st === 'sniff' || own.st === 'ride' || own.st === 'fetch' || own.st === 'peer' || own.st === 'home' || own.st === 'swap' && own.t > 2.4) { P.speed = 0; } else { if (own.pat && !own.gave || S.gv && S.gv.t < .8) { P.speed = 0; } else if (S.fling) flinging(dt); else if (S.daze) dazing(dt); else if (S.stuff) stuffing(dt); else move(dt); } }
     if (S.mode !== 'play') return;
-    S.hid = S.zone === 'room' && !S.den && shaded(); owner(dt); if (S.mode !== 'play') return; interact(dt); feel(dt);
+    S.hid = S.zone === 'room' && !S.den && shaded(); owner(dt); if (S.mode !== 'play') return; interact(dt); loose(dt); watched(dt); groupNews(); Shell.tick(dt); feel(dt);
     if (S.phase === 'day') {
       S.morn ??= ITEMS.map(t => [t.x, t.z]); S.fuss = Math.max(0, S.fuss - dt * 4);
       if (own.st === 'away') {
@@ -1403,7 +1683,7 @@ function update(dt) {
       if (inPail()) { if (!S.pailT) say(S.seen.has('pail') ? '……又是这个桶。' : '滑进来了。……壁好滑，爬不上去。', 4.5); S.seen.add('pail'); found('pail'); S.pailT += dt; } else S.pailT = 0;
       S.visitedDay = false; S.night += dt; if (own.st === 'sleep') doze(dt);
       if ((amb -= dt) < 0) { amb = rnd(1.2, 2.6); hear('win', 0, A.cricket); }
-      weather(dt); if (S.zone === 'room' && own.st === 'sleep' && !S.squeeze && (S.buzz -= dt) <= 0) { S.buzz = 60; if (S.ev === 'pee' && !S.peed) { S.peed = true; S.outNs = 0; rouse(false, true); } else rouse(true); }
+      weather(dt); if (S.zone === 'room' && own.st === 'sleep' && !S.squeeze && (S.buzz -= dt) <= 0) { S.buzz = 60; if ((S.ev === 'pee' || S.both) && !S.peed) { S.peed = true; S.outNs = 0; rouse(false, true); } else rouse(true); }
       if (S.zone === 'cage' && own.st === 'sleep' && !S.trips && !S.seen.has('roof')) stuckHint(dt);
       if (S.gifts.length && P.f > 44 && sayT <= 0 && Math.hypot(P.x - 41.5, P.z + 127) < 13) S.gifts.length > 2 ? once('row3', '都摆在这儿。……她一颗也没吃。', 5.5) : once('row1', '我给她的那颗。……她没吃。', 5);
       if (S.last) { if (S.zone === 'room') nearDoor(); if (S.night >= NIGHT && own.st !== 'home') return full('dawn'); if (S.night > NIGHT - 45) once('lateL', '天快亮了。', 5); }
@@ -1414,8 +1694,9 @@ function update(dt) {
 }
 /* 第一晚就要搭台阶，这是全游戏最难想到的一步，卡住的人会直接关掉。
    一开始不说破，让人自己试；过一会儿还没上去，才由它自己嘀咕一句，一句比一句具体。上过一次屋顶就再也不出现。 */
+const STUCK1 = [[40, '木桩和拱门挨在一起。……还差一级。'], [85, '花盆拖到拱门和木屋中间，就能一级一级爬上去。'], [140, '天窗就在木屋屋顶上面。爬上去，往上顶。']];
 const STUCK = [[40, '木桩、拱门、花盆、木屋……一个比一个高。'], [85, '花盆拖到木屋边上，拱门挨着花盆，木桩挨着拱门。一级一级爬。'], [140, '天窗就在木屋屋顶上面。爬上去，往上顶。']];
-function stuckHint(dt) { S.stuck += dt; if (sayT > 0 || S.drag) return; for (const [t, l] of STUCK) if (S.stuck > t && !S.seen.has('stuck' + t + S.day)) { S.seen.add('stuck' + t + S.day); if (t === 40 && built()) continue; return say(l, 5.5); } }
+function stuckHint(dt) { S.stuck += dt; if (sayT > 0 || S.drag) return; for (const [t, l] of S.day < 4 ? STUCK1 : STUCK) if (S.stuck > t && !S.seen.has('stuck' + t + S.day)) { S.seen.add('stuck' + t + S.day); if (t === 40 && built()) continue; return say(l, 5.5); } }
 // 压力：不给数字。心跳、呼吸、视野变窄，都是你自己的感觉
 // 仓鼠的心一秒跳五六下，听起来不是咚、咚，是一串很轻的突突突。
 // 屏幕边缘的暗角不跟着一下一下闪：这个频率的闪烁会让人不舒服，所以只让它慢慢起伏
@@ -1433,7 +1714,7 @@ let eyeO = 0, breath = 0;
 function drawEye(dt) { // 只在她醒着时睁开。睡着时藏起来，睡得多沉要自己听（doze）
   const up = own.st !== 'sleep', o = eyeO = lerp(eyeO, up ? 1 : 0, Math.min(1, dt * 8)), y = lerp(24, 1, o), d = `M4 14Q24 ${y} 44 14Q24 27 4 14Z`; $('watch').classList.toggle('on', up);
   $('eclip').setAttribute('d', d); $('ewhite').setAttribute('d', d); $('elid').setAttribute('d', `M4 14Q24 ${y} 44 14M4 14Q24 27 44 14`);
-  if (up) { const safe = S.zone === 'room' && own.st !== 'grab' && !own.out && (hidden() ? '照不到你' : blob() ? '像一团毛' : ''), l = tr(own.out ? '出去了' : safe || '醒了'), c = safe || own.out ? '#9fe0ca' : '#ff7d61'; $('elid').setAttribute('stroke', c); if ($('mood').textContent !== l) $('mood').textContent = l; $('mood').style.color = c; }
+  if (up) { const safe = S.zone === 'room' && own.st !== 'grab' && own.st !== 'shell' && !own.out && (hidden() ? '照不到你' : blob() ? '像一团毛' : ''), l = tr(own.out ? '出去了' : safe || '醒了'), c = safe || own.out ? '#9fe0ca' : '#ff7d61'; $('elid').setAttribute('stroke', c); if ($('mood').textContent !== l) $('mood').textContent = l; $('mood').style.color = c; }
   $('spin').style.opacity = clamp(S.cover / 3, 0, 1); $('spinG').style.stroke = S.rev > .3 && (S.wheel || S.fling) ? '#ffb37a' : ''; $('spinG').setAttribute('transform', `rotate(${World.spinG.rotation.z * -57.3 % 360} 17 17)`);
 }
 // 第三人称镜头：跟在身后绕着它转。挡在中间的东西变网点（world.js），只有镜头自己要钻进实心东西里时才往前收
@@ -1447,13 +1728,14 @@ function orbit(dt, k, sh) {
   const gk = P.gk || 0; // 抬头看她（见 lookUp）：镜头绕到仓鼠另一边、放低、仰起来
   const sk = P.sk = lerp(P.sk || 0, own.f.hf ? 1 : 0, Math.min(1, dt * 2)); // 吸一口的时候：镜头平视、退到两张脸都在画面里
   const rk = P.rk = lerp(P.rk || 0, S.zone === 'cage' && P.f > ROOF - 1 && P.f < TOPY - 4 && P.lift < 1 ? 1 : 0, Math.min(1, dt * 5)); // 站在屋顶上，头顶就是笼顶：镜头放平，不然会顶到网，被挤得贴在毛上
-  const held = own.st === 'sniff' || own.st === 'ride' || own.st === 'home' || own.st === 'fetch' || own.st === 'sit' && own.t < 1, ride = own.st === 'ride' && own.t > 1.5 || own.st === 'sniff' && own.t > .7, cage = S.zone === 'cage' && !ride, want = (1 + .5 * tk) * lerp(lerp(lerp((innerWidth > innerHeight ? 16.5 : 21) * (held ? 2.05 : own.st === 'grab' && !own.f.in ? 1.45 : 1) * (1 + .75 * P.fw), 27, pk), innerWidth > innerHeight ? 60 : 72, pe), innerWidth > innerHeight ? 71 : 80, hk) * (1 + .15 * gk) * lerp(1, own.st === 'home' ? .6 : 1.12, sk) * (1 - .22 * (P.sn = lerp(P.sn || 0, own.f.hf ? own.f.hf.near || 0 : 0, Math.min(1, dt * 2.4)))), // sn：鼻子贴上来以后镜头推近，看得见它埋在毛里 // 在手上拉高拉远些，手、袖子和房间都看得见
+  const held = own.st === 'sniff' || own.st === 'ride' || own.st === 'home' || own.st === 'fetch' || own.st === 'sit' && own.t < 1, ride = own.st === 'ride' && own.t > 1.5 || own.st === 'sniff' && own.t > .7, cage = S.zone === 'cage' && !ride, want = (1 + .5 * tk) * (1 - .2 * (P.sk2 || 0)) * lerp(lerp(lerp((innerWidth > innerHeight ? 16.5 : 21) * (held ? 2.05 : own.st === 'shell' ? 1.9 : own.st === 'grab' && !own.f.in ? 1.45 : 1) * (1 + .75 * P.fw), 27, pk), innerWidth > innerHeight ? 60 : 72, pe), innerWidth > innerHeight ? 71 : 80, hk) * (1 + .15 * gk) * lerp(1, own.st === 'home' ? .6 : 1.12, sk) * (1 - .22 * (P.sn = lerp(P.sn || 0, own.f.hf ? own.f.hf.near || 0 : 0, Math.min(1, dt * 2.4)))), // sn：鼻子贴上来以后镜头推近，看得见它埋在毛里 // 在手上拉高拉远些，手、袖子和房间都看得见
      yaw = P.yaw, y0 = lerp(P.py, Math.min(P.py, ROOF + 3.9), rk) + 3.1 + 7 * P.fw, el0 = lerp(1, .8, tk) * lerp(lerp(lerp(clamp((held ? .68 : .47) - P.pitch * .95, .03, 1.32), clamp(1.14 - P.pitch * .3, .95, 1.3), pk), .74, pe), .06 + .2 * P.sn /* 高一点，越过她的拇指看得见你 */, Math.max(hk, gk, sk)) /* 从头顶上方看过去：再低，身体会挡住正前方的脚印 */, el = lerp(el0, Math.min(el0, Math.asin(clamp((TOPY - 2.5 - y0) / want, -.2, 1))), rk), cy = Math.sin(el), ch = Math.cos(el), sx = Math.sin(yaw), sz = Math.cos(yaw), at = d => [P.x + sx * ch * d, y0 + cy * d, P.z + sz * ch * d];
   const petted = own.st === 'visit' && own.pat && !own.gave, wt = petted ? want * 1.5 / (1 + .5 * tk) : want; let d = want; const bad = ([x, y, z]) => Math.abs(x) > 185 || Math.abs(z) > 155 || petted && (z > cz + 23 || Math.abs(x - cx) > 46) || (cage && !inNest() && P.f < ROOF - 2 && y < ROOF + .6 + roofUp(z - cz) && inBox(L(13, 39.4, -21, -.4), x, z)) || (cage ? z < cz - 25 && Math.abs(x - cx) < 49 ? false : y < soil.height(x - cx, z - cz) + .8 && Math.abs(x - cx) < 50 && Math.abs(z - cz) < 26 || y > TOPY - 2.4 && P.f < TOPY - 4 && P.lift < 1 : y < 1 || !!Room.wall(x, z, y - 2.2)); if (P.gz > 0) { if (P.go == null) { // 每个方向先算能退多远，再扣掉偏了多少：竖屏窄，偏一点她的脸就出画面了，宁可贴近一点
     const pen = innerWidth > innerHeight ? .5 : 1.5; let top = -9; for (const q of [0, .2, -.2, .4, -.4, .6, -.6, .85, -.85, 1.1, -1.1, 1.4, -1.4]) { const a = P.gy + q, clear = v => !bad([P.x + Math.sin(a) * v, P.py + 4.4, P.z + Math.cos(a) * v]); let v = 5; while (v < wt && clear(v + 1)) v += 1; const m = Math.min(1, v / wt) - Math.abs(q) * pen - (v < 8 ? .6 : 0) /* 连 8 都退不了，镜头就贴在墙里了 */; if (m > top) { top = m; P.go = q; P.gd = Math.max(7.5, v); } } } } else { P.go = null; P.gd = 0; } P.gs = lerp(P.gs || 0, P.gz > 0 && !petted ? (P.go || 0) * .55 : 0, Math.min(1, dt * 3)); // 身后有木屋挡着，就从旁边绕；绕开多少，镜头再往回转一半，不然她的脸会跑出画面
   if (P.gd) d = Math.min(d, P.gd); while (d > 6.5 && bad(at(d))) d -= .5;
   P.dist = lerp(P.dist, d, Math.min(1, dt * (d < P.dist ? 14 : 3))); const c = at(P.dist); c[0] = clamp(c[0], -186, 186); c[2] = clamp(c[2], -156, 156);
   cam.position.lerp(hv.set(c[0] + rnd(-sh, sh) * .3, Math.max(.7, c[1] + rnd(-sh, sh) * .5), c[2]), k); ce.set(-el + lerp(.13 + Math.max(0, P.pitch - .34) * .9 * (1 - pk), .4, pe) + .265 * hk * (1 - .8 * sk) + .16 * gk, yaw - P.gs, 0); cam.quaternion.slerp(cq.setFromEuler(ce), k);
+  const sc = own.st === 'ride' && own.shot; P.sk2 = lerp(P.sk2 || 0, sc ? 1 : 0, Math.min(1, dt * 2.6)); if (sc) (P.sa ||= new T.Vector3(...sc.slice(1))).lerp(hv.set(...sc.slice(1)), P.sk2 < .1 ? 1 : Math.min(1, dt * 3)); if (P.sk2 > .01 && P.sa) { hv.set(P.x, P.py + 2, P.z).sub(cam.position).normalize(); hu.copy(P.sa).sub(cam.position).normalize(); hv.lerp(hu, .6).normalize(); cq.setFromEuler(ce.set(Math.asin(hv.y), Math.atan2(-hv.x, -hv.z), 0)); cam.quaternion.slerp(cq, P.sk2 * k); } // 对着你和那样东西的中间：两样都在画面里
   cam.updateMatrixWorld(); const q = World.seeThru; hv.set(P.x, P.f + P.lift + 1.9, P.z).applyMatrix4(cam.matrixWorldInverse); P.ww = lerp(P.ww || 0, S.wheel ? 1 : 0, Math.min(1, dt * 6)); q.uHT.value = lerp(q.uHT.value, own.st === 'sniff' || own.st === 'ride' || own.st === 'home' || own.st === 'grab' && own.f.w > 0 ? .6 : .94, Math.min(1, dt * 14)); q.uHC.value.set(hv.x, hv.y, hv.z, S.den ? 0 : clamp(k * 2 - 1, 0, 1) * (1 + P.nw) * (1 - P.ww)); /* 在跑轮里不打洞：挡在前面的只有那圈边，打了反而一片麻点 */ hu.set(0, 1, 0).transformDirection(cam.matrixWorldInverse); hv.set(P.x, P.f + 1.2, P.z).applyMatrix4(cam.matrixWorldInverse); q.uHU.value.set(hu.x, hu.y, hu.z, hv.dot(hu));
 }
 // 把玩法状态翻译成仓鼠的动作。鼠眼视角里身体不画，但影子还在：低头能看见自己的影子
@@ -1502,7 +1784,7 @@ function slopePins(tilt) { // 走陡坡：四只爪子都踩在坡面上，步�
 }
 /* 坐在手里：身子落到手心真正的高度，四只爪子踩在手心的坡面上。
    以前脚底高度和手心高度是两个写死的数，中间总差一两厘米；手一晃，差得更多。现在每帧都去问手（person.palmY），手怎么动它都贴着。 */
-const HOLD = ['sniff', 'ride', 'home', 'fetch', 'grab'], seatN = [[2.3, 1.25], [2.3, -1.25], [-1.5, 1.9], [-1.5, -1.9], [.3, 0], [0, 2.3], [0, -2.3]];
+const HOLD = ['sniff', 'ride', 'home', 'fetch', 'grab', 'shell'], seatN = [[2.3, 1.25], [2.3, -1.25], [-1.5, 1.9], [-1.5, -1.9], [.3, 0], [0, 2.3], [0, -2.3]];
 function seat(y, dt) {
   const on = HOLD.includes(own.st) && person.visible; if (!on) { P.hd = 0; return null; }
   person.palmPrep(); const s = Math.sin(P.by), c = Math.cos(P.by), at = (f, r, top) => person.palmY(P.x - s * f + c * r, P.z - c * f - s * r, top), q = seatN.map(([f, r]) => at(f, r, y + 5)), v = q.filter(h => h != null);
@@ -1514,7 +1796,7 @@ function seat(y, dt) {
 let SINK = .35; // 手心是软的，身子会陷进去一点
 function puppet(dt, k) {
   nuzzle(dt);
-  World.face.value.set(Math.sin(P.by), Math.cos(P.by)); World.tread.value.set(P.x, P.z, P.f + P.lift < 3 ? 1 : 0); World.press.value.set(P.x, P.z, S.zone === 'cage' && P.f + P.lift < 19 ? 1 : 0);
+  World.face.value.set(Math.sin(P.by), Math.cos(P.by)); World.tread.value.set(P.x, P.z, P.f + P.lift < 3 ? 1 : 0); World.press.value.set(P.x, P.z, S.zone === 'cage' && P.f + P.lift < 19 ? 1 : 0, P.f + P.lift - .05);
   Hamster.mode(k > .3 ? 'full' : S.mode === 'play' && own.st !== 'ride' && own.st !== 'sniff' ? 'shadow' : 'none'); P.py = P.warp ? P.f : lerp(P.py, P.f + P.lift, Math.min(1, dt * 11));
   const c = S.climb, h = S.hang, u = c ? clamp(c.u, 0, 1) : 0, yaw = c ? c.yaw : h ? Math.atan2(-h.dx, -h.dz) : P.by, dx = -Math.sin(yaw), dz = -Math.cos(yaw), st = clamp((P.h - EYE) / (EYE_UP - EYE), 0, 1);
   let tilt = 0, off = 0, y = P.f + P.lift, reach = 0, edge = null, long = 0, sway = 0, nod = 0, grips = null, from = 0, hill = false, crawl = 0; const wall = Math.max(P.scr, P.grip * (S.drag ? .35 : 0)), sq = S.squeeze;
@@ -1531,38 +1813,39 @@ function puppet(dt, k) {
   } const st0 = k > .3 ? seat(y, dt) : null; if (st0) { y = st0.y; tilt = lerp(tilt, st0.tilt, P.hd); grips = st0.pin; }
   P.hill = lerp(P.hill || 0, hill ? tilt : 0, Math.min(1, dt * 10)); P.sl = (P.sl || 0) + P.speed * dt / 7; P.sw = lerp(P.sw || 0, hill && !S.lay && P.dig < .1 ? ez((Math.abs(tilt) - .3) / .2) : 0, Math.min(1, dt * 9));
   if (hill && P.sw > .01) { grips = slopePins(tilt); long = ez((Math.abs(P.hill) - .3) / .45) * (.6 + .3 * Math.cos(P.sl * TAU * 2) * Math.min(1, P.speed / 6)); sway = Math.cos(P.sl * TAU) * .16 * P.sw * Math.min(1, P.speed / 6); }
-  if (S.sip) off = .2; /* 让水嘴正好碰到嘴唇，鼻子不插进去 */ P.back = lerp(P.back, off, Math.min(1, dt * 12)); if (S.fling && !S.fling.spin) y = B + 1.5; if (S.wheel) y = B + 1.5 * clamp(S.wheelOut ? 1 - S.wheelOut / .3 : S.wheelT / .3, 0, 1); if (P.vy) tilt = P.air ? clamp(P.vy / 43 * .42, -.32, .42) : -.25; const gy = y + P.scr * .4, gs = from + P.back, pin = grips && ((d, f) => { const q = grips(d, f); return { x: d * q.x, y: q.y - gy, z: q.s - gs, a: q.a, w: q.w, soft: q.soft }; });
+  { const o = !h && !c && P.speed > 2 && !calm ? over() * Math.min(1, P.speed / 12) : 0; P.wag = lerp(P.wag || 0, o, Math.min(1, dt * 6)); sway += Math.sin(P.step) * .3 * P.wag; } /* 脸太沉：走一步，整只往那边甩一下 */ if (S.sip) off = .2; /* 让水嘴正好碰到嘴唇，鼻子不插进去 */ P.back = lerp(P.back, off, Math.min(1, dt * 12)); if (S.fling && !S.fling.spin) y = B + 1.5; if (S.wheel) y = B + 1.5 * clamp(S.wheelOut ? 1 - S.wheelOut / .3 : S.wheelT / .3, 0, 1); if (P.vy) tilt = P.air ? clamp(P.vy / 43 * .42, -.32, .42) : -.25; const gy = y + P.scr * .4, gs = from + P.back, pin = grips && ((d, f) => { const q = grips(d, f); return { x: d * q.x, y: q.y - gy, z: q.s - gs, a: q.a, w: q.w, soft: q.soft }; });
   const lk = angle(P.yaw - P.by), pat = own.st === 'visit' && own.pat && !own.gave, pq = pat && own.f.pet, dark = S.phase === 'night' && own.st !== 'sleep';
   // 情绪都写在脸上：被摸、吃到东西眯眼；白天没人管就犯困；闻到吃的、有人来就好奇；使劲时皱着脸
   const ea = P.heard; if (ea) ea.t -= dt; const still = P.speed < 1, food = still && seeds.some(q => q.zone === S.zone && !q.bury && Math.hypot(q.m.position.x - P.x, q.m.position.z - P.z) < 13); P.glee = P.stuff > .1 ? 1 : Math.max(0, (P.glee || 0) - dt * .4); const hf = own.f.hf || { joy: 0, fe: 0, sh: 0, sq: 0 }, vis = own.st === 'visit' || own.st === 'ride' || own.st === 'sit';
-  Hamster.tick(dt, { beam: pat ? !(pq && pq.rest > 0) : undefined /* 被摸的时候一直眯着眼笑；她一停就睁开看看 */, nz, joy: pat ? 1 : Math.max(hf.joy, own.palm ? .45 : 0, P.glee * .7, S.roll > 0 ? .6 : 0), chew: P.glee > 0 && P.glee < 1 ? 1 : 0, sleepy: S.phase === 'day' && own.st === 'away' && still && !(ea && ea.t > 0) && S.zone === 'cage' ? .55 : 0, keen: dark ? 0 : food ? .8 : vis ? .5 : 0, long, sway, nod, pin, strain: hf.sh > .4 || S.squeeze || S.drag || P.pu > .5 || c?.grab || S.stuff?.jam ? 1 : 0, edge, hear: ea && ea.t > 0 ? { a: clamp(angle(Math.atan2(P.x - ea.x, P.z - ea.z) - P.by), -1.4, 1.4), v: ea.v * Math.min(1, ea.t) } : null, warp: P.warp, x: P.x + dx * P.back - Math.sin(P.wa) * WHEEL_R, y: y + P.scr * .4 + (1 - Math.cos(P.wa)) * WHEEL_R, spin: P.wa + (S.fling?.spin && !calm ? ez(S.fling.t) * TAU : 0), z: P.z + dz * P.back, yaw, tilt: tilt + P.scr * .55, speed: crawl > .5 ? 2 : P.speed, step: h ? P.hp : c ? u * 9 : P.step, climb: crawl > .5, cheeks: (S.cheeks + (S.stuff ? S.stuff.p * S.stuff.n : 0)) / MAXC, flat: S.den ? .28 : Math.max(P.flat, hf.sq, (P.cower || 0) * .62, (P.pet || 0) * (pq && pq.mode !== 'back' ? .5 : .86) + (pq ? pq.w * .07 : 0), sq ? .42 * Math.sin(clamp(sq.t, 0, 1) * Math.PI) : 0) /* 越摸越摊，最后是一张饼；手指每过一下再扁一点 */, rear: P.pu ? 0 : Math.max(st, S.stuff ? .62 * ez(S.stuff.t / CRAM) : 0, S.gv ? .5 * ez(S.gv.t / .2) * (1 - ez((S.gv.t - .7) / .4)) : 0, S.drag || sq || P.pu ? 0 : P.grip * .8), held: S.stuff ? (S.stuff.n - .6) * .42 * (1 - S.stuff.p) : 0, pitch: S.tp ? P.pitch * .7 : 0, look: Math.abs(lk) < 1.9 && !S.wheel ? lk : 0, dig: P.dig, reach: Math.max(reach, wall), scr: P.scr > .3, air: P.vy && P.air ? clamp(P.vy / 43, -1, 1) || .1 : 0, roll: S.roll > 0 ? Math.max(.001, Hamster.BATH - S.roll) : 0, drink: P.sip = lerp(P.sip || 0, S.sip && S.sip.t > .3 ? 1 : 0, Math.min(1, dt * 9)), sipUp: clamp((B - P.f) * .13, -.12, .4), dizzy: S.daze ? P.dz : 0, shutD: S.daze ? S.daze.t < S.daze.d * .55 ? 1 : 0 : hf.sh, eye: 1 - k, stuff: P.stuff > 0 ? Math.min(1, P.stuff * 5) : 0, fear: Math.max(P.fear, hf.fe, dark && !own.f.hf ? .5 : 0), busy: pat || dark || own.st === 'visit' && own.palm });
-  P.stuff = Math.max(0, (P.stuff || 0) - dt); if (S.rolled && S.roll <= 0) { Hamster.doShake(); S.shed = .75; A.rustle(); } S.rolled = S.roll > 0; P.warp = false; // 滚完抖一抖沙子
+  Room.nuts.cut(inBag() && cam.position.x < 12); Hamster.tick(dt, S.pose = { carried: HOLD.includes(own.st), beam: pat ? !(pq && pq.rest > 0) : undefined /* 被摸的时候一直眯着眼笑；她一停就睁开看看 */, nz, joy: pat ? 1 : Math.max(hf.joy, own.palm ? .45 : 0, P.glee * .7, S.roll > 0 ? .6 : 0), chew: P.glee > 0 && P.glee < 1 ? 1 : 0, sleepy: S.phase === 'day' && own.st === 'away' && still && !(ea && ea.t > 0) && S.zone === 'cage' ? .55 : 0, keen: dark ? 0 : food ? .8 : vis ? .5 : 0, long, sway, nod, pin, strain: hf.sh > .4 || S.squeeze || S.drag || P.pu > .5 || c?.grab || S.stuff?.jam ? 1 : 0, edge, hear: ea && ea.t > 0 ? { a: clamp(angle(Math.atan2(P.x - ea.x, P.z - ea.z) - P.by), -1.4, 1.4), v: ea.v * Math.min(1, ea.t) } : null, warp: P.warp, x: P.x + dx * P.back - Math.sin(P.wa) * WHEEL_R, y: y + P.scr * .4 + (1 - Math.cos(P.wa)) * WHEEL_R, spin: P.wa + (S.fling?.spin && !calm ? ez(S.fling.t) * TAU : 0), z: P.z + dz * P.back, yaw: yaw + Math.sin(P.step - .7) * .2 * P.wag, tilt: tilt + P.scr * .55, speed: crawl > .5 ? 2 : P.speed, step: h ? P.hp : c ? u * 9 : P.step, climb: crawl > .5, cheeks: (own.st === 'shell' ? Math.min(1.25, face(S.cheeks)) : 0) || face(S.cheeks + (S.stuff ? S.stuff.p * S.stuff.n : 0)) * (S.jam ? .8 + .2 * Math.min(1, S.jam.t * 5) : 1), flat: S.den ? .28 : Math.max(P.flat, hf.sq, (P.cower || 0) * .62, (P.pet || 0) * (pq && pq.mode !== 'back' ? .5 : .86) + (pq ? pq.w * .07 : 0), sq ? .42 * Math.sin(clamp(sq.t, 0, 1) * Math.PI) : 0) /* 越摸越摊，最后是一张饼；手指每过一下再扁一点 */, rear: P.pu ? 0 : Math.max(st, S.stuff ? .62 * ez(S.stuff.t / CRAM) : 0, S.gv ? .5 * ez(S.gv.t / .2) * (1 - ez((S.gv.t - .7) / .4)) : 0, S.drag || sq || P.pu ? 0 : P.grip * .8), held: S.stuff ? (S.stuff.n - .6) * .42 * (1 - S.stuff.p) : 0, pitch: S.tp ? P.pitch * .7 : 0, look: Math.abs(lk) < 1.9 && !S.wheel ? lk : 0, dig: P.dig, reach: Math.max(reach, wall), scr: P.scr > .3, air: P.vy && P.air ? clamp(P.vy / 43, -1, 1) || .1 : 0, roll: S.roll > 0 ? Math.max(.001, Hamster.BATH - S.roll) : 0, drink: P.sip = lerp(P.sip || 0, S.sip && S.sip.t > .3 ? 1 : 0, Math.min(1, dt * 9)), sipUp: clamp((B - P.f) * .13, -.12, .4), dizzy: S.daze ? P.dz : 0, shutD: S.daze ? S.daze.t < S.daze.d * .55 ? 1 : 0 : hf.sh, eye: 1 - k, stuff: P.stuff > 0 ? Math.min(1, P.stuff * 5) : 0, fear: Math.max(P.fear, hf.fe, dark && !own.f.hf ? .5 : 0), busy: pat || dark || own.st === 'visit' && own.palm });
+  P.stuff = Math.max(0, (P.stuff || 0) - dt); if (S.rolled && S.roll <= 0) { Hamster.doShake(); S.shed = .75; A.rustle(); } S.rolled = S.roll > 0; P.warp = false; Reel.rec(dt, S.pose, S.mode === 'play' && S.phase === 'night' && own.st === 'sleep' && !S.last); // 滚完抖一抖沙子
   if (S.shed > 0) { S.shed -= dt; if ((sandT -= dt) < 0) { sandT = .05; puff(P.x + rnd(-1.5, 1.5), P.f + 3, P.z + rnd(-1.5, 1.5), 3, World.M.sand, 13); } }
 }
 // 鼠眼：十厘米内清楚，三十厘米外只剩色块。只有主人在跟前和散步时放宽，不然看不清她的脸，也记不住路
 const eye = { a: 11, b: 42, far: 1 };
 function sight(dt, tz) {
-  const near = ['visit', 'life', 'sniff', 'ride', 'sit', 'fetch', 'peek', 'nosy', 'show', 'look', 'grab', 'swap', 'peer', 'call', 'home'].includes(own.st), [a, b, f] = near ? [16, 92, .75] : S.phase === 'day' ? [11, 42, 1] : [10, 34, 1], e = Math.min(1, dt * 1.6), m = Post.mix.uniforms, q = Post.fin.uniforms;
+  const near = ['visit', 'life', 'sniff', 'ride', 'sit', 'fetch', 'peek', 'nosy', 'show', 'look', 'grab', 'shell', 'hunt', 'swap', 'peer', 'call', 'home'].includes(own.st), [a, b, f] = own.st === 'ride' && own.shot ? [60, 260, .2] /* 正在讲那样东西，得看得清 */ : near ? [16, 92, .75] : S.phase === 'day' ? [11, 42, 1] : [10, 34, 1], e = Math.min(1, dt * 1.6), m = Post.mix.uniforms, q = Post.fin.uniforms;
   eye.a = lerp(eye.a, a, e); eye.b = lerp(eye.b, b, e); eye.far = lerp(eye.far, f, e); { const z = (1 + (S.phase === 'day' ? .4 : .95) * tz) * /* 夜里要认路：身后视角看得远一点，鼠眼不变 */ (1 - .74 * (P.dz || 0) * (1 - tz * .75)); m.rng.value.set(eye.a * z, eye.b * z); } m.foc.value = 1; q.far.value = eye.far; q.dich.value = lerp(q.dich.value, S.dich ? 1 : 0, Math.min(1, dt * 6)); // 第三人称多给四成：从身体中心量，身子自己就占掉五厘米
   cam.updateMatrixWorld(); hv.set(P.x, P.f + P.lift + 2.5, P.z).applyMatrix4(cam.matrixWorldInverse); m.ctr.value.set(hv.x, hv.y, hv.z, tz); const me = { x: lerp(cam.position.x, P.x, tz), y: lerp(cam.position.y, P.f + P.lift + EYE, tz), z: lerp(cam.position.z, P.z, tz), by: P.by }; if (S.mode === 'play') listen(dt); Sense.tick(S.mode === 'play' ? dt : 0, cam, cam.rotation.y, P.ear || 0, S.phase === 'day' && S.zone === 'cage' && own.st !== 'away' && own.st !== 'peek' && own.st !== 'nosy' ? 0 : 1, me, tz);
   // 腮帮子越满，吃的香气越淡，自己的脚印越清楚：同一时间只有一样在带路
-  const held = BUSY.includes(own.st) || S.squeeze || inNest() || own.st === 'visit' && own.pat && !own.gave /* 被摸的时候什么都不闻 */, top = Nose.tick(S.mode === 'play' ? dt : 0, cam, cam.rotation.y, S.last && S.zone === 'room' ? own.st === 'sleep' ? [WIND] : [] : seeds.filter(s => s.zone === S.zone && !(s.wait > 0)).concat(S.zone === 'room' && !S.nut.open && !S.nut.clip && Math.hypot(P.x - 15, P.z - 129) > 16 /* 到跟前就散开，不挡着洞里的坚果 */ ? scent : []), (.05 + .95 * (P.ear || 0)) * (1 - .9 * S.cheeks / MAXC) ** 2, held ? 0 : 1, me, tz);
-  Glint.tick(S.mode === 'play' ? dt : 0, seeds.filter(s => s.zone === S.zone && !(s.wait > 0) && S.cheeks + FOOD[s.kind].s <= MAXC), held || S.mode !== 'play' ? 0 : 1, me, S.phase === 'day' ? 1 : 0);
-  const out = S.zone === 'room' && !held, lv = .05 + .95 * (P.ear || 0), old = Track.tick(S.mode === 'play' ? dt : 0, P.x, P.f, P.z, lv * (S.cheeks ? .7 + .5 * S.cheeks / MAXC : .5), out ? 1 : 0, tz);
+  const held = BUSY.includes(own.st) || S.squeeze || inNest() || own.st === 'visit' && own.pat && !own.gave /* 被摸的时候什么都不闻 */, top = Nose.tick(S.mode === 'play' ? dt : 0, cam, cam.rotation.y, S.last && S.zone === 'room' ? own.st === 'sleep' ? [WIND] : [] : seeds.filter(s => s.zone === S.zone && !(s.wait > 0)).concat(S.zone === 'room' && S.day > 1 && !S.nut.open && !S.nut.clip && Math.hypot(P.x - 15, P.z - 129) > 16 /* 到跟前就散开，不挡着洞里的坚果 */ ? scent : []), (.05 + .95 * (P.ear || 0)) * Math.max(.1, 1 - .9 * S.cheeks / MAXC) ** 2, held ? 0 : 1, me, tz);
+  Glint.tick(S.mode === 'play' ? dt : 0, seeds.filter(s => s.zone === S.zone && !(s.wait > 0) ), held || S.mode !== 'play' ? 0 : 1, me, S.phase === 'day' ? 1 : 0);
+  const out = S.zone === 'room' && !held, lv = .05 + .95 * (P.ear || 0), old = Track.tick(S.mode === 'play' ? dt : 0, P.x, P.f, P.z, lv * (S.cheeks ? .7 + .5 * Math.min(2, S.cheeks / MAXC) : .5), out ? 1 : 0, tz);
   if (out && S.mode === 'play' && !S.climb && !S.den && !P.vy) Track.step(P.x, P.f, P.z, F(), S.hang, Math.hypot(P.x + 60, P.z + 117, P.f - 42));
   if (old && S.cheeks && sayT <= 0 && S.mode === 'play') once('track', '是自己的味道。跟着它就能回家。', 5);
   if (S.mode === 'play' && S.phase === 'day' && S.t > 2.5 && sayT <= 0) once('blur', '鼻子跟前才看得清。远的，靠听、靠闻。', 5);
   if (top > .3 && sayT <= 0 && S.mode === 'play' && S.zone === 'room' && !S.last) once('nose', '有香味飘过来。顺着它走。', 5);
 }
 function view(dt) {
-  const t = performance.now() / 1000; World.tick(t); Room.abed(World.sleeper.visible); { // 胸口鼓起来的那一下，就是呼噜盖得住你的那一下；快醒时几乎不动
+  const t = performance.now() / 1000; World.tick(t); Room.abed(World.sleeper.visible); { // 胸口鼓起来的那一下，就是呼吸盖得住你的那一下；快醒时几乎不动
     const nap = own.st === 'sleep' && S.mode === 'play', L = snL + 1.3, b = nap ? snA < L ? Math.sin(Math.PI * snA / L) : 0 : .5 + .5 * Math.sin(t * 1.45); breath = lerp(breath, b * (nap && zz ? .55 : 1), Math.min(1, dt * 7)); turnK = lerp(turnK, turnTo, Math.min(1, dt * 3.2)); turnA += dt; const w = turnA < 1.5 ? Math.sin(turnA / 1.5 * Math.PI) : 0;
     World.sleeper.scale.setScalar(1 + breath * .015); World.sleeper.rotation.y = turnK; if (World.sleeper.visible) World.sleeper.strands.spread(World.bed.userData.top); World.tuck.fists.forEach(h => h.visible = World.sleeper.visible); /* 坐起来以后，被沿上不能还留着两只手 */ World.tuck.scale.y = 1 + breath * .05; World.tuck.position.y = 50 + w * .9; World.tuck.rotation.z = w * Math.sin(turnA * 9) * .022; }
-  if (S.mode === 'title' || S.mode === 'end' && !$('end').hidden) { // 标题和结局：它就蹲在那儿，自己洗脸、张望、抖毛
-    const wide = innerWidth > innerHeight, full = S.endK === 'full', door = S.mode === 'end' && !full; Hamster.mode('full'); Hamster.tick(dt, S.stage); World.seeThru.uHC.value.w = 0; Post.mix.uniforms.rng.value.set(70, 260); Post.mix.uniforms.foc.value = .75; Post.fin.uniforms.far.value = Post.mix.uniforms.ctr.value.w = 0; { const q = Post.fin.uniforms.dich; q.value = lerp(q.value, S.dich && S.mode === 'title' ? 1 : 0, Math.min(1, dt * 6)); } /* 首页直接预览色盲；结局保持原色 */ Sense.clear(); Sense.tick(dt, cam, 0, 0, 0); Nose.tick(dt, cam, 0, [], 0, 0, P, 0);
-    if (door && S.last) { cam.position.set(wide ? 103 : 120, wide ? 17 : 19, wide ? 246 : 258); cam.lookAt(wide ? 99 : 120, wide ? 25 : -8, 88); } else if (door) { cam.position.set(wide ? 116 : 122, 7, 108); cam.lookAt(wide ? 116 : 124, wide ? 8 : 3, 150); } else { const e = S.mode === 'end'; cam.position.set(cx + (wide ? e ? 3 : -1 : e ? 7 : 2), 19, cz + (wide ? 49 : 60)); cam.lookAt(cx + (wide ? e ? 1 : -3 : e ? 8 : 3.5), wide ? 18.5 : 12, cz + 18); } return;
+  if (Reel.on) return Reel.view(dt);
+  if (S.mode === 'title' || S.gag || S.mode === 'end' && !$('end').hidden) { // 标题和结局：它就蹲在那儿，自己洗脸、张望、抖毛
+    const wide = innerWidth > innerHeight, full = S.endK === 'full', door = S.mode === 'end' && !full; const gag = S.gag; if (gag) { gag.run(gag.t += dt, dt); if (S.mode === 'gag' && gag.t > gag.end) gag.then(); } Hamster.mode('full'); Hamster.tick(dt, S.stage); if (gag?.after) gag.after(gag.t, dt); World.seeThru.uHC.value.w = 0; Post.mix.uniforms.rng.value.set(70, 260); Post.mix.uniforms.foc.value = .75; Post.fin.uniforms.far.value = Post.mix.uniforms.ctr.value.w = 0; { const q = Post.fin.uniforms.dich; q.value = lerp(q.value, S.dich && S.mode === 'title' ? 1 : 0, Math.min(1, dt * 6)); } /* 首页直接预览色盲；结局保持原色 */ Sense.clear(); Sense.tick(dt, cam, 0, 0, 0); Nose.tick(dt, cam, 0, [], 0, 0, P, 0);
+    if (gag) gag.cam(wide, gag.t); else if (door && S.last) { cam.position.set(wide ? 103 : 120, wide ? 17 : 19, wide ? 246 : 258); cam.lookAt(wide ? 99 : 120, wide ? 25 : -8, 88); } else if (door) { cam.position.set(wide ? 116 : 122, 7, 108); cam.lookAt(wide ? 116 : 124, wide ? 8 : 3, 150); } else if (full && S.mode === 'end') { const c = Room.trip.crate; cam.position.set(c.x - (wide ? 52 : 74), wide ? 11 : 15, c.z - 6); cam.lookAt(c.x, wide ? 9.5 : 1, c.z - (wide ? 9 : 0)); } else { const e = S.mode === 'end'; cam.position.set(cx + (wide ? e ? 3 : -1 : e ? 7 : 2), 19, cz + (wide ? 49 : 60)); cam.lookAt(cx + (wide ? e ? 1 : -3 : e ? 8 : 3.5), wide ? 18.5 : 12, cz + 18); } return;
   }
-  if (S.mode === 'end') return;
+  if (S.mode === 'end' || S.mode === 'gag') return;
   P.dz = lerp(P.dz || 0, S.daze ? 1 - .45 * ez((S.daze.t / S.daze.d - .5) * 2) : 0, Math.min(1, dt * (S.daze ? 18 : 3.5))); const wob = calm ? 0 : P.dz * (.13 + Math.sin(t * 3.4) * .06); // 摔懵：歪着头，画面慢慢晃
   P.shake = Math.max(0, (P.shake || 0) - dt); const sh = P.shake && !calm ? P.shake * .7 : 0, bob = calm ? 0 : Math.min(1, P.speed / 20);
   const cl = S.climb, cu = cl ? clamp(cl.u, 0, 1) : 0, hump = (a, b) => Math.sin(clamp((cu - a) / (b - a), 0, 1) * Math.PI), e8 = Math.min(1, dt * 10); // 爬：先抬头看边，翻上去时低头
@@ -1571,12 +1854,12 @@ function view(dt) {
   const hg = S.hang ? 1 : 0; const pit = P.pitch + P.cp - (P.sill || 0) * .34, fv = lerp(FOV(), (innerWidth > innerHeight ? 50 : 62) + 12 * (P.gk || 0), ez(P.tk)) - (calm ? 0 : P.fear * 9 + pulse * P.fear * 1.5) * (1 - P.tk * .6); if (Math.abs(cam.fov - fv) > .04) { cam.fov = fv; cam.updateProjectionMatrix(); }
   if (hg) { P.hx = S.hang.dx; P.hz = S.hang.dz; } P.hb = lerp(P.hb || 0, hg * 3.6 * P.cg, Math.min(1, dt * 5)); // 镜头离布远一点，才看得见两边和顶
   const tk = P.tk = clamp(P.tk + (third() ? dt : -dt) / .42, 0, 1), tz = ez(tk);
-  cam.position.set(P.x - (P.hx || 0) * P.hb + rnd(-sh, sh) * .4, P.y + P.scr * (calm ? .4 : .5 + Math.sin(t * 13) * .22) + P.lift + P.bump + Math.abs(Math.sin(P.step)) * .28 * bob + rnd(-sh, sh), P.z - (P.hz || 0) * P.hb); cam.rotation.set(pit + rnd(-sh, sh) * .05, P.yaw, calm ? 0 : Math.sin(P.step) * .008 * bob + P.cr + wob + (calm ? 0 : nz.r * .16 - nz.y * .06) + (hg && !calm ? Math.sin(P.hp) * .03 : 0));
+  cam.position.set(P.x - (P.hx || 0) * P.hb + rnd(-sh, sh) * .4, P.y + P.scr * (calm ? .4 : .5 + Math.sin(t * 13) * .22) + P.lift + P.bump + Math.abs(Math.sin(P.step)) * .28 * bob + rnd(-sh, sh), P.z - (P.hz || 0) * P.hb); cam.rotation.set(pit + rnd(-sh, sh) * .05, P.yaw, calm ? 0 : Math.sin(P.step) * (.008 + .03 * over()) * bob + P.cr + wob + (calm ? 0 : nz.r * .16 - nz.y * .06) + (hg && !calm ? Math.sin(P.hp) * .03 : 0));
   if (P.wa > .001) { const a = P.wa, h = P.h; cam.position.x += Math.sin(a) * (h - WHEEL_R); cam.position.y += (1 - Math.cos(a)) * (WHEEL_R - h); cam.rotation.x -= a; } // 粘在轮子上：脚在轮壁，头朝着轴心
   if (tz > 0) orbit(dt, tz, sh); else World.seeThru.uHC.value.w = 0; sight(dt, tz);
-  puppet(dt, tz); morsel(tz); Hamster.faceTo(cam); lump(dt);
+  puppet(dt, tz); morsel(tz); if (own.st === 'shell') rocked(); gnawed(tz); Hamster.faceTo(cam); lump(dt);
   // 身体：走路时爪子交替、抓栏杆时抬起、胡须一直在动
-  body.k = lerp(body.k, (S.cheeks + (S.stuff ? S.stuff.p * S.stuff.n : 0)) / MAXC, Math.min(1, dt * 6)); const gp = P.grip, ts = performance.now() / 1000;
+  body.k = lerp(body.k, Math.min(1.9, face(S.cheeks + (S.stuff ? S.stuff.p * S.stuff.n : 0))) /* 鼠眼：脸大到挡住两边，但中间要留着看路 */, Math.min(1, dt * 6)); const gp = P.grip, ts = performance.now() / 1000;
   // 前爪长在下巴底下，比鼻子还看不见，所以走路、站着时都在画面外。
   // 只有真伸到脸前面（刨、抓、挠、爬、起跳）或者低头看的时候才露出来：这时候它是在告诉你手上正在干什么
   body.up = lerp(body.up, Math.max(Math.min(1, P.dig * 3), S.stuff ? 1 : 0, gp, P.scr, P.cg, P.pu || 0, P.vy && P.air ? 1 : 0, clamp((-P.pitch - .55) / .3, 0, 1)), Math.min(1, dt * 10)); const drop = (1 - body.up) * (cam.aspect > 1 ? 1.6 : 2.4);
@@ -1589,14 +1872,14 @@ function view(dt) {
   });
   const tw = Math.sin(ts * 11) * (Math.sin(ts * .9) > 0 ? 1 : .15);
   body.whisk.forEach(m => { const { s, k } = m.userData; m.rotation.z = s * (tw * .03 + Math.sin(ts * 2 + k) * .02 + gp * .05); const w = clamp(cam.aspect / 1.65, .4, 1); m.position.x = s * (1.46 + k * .17) * w; m.scale.x = w; });
-  body.cheeks.forEach((c, i) => { const k = body.k; c.visible = k > .02; const s = i ? 1 : -1, wide = Math.min(1, cam.aspect / 1.6); c.position.set(s * lerp(2.9, 2.35, k) * lerp(.5, 1, wide), lerp(-2.3, -1.55, k), -2); c.scale.set(.5 + k * .75, .5 + k * .85, .8); });
+  body.cheeks.forEach((c, i) => { const k = body.k; c.visible = k > .02; const s = i ? 1 : -1, wide = Math.min(1, cam.aspect / 1.6); const sx = .5 + k * .75, sy = .5 + k * .85, ov = clamp((k - 1) / .9, 0, 1); /* 再大也往两边和下面鼓：中间总留一条缝，不然没法玩 */ c.position.set(s * Math.max(lerp(2.9, 2.35, k) * lerp(.5, 1, wide), sx * 1.1 + lerp(.9, .42, ov) * lerp(.55, 1, wide)), Math.min(lerp(-2.3, -1.55, k), lerp(-.1, .42, ov) - sy), -2); c.scale.set(sx, sy, .8); });
 }
 const hg0 = () => S.hang ? Math.max(0, Math.cos(P.yaw - Math.atan2(-S.hang.dx, -S.hang.dz))) : 0;
 const WHITE = new T.Color(1, 1, 1);
 function light() { const { hemi, sun, env, scene } = World; bs.environment = scene.environment; bh.color.copy(hemi.color).lerp(WHITE, .45); bh.groundColor.copy(hemi.groundColor).lerp(WHITE, .3); World.wm.color.setScalar(env.night ? .62 : 1); wm.color.copy(World.wm.color); if (env.night) World.wm.color.setRGB(.34, .37, .46); bh.intensity = hemi.intensity * 1.1 + env.lamp * .3; bd.color.copy(sun.color).lerp(WHITE, .4); bd.intensity = (env.night ? .5 : 1.1) * (inNest() ? .35 : 1) + env.lamp * .4; }
 let last = 0;
 // 配乐只在夜里：她在睡就跟着「快醒」走，睁眼收掉，被抓和黑屏时不放
-function music() { const st = own.st, on = S.mode === 'play' && S.phase === 'night' && st !== 'grab' && !S.last; A.score(S.wake / 100, !on ? 'off' : st === 'sleep' ? 'play' : st === 'warn' ? 'warn' : 'hush', S.zone === 'cage' ? 2.6 : 3.3);
+function music() { const st = own.st, on = S.mode === 'play' && S.phase === 'night' && st !== 'grab' && st !== 'shell' && !S.last; A.score(S.wake / 100, !on ? 'off' : st === 'sleep' ? 'play' : st === 'warn' ? 'warn' : 'hush', S.zone === 'cage' ? 2.6 : 3.3);
   A.box(S.mode === 'play' && (S.phase === 'day' || S.last) || S.mode === 'end' && S.endK === 'full' && !$('end').hidden, st !== 'away' && !S.last && S.mode === 'play'); }
 /* 自动画质：跟不上 50 帧就降一档。两件事要当心：
    - 偶尔卡一下不算，连着慢才算。
@@ -1611,7 +1894,7 @@ async function gauge() {
   if (S.grade != null) return grade(S.grade); grade(0); const log = [];
   for (; ;) { let ms = 1e9; for (let r = 0; r < 4 && ms > 12; r++) { await Load.drain(ren); const t = performance.now(); for (let i = 0; i < 5; i++) draw(); await Load.drain(ren); ms = Math.min(ms, (performance.now() - t) / 5); if (r && ms > 60) break; } log.push(ms); if (ms < 22 || tier > 1) return log; grade(ms > 40 ? 2 : tier + 1); }
 }
-function frame(now) { const dt = Math.min(.05, (now - last) / 1000 || .016); pace(now - last); last = now; if (S.mode !== 'pause') update(dt); music(); view(dt); light(); draw(); requestAnimationFrame(frame); }
+function frame(now) { const dt = Math.min(.05, (now - last) / 1000 || .016); pace(now - last); last = now; if (S.mode !== 'pause') update(dt); Group.tick(dt); if (S.snap && S.mode === 'play') snapshot(); music(); view(dt); light(); if (Reel.on) { draw(); Reel.draw(); } else if (!Xray.on) draw(); /* 被 X 光画面整个盖住了，屋子不用再画 */ requestAnimationFrame(frame); }
 /* 预热：把整间屋子和所有人、所有道具都当着面画一遍，再开始玩。
    显卡第一次画某种材质时要现编一段程序，手机上一次几十到上百毫秒。以前是玩家第一次转向哪边，就在那一刻编哪边的，
    转一圈要编四十多段，看起来就是“转身会卡，转过一次又流畅了”。现在挪到加载时，盖在开场淡入后面。
@@ -1641,13 +1924,13 @@ async function inch(tick) {
   all.forEach(([o, m]) => o.layers.mask = m); ren.setRenderTarget(null); to.depthTexture.dispose(); to.dispose(); back();
 }
 // 影子只在有东西动的时候每帧重算，其余时间隔几帧刷新一次
-function draw() { fr++; ren.shadowMap.needsUpdate = fr % (S.cover > 0 || person.visible || S.mode === 'title' || S.mode === 'end' || S.drag || P.dig > .1 || P.speed > .5 || S.climb || S.hang || P.tk > 0 || own.st === 'sweep' || own.st === 'pee' ? GRADES[tier].shade : 10) === 0; if (ren.shadowMap.needsUpdate) Cast.scan(); Post.render(ren, World.scene, cam, S.mode !== 'title' && S.mode !== 'end' && body.g.visible && P.tk <= 0 ? bs : null, bcam); Cast.done(); }
+function draw() { fr++; ren.shadowMap.needsUpdate = fr % (S.cover > 0 || person.visible || S.mode === 'title' || S.mode === 'end' || S.gag || S.drag || Loose.live || P.dig > .1 || P.speed > .5 || S.climb || S.hang || P.tk > 0 || own.st === 'sweep' || own.st === 'pee' ? GRADES[tier].shade : 10) === 0; if (ren.shadowMap.needsUpdate) Cast.scan(); Post.render(ren, World.scene, cam, S.mode !== 'title' && S.mode !== 'end' && body.g.visible && P.tk <= 0 ? bs : null, bcam); Cast.done(); }
 
 // ---------- 输入 ----------
 let locked = false, drag = null;
 const lock = () => { if (document.body.classList.contains('touch')) return; try { const p = cv.requestPointerLock?.(); p?.catch?.(() => { }); } catch { } }; // 锁不住鼠标时，按住拖动也能看四周
-const look = (dx, dy, k = .0023) => { if (S.mode !== 'play' || own.st === 'grab') return; own.look = performance.now(); if (S.fling) return; k *= S.sens; if (S.daze) k *= .25; P.yaw -= dx * k; /* 懵着的时候脑袋沉 */ P.pitch = clamp(P.pitch - dy * k, -1.15, 1.35); };
-addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey || e.target.id === 'lang') return; if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code) && S.mode === 'play') e.preventDefault(); if (e.repeat) return; key[e.code] = true; if (e.code === 'Space') P.tap = true; if (e.code === 'KeyQ') spit(); if (e.code === 'KeyM') mute(); if (e.code === 'KeyV') swap(); if (e.code === 'Escape') { if (!$('log').hidden) closeLog(); else if (S.mode === 'play' && !locked) pause(); } });
+const look = (dx, dy, k = .0023) => { if (S.mode !== 'play' || HOLD.includes(own.st)) return; /* 被捧着的时候镜头是排好的，鼠标不抢：一抢就看不见字幕在说什么了 */ own.look = performance.now(); if (S.fling) return; k *= S.sens; if (S.daze) k *= .25; P.yaw -= dx * k; /* 懵着的时候脑袋沉 */ P.pitch = clamp(P.pitch - dy * k, -1.15, 1.35); };
+addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey || e.target.id === 'lang') return; if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code) && S.mode === 'play') e.preventDefault(); if (e.repeat) return; key[e.code] = true; P.hit = (P.hit || 0) + 1; if (e.code === 'Space') P.tap = true; if (e.code === 'KeyQ') spit(); if (e.code === 'KeyM') mute(); if (e.code === 'KeyV') swap(); if (e.code === 'Escape') { if (!$('log').hidden) closeLog(); else if (S.mode === 'play' && !locked) pause(); } });
 addEventListener('keyup', e => key[e.code] = false);
 addEventListener('blur', () => { for (const k in key) key[k] = false; });
 document.addEventListener('pointerlockchange', () => { const l = document.pointerLockElement === cv; if (!l && locked && S.mode === 'play') pause(); locked = l; key.act = false; });
@@ -1655,7 +1938,7 @@ document.addEventListener('mousemove', e => { if (locked) look(clamp(e.movementX
 const touches = {};
 cv.addEventListener('pointerdown', e => {
   if (e.pointerType === 'touch') { document.body.classList.add('touch'); cv.setPointerCapture(e.pointerId); const left = e.clientX < innerWidth * .45 && !stick.on; touches[e.pointerId] = { x: e.clientX, y: e.clientY, left }; if (left) { stick.on = true; $('stick').hidden = false; $('stick').style.left = e.clientX + 'px'; $('stick').style.top = e.clientY + 'px'; } return; }
-  if (S.mode !== 'play') return; if (locked) key.act = true; else { drag = { x: e.clientX, y: e.clientY }; cv.setPointerCapture(e.pointerId); lock(); }
+  if (S.mode !== 'play') return; P.hit = (P.hit || 0) + 1; if (locked) key.act = true; else { drag = { x: e.clientX, y: e.clientY }; cv.setPointerCapture(e.pointerId); lock(); }
 });
 cv.addEventListener('pointermove', e => {
   const q = touches[e.pointerId]; if (q) { const dx = e.clientX - q.x, dy = e.clientY - q.y; if (q.left) { const d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 46); stick.x = dx / d * k; stick.y = dy / d * k; $('stick').firstElementChild.style.transform = `translate(${stick.x * 46}px,${stick.y * 46}px)`; } else { look(dx, dy, .0052); q.x = e.clientX; q.y = e.clientY; } return; }
@@ -1664,7 +1947,7 @@ cv.addEventListener('pointermove', e => {
 const unstick = () => { stick.x = stick.y = 0; stick.on = false; $('stick').hidden = true; $('stick').firstElementChild.style.transform = ''; };
 const lift = e => { const q = touches[e.pointerId]; if (q?.left) unstick(); delete touches[e.pointerId]; drag = null; key.act = false; };
 cv.addEventListener('pointerup', lift); cv.addEventListener('pointercancel', lift);
-const pad = (id, k) => { const b = $(id); b.addEventListener('pointerdown', e => { e.preventDefault(); key[k] = true; if (k === 'stand') P.tap = true; }); for (const n of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(n, () => key[k] = false); };
+const pad = (id, k) => { const b = $(id); b.addEventListener('pointerdown', e => { e.preventDefault(); key[k] = true; P.hit = (P.hit || 0) + 1; if (k === 'stand') P.tap = true; }); for (const n of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(n, () => key[k] = false); };
 // 点一下的按钮。左手按着走路时，右手点按钮是“第二根手指”，手机浏览器不会给它发 click，要自己听抬起；万一两个都来了，只算一次
 const tap = (id, f) => { const b = $(id); let t = -1e4; b.addEventListener('click', () => { if (performance.now() - t > 500) f(); }); b.addEventListener('pointerup', e => { if (e.pointerType === 'touch' && !e.isPrimary) { t = performance.now(); f(); } }); };
 const eyes = document.querySelectorAll('.eyes button'); eyes.forEach(b => b.onclick = () => { if (!!+b.dataset.tp !== S.tp) swap(); });
@@ -1689,7 +1972,7 @@ function dress(k) { if (!Hamster.COATS[k]) k = 'caramel'; S.coat = k; Hamster.dy
     b.innerHTML = `<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="7" cy="8.5" r="4.6" fill="${e}"/><circle cx="25" cy="8.5" r="4.6" fill="${e}"/><circle cx="7" cy="8.8" r="2.5" fill="#f0aca0"/><circle cx="25" cy="8.8" r="2.5" fill="#f0aca0"/><ellipse cx="16" cy="18.500" rx="13.500" ry="11.500" fill="${hex(c.back)}"/>${h ? `<path d="M19 7.400C25 8.200 29.500 13 29.500 18.500 27 23 19 22 18.500 15z" fill="${h}"/>` : `<path d="M14 7.100h4l-.8 6.400h-2.400z" fill="${hex(c.stripe)}" opacity="${Math.min(1, c.sa)}"/>`}<ellipse cx="16" cy="25" rx="9" ry="5" fill="${hex(c.belly)}"/><circle cx="9.600" cy="18" r="2.300" fill="#130b0e"/><circle cx="22.400" cy="18" r="2.300" fill="#130b0e"/><circle cx="10.300" cy="17.200" r=".8" fill="#fff"/><circle cx="23.100" cy="17.200" r=".8" fill="#fff"/><ellipse cx="16" cy="21.600" rx="1.500" ry="1" fill="#e78e8b"/></svg>`;  b.onclick = () => dress(k); $('coats').append(b); }
   $('coats').addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return; e.preventDefault(); const l = [...$('coats').children], b = l[(l.indexOf(document.activeElement) + d + l.length) % l.length]; b.focus(); b.click(); }); }
 
-function begin(n) { A.start(); $('hud').hidden = false; $('title').hidden = $('end').hidden = true; cv.focus(); lock(); drawSeeds(); S.visited = false; blink(tr('第 {0} 天', n), '', () => { if (n > 1 && S.items) { ITEMS.forEach((t, i) => { if (S.items[i]) [t.x, t.z] = S.items[i]; }); ITEMS.forEach(World.settle); } S.items = null; S.last ? lastNight() : startDay(n); }, 2000); }
+function begin(n) { A.start(); $('hud').hidden = false; $('title').hidden = $('end').hidden = true; Xray.hide(); Reel.hide(); unGag(); cv.focus(); lock(); drawSeeds(); S.visited = false; blink(tr('第 {0} 天', n), '', () => { if (n > 1 && S.items) { ITEMS.forEach((t, i) => { if (S.items[i]) [t.x, t.z] = S.items[i]; }); ITEMS.forEach(World.settle); } S.items = null; S.last ? lastNight() : startDay(n); }, 2000); }
 $('play').onclick = () => begin(S.day);
 const anew = () => { const v = S.seen.has('view'); S.seen.clear(); if (v) S.seen.add('view'); /* 会换视角了，重玩不用再教 */ S.viewDay = 0; S.items = null; S.last = false; Object.assign(S, { gap: 0, bite: 0, cheeks: 0, pats: 0, petDays: 0, gifts: [], dug: 0, bag: [], stash: [] }); Room.heap([], 0, 0, 0); begin(1); };
 $('again').onclick = $('fresh').onclick = anew;
@@ -1701,14 +1984,14 @@ $('back').onclick = () => { Room.heap([], 0, 0, 0); S.gap = S.bite = 0; if (rest
    搭好的台阶（家具位置）一起存，不然回来还得重搭。
    到了结局也不清：最后一晚单独存一次，两个结局都能回到那天晚上，看看另一边。 */
 const SAVE = 'hamster-save', OPTS = 'hamster-opts', LOG = 'hamster-log', put = (k, v) => { try { v ? localStorage.setItem(k, JSON.stringify(v)) : localStorage.removeItem(k); } catch { } }, get = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
-const snap = () => ({ coat: S.coat, day: S.day, pats: S.pats, petDays: S.petDays, gifts: S.gifts, hugs: S.hugs, hugDay: S.hugDay, bag: S.bag, stash: S.stash, trust: S.trust, stress: S.stress, trips: S.trips, caughtN: S.caughtN, outN: S.outN, evL: S.evL, nut: S.nut, guard: S.guard, named: S.named, last: S.last, seen: [...S.seen], items: ITEMS.map(t => [t.x, t.z]) });
+const snap = () => ({ coat: S.coat, day: S.day, pats: S.pats, petDays: S.petDays, gifts: S.gifts, hoard: S.hoard, missing: S.missing, loot: S.loot, lootDay: S.lootDay, hugs: S.hugs, hugDay: S.hugDay, bag: S.bag, stash: S.stash, trust: S.trust, stress: S.stress, trips: S.trips, caughtN: S.caughtN, outN: S.outN, evL: S.evL, nut: S.nut, guard: S.guard, named: S.named, last: S.last, seen: [...S.seen], items: ITEMS.map(t => [t.x, t.z]) });
 function keepSave() { put(SAVE, snap()); }
 function keepOpts() { put(OPTS, { v: 2, tp: S.tp, dich: !!S.dich, sens: S.sens, grade: S.grade ?? null }); }
 /* 只给本地测试用：直接跳到要评估的那一天，不用从第一天玩起。公开的页面上没有入口（见最下面的 HAM）。
    3 瓜子发芽（第 3 天） 4 换垫料（第 4 天早上） 5 水桶（夜里，人已经站在台阶前） 9 最后一晚（和主人处得好；想看处得不好的，先 HAM.S.trust = 0 再走到门口） */
 function jump(k) {
   A.start(); $('hud').hidden = false; $('title').hidden = true; cv.focus(); lock();
-  if (k === 9) { S.mode = 'play'; startDay(1); startDay(4); Object.assign(S, { trust: 3, trips: 4, caughtN: 1, stash: ['cheese', 'cheese', 'cookie', 'cookie', 'almond', 'almond', 'peanut', 'seed', 'seed'] }); return dusk(); }
+  if (k === 9) { S.mode = 'play'; startDay(1); startDay(5); Object.assign(S, { trust: 3, trips: 4, caughtN: 1, stash: ['cheese', 'cheese', 'cookie', 'cookie', 'almond', 'almond', 'peanut', 'seed', 'seed', 'cookie'] }); return dusk(); }
   blink(tr('第 {0} 天', k > 4 ? 2 : k), '', () => { S.force = { 7: 'pee', 8: 'storm' }[k];
     startDay(1); S.visited = true; S.stash = ['seed', 'seed', 'seed', 'almond', 'berry', 'cheese']; if (k === 5) S.outN = 2; startDay(k > 4 ? 2 : k); if (k < 5) return;
     startNight(); S.force = null; if (k === 7) S.buzz = 8; S.zone = 'room'; S.trips = 1; S.landed = true; P.x = lastX = Room.pail.x + 1; P.z = lastZ = Room.pail.z - 58; P.f = 0; P.y = EYE; P.yaw = P.by = Math.PI; if (k === 6) { P.x = lastX = Room.nuts.x - 24; P.z = lastZ = Room.nuts.z; P.yaw = P.by = -Math.PI / 2; } P.py = 0; P.warp = true; Track.begin(60); drawSeeds();
@@ -1721,7 +2004,7 @@ Lang.on(() => { dress(S.coat); label(); deeds(); drawSeeds(); shown = ''; $('tho
 
 addEventListener('resize', size);
 function restore0(saved) { // 存档可能是旧版本留下的，也可能坏了：只认得的才收，读不通就当没有
-  if (saved && saved.day > 1 && Array.isArray(saved.stash) && Array.isArray(saved.bag)) { const l = q => q.map(k => FOOD[k] ? k : 'worm'); S.petDays = Math.min(saved.pats || 0, saved.day - 1); /* 旧存档没记被摸过几天，按次数估一个 */ for (const k of ['pats', 'petDays', 'trust', 'stress', 'trips', 'caughtN', 'outN', 'hugs', 'hugDay']) if (Number.isFinite(saved[k])) S[k] = saved[k]; Object.assign(S, { day: saved.day | 0, bag: l(saved.bag), stash: l(saved.stash), gifts: l(Array.isArray(saved.gifts) ? saved.gifts : []), nut: { ...S.nut, ...saved.nut }, guard: !!saved.guard, named: !!saved.named, last: !!saved.last, seen: new Set(Array.isArray(saved.seen) ? saved.seen : []), items: saved.items, evL: saved.evL || '', big: null, coat: saved.coat || S.coat }); return true; }
+  if (saved && saved.day > 1 && Array.isArray(saved.stash) && Array.isArray(saved.bag)) { const l = q => q.map(k => FOOD[k] ? k : 'worm'); S.petDays = Math.min(saved.pats || 0, saved.day - 1); /* 旧存档没记被摸过几天，按次数估一个 */ for (const k of ['pats', 'petDays', 'trust', 'stress', 'trips', 'caughtN', 'outN', 'hugs', 'hugDay']) if (Number.isFinite(saved[k])) S[k] = saved[k]; Object.assign(S, { day: saved.day | 0, bag: l(saved.bag), stash: l(saved.stash), gifts: l(Array.isArray(saved.gifts) ? saved.gifts : []), loot: l(Array.isArray(saved.loot) ? saved.loot : []), lootDay: saved.lootDay | 0, hoard: (Array.isArray(saved.hoard) ? saved.hoard : []).filter(mine), missing: (Array.isArray(saved.missing) ? saved.missing : []).filter(mine), nut: { ...S.nut, ...saved.nut }, guard: !!saved.guard, named: !!saved.named, last: !!saved.last, seen: new Set(Array.isArray(saved.seen) ? saved.seen : []), items: saved.items, evL: saved.evL || '', big: null, coat: saved.coat || S.coat }); return true; }
 }
 async function boot(saved) {
   saved = saved?.day ? saved : get(SAVE); restore0(saved); { const l = get(LOG); if (Array.isArray(l)) l.forEach(k => DEEDS.some(d => d[0] === k) && done.add(k)); deeds(); }
@@ -1738,5 +2021,5 @@ async function boot(saved) {
 const hot = window.claude?.hot; hot?.snapshot?.(snap);
 const go = d => boot(d).catch(Load.fail); hot?.ready ? hot.ready(go) : go(hot?.data);
 // 调试入口：只在自己电脑上跑的时候才有，公开的网址上没有
-if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) window.HAM = { caught, grade, pace, get tier() { return tier; }, moved, jump, addFood, take, cam, shaded, hidden, A, ren, S, P, key, own, update, view, draw, startNight, startDay, endNight, rouse, found, done, weather, music, win, full, dusk, lastNight, World, Room, FOOD, pailed, inPail, freshBed, chew, spill, get snT() { return snT; }, set snT(v) { snT = v; }, get zz() { return zz; }, get snA() { return snA; }, set snA(v) { snA = v; }, get hush() { return under(); }, get tense() { return tense; }, get seeds() { return seeds; } };
+if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) window.HAM = { splat, feast, stomp, groupNews, Group, ending, caught, grade, pace, get tier() { return tier; }, moved, jump, addFood, take, cam, shaded, hidden, A, ren, S, P, key, own, update, view, draw, startNight, startDay, endNight, rouse, found, done, weather, music, win, full, dusk, lastNight, World, Room, Loose, FOOD, pailed, inPail, freshBed, chew, spill, get snT() { return snT; }, set snT(v) { snT = v; }, get zz() { return zz; }, get snA() { return snA; }, set snA(v) { snA = v; }, get hush() { return under(); }, get tense() { return tense; }, get seeds() { return seeds; } };
 }

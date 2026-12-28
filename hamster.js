@@ -24,8 +24,9 @@ const Hamster = (() => {
      AX、AY、AZ 是耳朵中心，AS 是耳朵大小；上色、蒙皮、挠耳朵都按它们算。TZ 是屁股后面，尾巴从这里长出来 */
   const AX = 1.86, AY = 4.06, AZ = 1.7, AS = .74, TZ = -3.15, TY = 2.2;
   /* 比例：头和身子连成一团，脸是平的，眼睛是竖着的椭圆、放得低又分得开，鼻子嘴挤在一小块里，手脚短短的。
-     EX、EY、EZ 是眼珠中心，YS 是眼睛竖着拉长多少；上色、眼皮、五官都按它们算，要挪眼睛只改这里 */
-  const EX = 1.24, EY = 2.8, EZ = 3.38, YS = 1.12, eG = `vec3(${EX},${EY},${EZ})`;
+     EX、EY、EZ 是眼珠中心，YS 是眼睛竖着拉长多少；上色、眼皮、五官都按它们算，要挪眼睛只改这里。
+     ES 是眼睛整个多大：眼珠、眼窝、眼皮、闭眼那道缝一起缩放，只改它就行。1 是原来的大小，占了大半张脸，像玩偶不像仓鼠 */
+  const EX = 1.24, EY = 2.8, EZ = 3.43, YS = 1.12, ES = .7, eG = `vec3(${EX},${EY},${EZ})`;
   const REST = { hip: V3(0, 2, -1.5), spine: V3(0, 2.2, -.4), chest: V3(0, 2.2, .5), head: V3(0, 2.2, 1), muz: V3(0, 2.3, 3.35), jaw: V3(0, 1.95, 2.5), tail: V3(0, TY - .04, TZ + .1) }, PAR = { spine: 'hip', chest: 'spine', head: 'chest', muz: 'head', jaw: 'head', tail: 'hip' };
   const pair = (n, p, f) => [-1, 1].forEach((s, i) => { REST[n + i] = f(s); if (p) PAR[n + i] = p; });
   pair('ear', 'head', s => V3(s * (AX - .3), AY - .5, AZ)); pair('brow', 'head', s => V3(s * EX, 3.6, 3.05)); pair('whk', 'muz', s => V3(s * .55, 2.2, 4.1));
@@ -65,8 +66,8 @@ const Hamster = (() => {
         两团肉挨在一起，中间自然夹出一道缝；底要收圆、离地一点，底下才露得出小脚。要直接并上去（k 小），揉得太匀缝就没了 */
      ...[-1, 1].map(s => E([s * 1.2, 1.74, -2.2], [1.44, 1.38, 1.5], X, { k: s < 0 ? .75 : .34 })),
      C([0, TY, TZ + .25], [0, TY + .1, TZ - .34], .27, .17, X, { k: .3 })]; // 尾巴：缝顶上一小截往上翘的尖
-  [-1, 1].forEach(s => parts.push(E([s * 1.66, 1.46, -1.3], [1.16, 1.12, 1.4], X, { k: .9 }), E([s * 1.68, 1.95, 1.95], [1.3, 1, 1.35], X, { k: .9 }), E([s * .37, 2.17, 3.86], [.43, .37, .42], X, { k: .2 }) /* 嘴边两瓣肉，胡须长在这上面 */, E([s * (AX - .42), AY - .62, AZ - .16], [.36, .34, .26], X, { k: .45, rot: [-.3, s * .55, -s * .72] }), E([s * EX, EY, EZ], [.5, .5 * YS, .5], X, { sub: 1, k: .25 }), E([s * (EX - .13), EY - .02, EZ + .3], [.4, .5, .5], X, { sub: 1, k: .2 })));
-  const eyeD = (ax, y, z) => Math.hypot(ax - EX, (y - EY) / YS, z - EZ);
+  [-1, 1].forEach(s => parts.push(E([s * 1.66, 1.46, -1.3], [1.16, 1.12, 1.4], X, { k: .9 }), E([s * 1.68, 1.95, 1.95], [1.3, 1, 1.35], X, { k: .9 }), E([s * .37, 2.17, 3.86], [.43, .37, .42], X, { k: .2 }) /* 嘴边两瓣肉，胡须长在这上面 */, E([s * (AX - .42), AY - .62, AZ - .16], [.36, .34, .26], X, { k: .45, rot: [-.3, s * .55, -s * .72] }), E([s * EX, EY, EZ], [.5 * ES, .5 * YS * ES, .5 * ES], X, { sub: 1, k: .25 * ES }), E([s * (EX - .13 * ES), EY - .02, EZ + .3 * ES], [.4 * ES, .5 * ES, .5 * ES], X, { sub: 1, k: .2 * ES })));
+  const eyeD = (ax, y, z) => Math.hypot(ax - EX, (y - EY) / YS, z - EZ) / ES;
   // 四条腿和身子是同一张皮。末端的爪子另做（要细），套在手腕、脚腕上
   [0, 1].forEach(i => { const A = n => REST[n + i].toArray(); parts.push(C(A('arm'), A('fore'), .5, .34, X, { k: .3 }), C(A('fore'), WRIST[i].toArray(), .34, .27, X, { k: .2 }), C(A('leg'), A('shin'), .8, .48, X, { k: .3 }), C(A('shin'), ANKLE[i].toArray(), .46, .3, X, { k: .2 })); });
   const segT = (p, a, b) => { const d = b.clone().sub(a), t = clamp(V3(...p).sub(a).dot(d) / d.lengthSq(), 0, 1); return [t, a.clone().addScaledVector(d, t).distanceTo(V3(...p))]; };
@@ -103,7 +104,8 @@ const Hamster = (() => {
   const eyeF = fit((x, y, z, nz) => { const e = eyeD(Math.abs(x), y, z); return e > .88 && e < 1.16 && nz > .1 && z > 2.4; }, (x, y) => { const u = Math.abs(x) - EX, v = y - EY; return [1, u, v, u * u, u * v, v * v, u * u * u, u * u * v, u * v * v, v * v * v]; });
   // 额头是往后斜的，眼珠要顺着这个坡斜过去（EK），不然上半截会从额头里戳出来，眼皮也盖不住
   const EK = clamp((eyeF(EX, EY - .3) - eyeF(EX, EY + .3)) / .6, 0, .6) * .9, slant = G => { const P = G.attributes.position; for (let i = 0; i < P.count; i++) P.setZ(i, P.getZ(i) - (P.getY(i) - EY) * EK); return G; };
-  geo = refine(geo, (x, y, z) => z > 2.4 && eyeD(x, y, z) < .74, LITE ? 1 : 2); // 眼皮翻出来时要贴着眼珠弯，格子粗了皮会盖住毛，眼皮就秃一块
+  geo = refine(geo, (x, y, z) => z > 2.4 && eyeD(x, y, z) < .95, LITE ? 2 : 3); // 眼皮翻出来时要贴着眼珠弯，格子粗了皮会盖住毛，眼皮就秃一块
+  { const P = geo.attributes.position, F = (x, y, z) => Sculpt.field(parts, .6, x, y, z), e = .012; for (let i = 0; i < P.count; i++) { let x = P.getX(i), y = P.getY(i), z = P.getZ(i); if (z < 2.4 || eyeD(Math.abs(x), y, z) > 1.05) continue; for (let n = 0; n < 4; n++) { const d = F(x, y, z), a = (F(x + e, y, z) - F(x - e, y, z)) / (2 * e), b = (F(x, y + e, z) - F(x, y - e, z)) / (2 * e), c = (F(x, y, z + e) - F(x, y, z - e)) / (2 * e), k = clamp(d, -.05, .05) / Math.max(.2, a * a + b * b + c * c); x -= a * k; y -= b * k; z -= c * k; } P.setXYZ(i, x, y, z); } } // 加密只是把大格子切小，眼眶还是带棱角；再贴回捏出来的曲面，才是圆的
   geo = refine(refine(geo, (x, y, z) => x < 1.2 && y > 1.45 && y < 2.3 && z > 2.9, 1), (x, y, z) => x < .62 && y > 1.6 && y < 2.24 && z > 3.5, 2); // 要放在 eyeF 后面：加密过的地方点多，会把眼睛那块的拟合拉偏
   const mS = fit((x, y, z, nz) => Math.abs(x) < .66 && y > 1.5 && y < 2.34 && z > 3.3 && nz > .1, (x, y) => { const u = x * x, v = y - 1.95; return [1, u, v, u * u, u * v, v * v, u * u * v, u * v * v, v * v * v, u * u * u]; });
   { const P = geo.attributes.position; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), k = (1 - ss(.5, .64, Math.abs(x))) * ss(1.55, 1.68, y) * ss(2.3, 2.18, y) * (z > 3.5 ? 1 : 0); if (k > 0) P.setZ(i, lerp(z, mS(x, y), k)); if (z > 3.4) { const d = seam(x, y); if (d < .3) P.setZ(i, P.getZ(i) - .055 * Math.exp(-((d / .055) ** 2)) - .03 * Math.exp(-((d / .13) ** 2))); } } geo.computeVertexNormals(); } // 皮也落到同一个曲面上，再沿着嘴缝压一道沟
@@ -154,7 +156,7 @@ const Hamster = (() => {
     let len = lerp(.46, .25, headW(y, z)) /* 短而密，像毛绒玩具；长毛一条条的，反而显老 */; len = lerp(len, .12, ss(3.1, 3.75, z) * (1 - ss(.9, 1.5, ax))); len *= lerp(1, .82, ss(1.4, .5, y));
     len = lerp(len, Math.min(len, .3), 1 - ss(1.1, 1.75, er)); // 耳朵周围一圈也收短，不然耳根会炸毛
     if (ear > 0) len = lerp(len, nz > .3 ? .02 : .12, Math.min(1, ear * 5)); // 耳根的毛收短，不然站起来时耳朵后面会挂一撮深色长毛
-    if (eye < .95) len *= ss(.58, .84, eye);
+    if (eye < .95) len *= ss(.62, .92, eye); // 眼睛一圈的毛收短：眼睛小了，毛还那么长就会搭到眼珠上，边缘像被啃过
     if (z > 3.4) { const d = seam(x, y), nb = Math.hypot(ax * .8, y - 2.52); len = lerp(len, .135, ss(.85, .5, Math.hypot(ax * .85, y - 2.15))); len *= ss(.022, .11, d); if (nb < .4) len = Math.min(len, lerp(.06, .135, ss(.2, .4, nb))); } // 嘴边是一层贴着肉的短绒，越靠近嘴缝和鼻子越短
     { const L = limbAt(x, y, z); if (L) len = lerp(len, lerp(L.f ? .34 : .44, .19, ss(L.f ? .4 : .8, 1.5, L.t)), L.m); }
     { const q = tailD(x, y, z); if (q < .9) len = q < .34 ? .2 : len * ss(.05, .8, q); } tint(c0, x, y, z, nz, COATS.caramel);
@@ -173,12 +175,12 @@ const Hamster = (() => {
   bool hole(vec3 p,float g){if(p.z<3.4||abs(p.x)>${MW})return false;float t=lb(p.x)-p.y;return t>0.&&t<mg(p.x)*mk(g);}\n`;
   const EYG = MGL + `uniform float uBk,uBl;uniform vec4 uLd;uniform vec2 uLo;
   vec3 ec0(vec3 p){vec3 c=${eG};c.x*=p.x<0.?-1.:1.;return c;}
-  float el(vec3 p){vec3 d=p-ec0(p);d.y/=${YS};return length(d);}
+  float el(vec3 p){vec3 d=p-ec0(p);d.y/=${YS};return length(d)/${ES.toFixed(3)};}
   float ef(vec2 p){float u=abs(p.x)-${EX},v=p.y-${EY};return ${eC[0]}${eC[1]}*u${eC[2]}*v${eC[3]}*u*u${eC[4]}*u*v${eC[5]}*v*v${eC[6]}*u*u*u${eC[7]}*u*u*v${eC[8]}*u*v*v${eC[9]}*v*v*v;}
   float lm(vec3 p){float s=p.x<0.?-1.:1.;vec3 d=p-ec0(p);d.y/=${YS};vec3 q=normalize(vec3(d.xy,abs(d.z)+.08));q.xz=vec2(q.x*.878-s*q.z*.479,q.z*.878+s*q.x*.479);return max(smoothstep(-.02,.14,q.y*uLd.x+q.z*uLd.y-uLo.x),smoothstep(-.02,.14,q.y*uLd.z+q.z*uLd.w-uLo.y));}
   float ew(vec3 p){float w=smoothstep(.66,.54,el(p));return w>0.?w*max(uBk,lm(p)):0.;}
   float cw(vec3 p){return uBk*smoothstep(1.16,.7,el(p));} // 闭上以后，眼窝和它外面一圈一起落到脸的高度，不留坑也不鼓包
-  vec3 ey(vec3 p){vec3 c=ec0(p),d=p-c;d.y/=${YS};vec3 q=mix(p,c+vec3(d.x*1.06,d.y*1.06*${YS},sqrt(max(.006,.35-dot(d.xy,d.xy)*1.15))-d.y*${(YS * EK).toFixed(4)}),ew(p));float k=cw(p);if(k>0.){vec2 f=c.xy+(p.xy-c.xy)*(1.+.06*smoothstep(.66,.54,length(d)));q=mix(q,vec3(f,ef(f)),k);}return q;}
+  vec3 ey(vec3 p){vec3 c=ec0(p),d=(p-c)/${ES.toFixed(3)};d.y/=${YS};vec3 q=mix(p,c+${ES.toFixed(3)}*vec3(d.x*1.06,d.y*1.06*${YS},sqrt(max(.006,.35-dot(d.xy,d.xy)*1.15))-d.y*${(YS * EK).toFixed(4)}),ew(p));float k=cw(p);if(k>0.){vec2 f=c.xy+(p.xy-c.xy)*(1.+.06*smoothstep(.66,.54,length(d)));q=mix(q,vec3(f,ef(f)),k);}return q;}
   vec3 rimc(vec3 c,vec3 p,float ec){return mix(c,${lin(K.liner)},smoothstep(.72,.55,el(p))*(1.-ec));} // 眼眶的深色：睁眼时才有
   vec3 blush(vec3 c,vec3 p){return mix(c,vec3(.93,.33,.28),uBl*smoothstep(.78,.12,length((vec3(abs(p.x),p.yz)-vec3(2.02,2.2,2.95))*vec3(1.,1.45,.7))));} // 腮红：平时淡淡一点，高兴时更红
   vec3 de(vec3 p,vec3 n){vec3 a=df(ey(p)),t=normalize(abs(n.y)<.9?cross(n,vec3(0.,1.,0.)):cross(n,vec3(1.,0.,0.))),b=cross(n,t);return normalize(cross(df(ey(p+t*.03))-a,df(ey(p+b*.03))-a));}\n`;
@@ -209,11 +211,11 @@ const Hamster = (() => {
   const merge = l => { const P = [], N = [], I = []; let o = 0; for (const q of l) { P.push(...q.attributes.position.array); N.push(...q.attributes.normal.array); for (let i = 0; i < q.index.count; i++) I.push(q.index.getX(i) + o); o += q.attributes.position.count; } const r = new T.BufferGeometry(); r.setAttribute('position', new T.Float32BufferAttribute(P, 3)); r.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); r.setIndex(I); return r; };
   const sph = (r, x, y, z, sx = 1, sy = 1, sz = 1) => new T.SphereGeometry(r, 28, 20).scale(sx, sy, sz).translate(x, y, z), tube = (pts, r, n = 14, tip = 1, both) => { const c = new T.CatmullRomCurve3(pts.map(p => new T.Vector3(...p))), G = new T.TubeGeometry(c, n, r, 5), P = G.attributes.position, v = new T.Vector3(); if (tip < 1) for (let i = 0; i < P.count; i++) { const t = (i / 6 | 0) / n; c.getPointAt(t, v); const k = both ? lerp(tip, 1, Math.min(1, Math.sin(Math.PI * t) * 1.6) ** .7) : lerp(1, tip, t); P.setXYZ(i, lerp(v.x, P.getX(i), k), lerp(v.y, P.getY(i), k), lerp(v.z, P.getZ(i), k)); } return G; }; // tip：梢比根细多少
   const EYR = { value: 1 }; /* 眼珠照出来的屋子去掉大半颜色、压住亮度：旁边的红毛巾照进去，整只眼睛会发红 */
-  const ball = face((G => { const P = G.attributes.position, z0 = Array.from({ length: P.count }, (_, i) => P.getZ(i)); slant(G); for (let i = 0; i < P.count; i++) { const inn = ss(-.05, .42, EX - Math.abs(P.getX(i))); P.setZ(i, lerp(P.getZ(i), Math.max(P.getZ(i), z0[i]), inn) + .035 + inn * .1); } G.computeVertexNormals(); return G; })(merge([-1, 1].map(s => sph(.53, s * EX, EY, EZ, .96, 1.02 * YS, .96)))) /* 靠鼻子那半边不跟着额头往后斜：那里的皮比较高，斜过去会空出一个洞，洞里的毛看着像眼角长了一撮杂毛 */, new T.MeshStandardMaterial({ color: col('#130b0e'), roughness: .05, envMapIntensity: 1.5 }), 'eye', 'df0(position-vec3(0.,0.,.42*lm(position)))' /* 眼皮盖到哪，哪里的眼珠就往里收，不会从眼皮上面冒出来 */); ball.castShadow = false;
+  const ball = face((G => { const P = G.attributes.position, z0 = Array.from({ length: P.count }, (_, i) => P.getZ(i)); slant(G); for (let i = 0; i < P.count; i++) { const inn = ss(-.05, .42, (EX - Math.abs(P.getX(i))) / ES); P.setZ(i, lerp(P.getZ(i), Math.max(P.getZ(i), z0[i]), inn) + (.035 + inn * .1) * ES); } G.computeVertexNormals(); return G; })(merge([-1, 1].map(s => sph(.53 * ES, s * EX, EY, EZ, .96, 1.02 * YS, .96)))) /* 靠鼻子那半边不跟着额头往后斜：那里的皮比较高，斜过去会空出一个洞，洞里的毛看着像眼角长了一撮杂毛 */, new T.MeshStandardMaterial({ color: col('#130b0e'), roughness: .05, envMapIntensity: 1.5 }), 'eye', 'df0(position-vec3(0.,0.,.3*lm(position)))' /* 眼皮盖到哪，哪里的眼珠就往里收，不会从眼皮上面冒出来 */); ball.castShadow = false;
   { const m = ball.material, old = m.onBeforeCompile; m.onBeforeCompile = (q, r) => { old(q, r); q.fragmentShader = q.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n{vec3 n=normalize(vNormal);totalEmissiveRadiance+=vec3(.075,.03,.014)*smoothstep(0.,-.8,n.y)*smoothstep(.1,.55,n.z);}').replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n{vec3 e=reflectedLight.indirectSpecular;float l=dot(e,vec3(.3,.5,.2));reflectedLight.indirectSpecular=mix(vec3(l)*vec3(.92,1.,1.1),e,.3)*(.32/(.32+l))*uEyR;reflectedLight.directDiffuse*=.35;}').replace('void main() {', 'uniform float uEyR;\nvoid main() {'); q.uniforms.uEyR = EYR; }; } // 眼珠下半圈透一点暖棕，黑豆子才有深度
-  const glint = face(slant(merge([-1, 1].flatMap(s => [[.16, .15, .3, 1.12], [.07, -.15, -.22, 1]].map(([r, x, y, k]) => sph(r, s * (EX + .05) + x, EY + y, EZ + .5 * Math.sqrt(1 - (x / .5) ** 2 - (y / .64) ** 2) - .03, 1, k, .5))))), new T.MeshBasicMaterial({ color: new T.Color(1.7, 1.65, 1.55) }), 'glint', 'df0(position+vec3(uGz,0.))');
+  const glint = face(slant(merge([-1, 1].flatMap(s => [[.16, .15, .3, 1.12], [.07, -.15, -.22, 1]].map(([r, x, y, k]) => sph(r * ES * .85, s * EX + (s * .05 + x) * ES, EY + y * ES, EZ + (.5 * Math.sqrt(1 - (x / .5) ** 2 - (y / .64) ** 2) - .02) * ES, 1, k, .5))))), new T.MeshBasicMaterial({ color: new T.Color(1.7, 1.65, 1.55) }), 'glint', 'df0(position+vec3(uGz,0.))');
   // 闭眼：眼窝的凹面翻成凸面，皮毛自己盖过来（见 ey），再留一道缝。睡觉、眨眼是往下弯的；高兴是往上拱的“∩”
-  const lash = (f, r) => face(merge([-1, 1].map(s => tube([-1, -.7, -.35, 0, .35, .7, 1].map(a => { const x = Math.sin(a) * .54, y = f(a); const X0 = s * EX + x, Y0 = EY + y, z = eyeF(X0, Y0), n = V3(z - eyeF(X0 + .02, Y0), z - eyeF(X0, Y0 + .02), .02).normalize().multiplyScalar(.075); return [X0 + n.x, Y0 + n.y, z + n.z]; }), r, 26, .3, 1))), new T.MeshStandardMaterial({ color: col('#3d2119'), roughness: .9 }), 'slit');
+  const lash = (f, r) => face(merge([-1, 1].map(s => tube([-1, -.7, -.35, 0, .35, .7, 1].map(a => { const x = Math.sin(a) * .54 * ES, y = f(a) * ES; const X0 = s * EX + x, Y0 = EY + y, z = eyeF(X0, Y0), n = V3(z - eyeF(X0 + .02, Y0), z - eyeF(X0, Y0 + .02), .02).normalize().multiplyScalar(.075); return [X0 + n.x, Y0 + n.y, z + n.z]; }), r, 26, .3, 1))), new T.MeshStandardMaterial({ color: col('#3d2119'), roughness: .9 }), 'slit');
   const slit = lash(a => .02 - Math.cos(a * 1.45) * .24, .044), arch = lash(a => -.16 + Math.cos(a * 1.4) * .36, .052);
   const sz = (x, y) => { let b = 0, bd = 9; for (let i = 0; i < pos.count; i++) if (pos.getZ(i) > 2.4) { const d = Math.hypot(pos.getX(i) - x, pos.getY(i) - y); if (d < bd) { bd = d; b = pos.getZ(i); } } return b; }, on = (x, y, o = .02) => [x, y, sz(x, y) + o]; // 贴在脸的表面上
   /* 鼻子：上宽下窄的小心形，两个逗号形的鼻孔朝外下方开。以前是一颗光滑的粉色软糖，没有鼻孔，一近看就像塑料 */
@@ -351,7 +353,7 @@ const Hamster = (() => {
     // ↑ 要留余量，不能要求正好是 0：垫料从来不是平的，趴过、喝过水以后那几个数也只会慢慢接近 0。以前卡得太死，在笼子里几乎看不到待机动作
     // 没人管它的时候：东张西望、洗脸、抖毛
     if (still && !sat) { s.me.v += 1.7; s.sq.v -= .5; } sat = still; // 刚停下：屁股往下一坐，再弹回圆的
-    idle = still ? idle + dt : 0; if (!still) act = null; else if (!act && idle > 2.6) { { const l = ['look', 'wash', 'scratch', 'sniff', 'yawn', 'shake', 'groom', 'groom', 'seed', 'seed', (o.cheeks || 0) > .1 ? 'chew' : 'look'].filter(q => q !== last); /* 理毛、啃瓜子最好看，各放两份，多碰见几次 */ act = l[Math.random() * l.length | 0]; } last = act; actT = 0; if (act === 'shake') shake = 1; } if (act) { actT += dt; if (actT > { look: 2.6, wash: WASH, shake: 1, scratch: 2.3, yawn: 2.6, sniff: 2.6, chew: 3, groom: GROOM, seed: SEED }[act]) { if (act === 'groom') shake = 1; /* 理完抖一抖，毛就蓬回来了 */ act = null; idle = 0; } }
+    idle = still && !o.carried ? idle + dt : 0; if (!still || o.carried) act = null; /* carried：被人捧着。这时候只是趴稳了四处看，不理毛、不伸懒腰 */ else if (!act && idle > 2.6) { { const l = ['look', 'wash', 'scratch', 'sniff', 'yawn', 'shake', 'groom', 'groom', 'seed', 'seed', (o.cheeks || 0) > .1 ? 'chew' : 'look'].filter(q => q !== last); /* 理毛、啃瓜子最好看，各放两份，多碰见几次 */ act = l[Math.random() * l.length | 0]; } last = act; actT = 0; if (act === 'shake') shake = 1; } if (act) { actT += dt; if (actT > { look: 2.6, wash: WASH, shake: 1, scratch: 2.3, yawn: 2.6, sniff: 2.6, chew: 3, groom: GROOM, seed: SEED }[act]) { if (act === 'groom') shake = 1; /* 理完抖一抖，毛就蓬回来了 */ act = null; idle = 0; } }
     const hump = (n, d, k = 4) => act === n ? clamp(Math.min(actT, d - actT) * k, 0, 1) : 0, sip = o.drink || 0, lick = sip * (.5 + .5 * Math.sin(t * 40)), itch = ez(hump('scratch', 2.3)), yw = act === 'yawn' ? ez((actT - .25) / .45) * (1 - ez((actT - 1.25) / .35)) : 0, str = act === 'yawn' ? ez(actT / .5) * (1 - ez((actT - 1.7) / .7)) : 0; // 挠耳朵；打哈欠，顺便伸个懒腰
     /* 理毛：坐下来缩成一个三角饭团（底宽、顶窄，头埋进肚子），先舔一边，抬头看一眼，换一边，最后舔中间。
        那两下抬头很要紧：一直埋着头像坏掉了，抬一下才像在提防四周。
@@ -390,7 +392,7 @@ const Hamster = (() => {
       C.lerp(V3(B(1.98, 1.6, .5), B(2.5, 2.1, 1.7), B(3.72, 4.25, 4.75)), a); const k = 4 * c * (1 - c); return on3('head', d * (C.x + .2 * k), C.y, C.z + .3 * k).lerp(on3('chest', d * .5, -.7, -.1), c); }; // 停着的那只收在下巴底下：头歪过来会盖住这边的肩膀，爪子放得靠外就像从脸里长出来；收放时从脸外面绕（k）
     // 脚：对角线迈步；摊平时四肢往外滑开；站起来时前爪收在胸口；洗脸时搓脸
     feet.forEach((q, i) => {
-      const { s: d, f } = q.userData, st = U.uSt.value, cl = !!o.climb, a = ph + (f ? 0 : .5) + ((d > 0) === !!f ? 0 : Math.PI), x0 = d * (f ? lerp(1.12, .98, gg) : lerp(2.12, 1.85, gg)), z0 = (f ? lerp(2.5, 2.1, G0.w) - .15 * gg : -1.4 + .1 * gg) * lerp(st, 1 + (st - 1) * .4, gg), g0 = cl ? ZERO : G0.step(i, f, x0, z0);
+      const { s: d, f } = q.userData, st = U.uSt.value, cl = !!o.climb, a = ph + (f ? 0 : .5) + ((d > 0) === !!f ? 0 : Math.PI), x0 = d * (f ? lerp(1.12, .98, gg) : lerp(2.42, 2.05, gg)), z0 = (f ? lerp(2.5, 2.1, G0.w) - .15 * gg : -2.35 + .5 * gg) /* 平时的镜头在正后方：后脚要从屁股底下露出半截，不然整局都看不见脚 */ * lerp(st, 1 + (st - 1) * .4, gg), g0 = cl ? ZERO : G0.step(i, f, x0, z0);
       let x = x0 + g0.x, z = z0 + g0.z, y = g0.y, rx = g0.rx, ry = d * (f ? .12 : lerp(.32, .12, gg)), rz = 0; if (cl) { const am = 1.5 * go; y = Math.max(0, Math.sin(a)) * (.35 + run * .4) * go; z += Math.cos(a) * am; rx = Math.max(0, Math.sin(a)) * .5 * go; }
       const m = U.uMe.value; x += d * m * (f ? 2.75 : .6); z += m * (f ? .4 : -3.2); q.scale.set(1, 1 - .72 * clamp(m, 0, 1), 1); if (!f) { ry = lerp(ry, Math.PI - d * .35, clamp(m, 0, 1)); } else ry += d * m * .75;
       if (o.air) { const e = Math.min(1, Math.abs(o.air) * 1.6); z += (f ? .75 : -1.15) * e; y += (f ? .5 : -.25) * e; rx += (f ? -.5 : .55) * e; } // 腾空：前爪往前够，后腿往后蹬直
@@ -417,7 +419,7 @@ const Hamster = (() => {
   }
   // 三种显示方式：全身；只留影子（鼠眼视角里能看见自己的影子）；完全不见
   let show = true; const gripM = new T.Vector3(), gripD = new T.Vector3(0, 0, 1); function mode(m) { g.visible = m !== 'none'; show = m === 'full'; skin.forEach((q, i) => { q.visible = show || !i; }); const b = skin[0].material; b.colorWrite = b.depthWrite = show; extra.forEach(q => q.visible = show); feet.forEach(q => q.visible = show); }
-  const bump = v => { s.sq.v -= v; s.st.v += v * .3; };
+  const bump = v => { if (!Number.isFinite(v)) return; /* 坏掉的弹簧不会自己好，整只就画不出来了 */ s.sq.v -= v; s.st.v += v * .3; };
   // 星星始终正面朝镜头，侧过来就成了一根棍子
   const sq = new T.Quaternion(), faceTo = cam => { if (!stars.visible) return; g.getWorldQuaternion(sq).invert().multiply(cam.quaternion); stars.children.forEach((q, i) => { q.quaternion.copy(sq); q.rotateZ(calmMotion ? 0 : Math.sin(t * 5 + i * 2) * .35); }); };
   /* 嘴边那一点在世界里的位置：捧着的东西跟着它走。ahead 往前多远，up 往上多少 */ const mouth = (v, ahead = 0, up = 0) => { v.copy(gripM).addScaledVector(gripD, ahead); v.y += up; inner.updateWorldMatrix(true, false); return v.applyMatrix4(inner.matrixWorld); };

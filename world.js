@@ -185,20 +185,18 @@ const World = (() => {
   }), metalness: .5, roughness: .3, side: T.DoubleSide }), chips).rotation.y = .4;
   { const L = []; for (let i = 0; i < 34; i++) { const a = rnd(0, TAU), d = rnd(0, 1); L.push([i < 22 ? 19 + d * 7 : rnd(-23, 23), .28, i < 22 ? rnd(-9, 9) : (i % 2 ? 1 : -1) * rnd(13, 18), a]); } mesh(Fluff.worms(L), solid({ vertexColors: true, roughness: .42 }, 'float n=fbm(vO*5.);K*=.84+.3*n;hgt=n*.02;'), chips); }
   // 墙上的层板、书、画、绿植
-  const sh = group(room, -20, 118, -RZ + 9); box(92, 2.6, 18, M.wood, sh, 0, 0, 0, .8); let bxp = -42; ['#d4735c', '#6d9a8d', '#f0e0bf', '#e0a64a', '#41648f', '#e8b7a0', '#6d9a8d', '#8d5f3c', '#f0e0bf'].forEach((c, i) => { const w = 2.6 + (i * 7 % 4) * .7, h = 17 + (i * 5 % 7); box(w, h, 13, std(c), sh, bxp + w / 2, h / 2 + 1.3, 0, .3); bxp += w + .3; });
+  const sh = group(room, -20, 118, -RZ + 9); box(92, 2.6, 18, M.wood, sh, 0, 0, 0, .8); let bxp = -42; ['#d4735c', '#6d9a8d', '#f0e0bf', '#e0a64a', '#41648f', '#e8b7a0', '#6d9a8d', '#8d5f3c', '#f0e0bf'].forEach((c, i) => { const w = 2.6 + (i * 7 % 4) * .7, h = 17 + (i * 5 % 7); Props.book(group(sh, bxp + w / 2, 1.3, 0), Props.stand(w, h, 13), c); bxp += w + .3; });
   const soilM = solid({ color: col('#4a3325'), roughness: 1 }, 'float n=fbm(vO*1.6);K*=.6+.8*n;K=mix(K,vec3(.8,.76,.68),smoothstep(.72,.78,vn(vO*2.3+7.))*.5);hgt=n*.35;'), soil = (p, r, x, y, z) => mesh(new T.CircleGeometry(r, 40).rotateX(-Math.PI / 2), soilM, p, x, y, z, false);
   // 层板上：一盆绿萝，藤从层板边上垂下来
-  lathe([[0, 0], [5, 0], [6.4, 9], [5.6, 9], [5, 8], [0, 8]], M.glaze, sh, 28, 1.3, 0); soil(sh, 5.4, 28, 9.4, 0); {
+  { const g = group(sh, 28, 1.3, 0); g.scale.set(.76, .62, .76); Props.part('whitepot', 'white', g); Props.part('pebbles', 'white', g); } {
     const L = [], vs = [[-8, 10.4, -34], [-3, 11, -20], [3, 10.8, -43], [9, 10.2, -26], [13, 8.8, -13]].map(([x, z, y]) => [[28 + x * .2, 9.4, 1], [28 + x * .45, 12.6, 5], [28 + x * .8, 9.6, 9.4], [28 + x, 1, z], [28 + x * 1.1, y * .5, z + .4], [28 + x * 1.2, y, z - .3]]);
     vs.forEach((v, k) => { const c = new T.CatmullRomCurve3(v.map(q => new T.Vector3(...q))), n = Math.round(c.getLength() / 3.6); for (let i = 1; i <= n; i++) { const p = c.getPoint(i / n), s = i % 2 ? 1 : -1; L.push({ p: p.toArray(), yaw: s * (.75 + .3 * Math.sin(i * 2.1 + k)), a0: 1.05 + .2 * Math.sin(i * 1.7), a1: 2.7, st: 1.5, len: 4.6 - 1.7 * i / n + .5 * Math.sin(i * 3.1 + k), w: 1.75 - .6 * i / n, tw: s * .3, heart: true }); } });
     for (let i = 0; i < 12; i++) L.push({ p: [28 + Math.cos(i * 2.4) * 2.4, 9.2, Math.sin(i * 2.4) * 2.4], yaw: i * 2.4 + 1.5, a0: .3 + (i % 4) * .2, a1: 1.9 + (i % 3) * .3, st: 3.4 + (i % 5), len: 5.4 - (i % 3) * .5, w: 2.1, tw: (i % 3 - 1) * .3, heart: true });
     mesh(Fluff.plant(L, vs), Fluff.plantM('#4f9150', '#b5d077'), sh);
   }
   // 窗边那盆大的：靠墙的几片竖着长，朝屋里的往外垂
-  const pot = group(room, -168, 0, -14), potM = lathe([[0, 0], [11, 0], [14, 22], [15, 22], [15, 25], [12.6, 25], [12, 21], [0, 21]], M.terra, pot, 0, 0, 0); soil(pot, 12.4, 0, 22.6, 0); {
-    const L = []; for (let i = 0; i < 15; i++) { const y = i * 2.4 + .6, k = i / 14, wall = Math.max(0, -Math.sin(y)), out = lerp(.12, .62, k) * (1 - .6 * wall); L.push({ p: [Math.sin(y) * lerp(1, 5.5, k), 21.5, Math.cos(y) * lerp(1, 5.5, k)], yaw: y, a0: out, a1: out + lerp(.5, 1.75, k) * (1 - .55 * wall), st: lerp(27, 12, k) + 4 * Math.sin(i * 1.9), len: lerp(30, 24, k) + 3 * Math.sin(i * 2.7), w: lerp(7.6, 6.4, k) + .7 * Math.sin(i * 1.3), tw: .35 * Math.sin(i * 2.2) }); }
-    mesh(Fluff.plant(L), Fluff.plantM('#2f6b45', '#86b56a'), pot);
-  }
+  const pot = group(room, -168, 0, -14), potM = Props.part('pot', 'pot', pot); potM.scale.set(.66, .744, .66); soil(pot, 12.6, 0, 21.6, 0); // 盆口还是离地 25，踩着书爬上来一样高
+  { const l = Props.leaves(pot); l.scale.setScalar(.98); l.position.set(0, 23, 0); l.rotation.y = 4.89; } // 这个角度靠墙那侧叶子最短，不会插进墙里
   const pic = (x, y, w, h, d) => { box(w + 5, h + 5, 2, M.wood, room, x, y, -RZ + 1.4, .5); mesh(new T.PlaneGeometry(w, h), new T.MeshStandardMaterial({ map: tex(256, 320, d), roughness: .7 }), room, x, y, -RZ + 2.5, false); };
   pic(118, 150, 44, 55, (g, w, h) => { g.fillStyle = '#f0e0bf'; g.fillRect(0, 0, w, h); g.fillStyle = '#e0a64a'; g.beginPath(); g.arc(128, 120, 56, 0, TAU); g.fill(); g.fillStyle = '#6d9a8d'; g.beginPath(); g.ellipse(70, 330, 170, 120, 0, 0, TAU); g.fill(); g.fillStyle = '#d4735c'; g.beginPath(); g.ellipse(230, 350, 150, 110, 0, 0, TAU); g.fill(); });
   pic(164, 144, 28, 36, (g, w, h) => { g.fillStyle = '#dbe6dd'; g.fillRect(0, 0, w, h); g.fillStyle = '#c88a4c'; [[128, 200, 78, 84], [128, 130, 58, 52], [84, 84, 19, 21], [172, 84, 19, 21]].forEach(q => { g.beginPath(); g.ellipse(...q, 0, 0, TAU); g.fill(); }); g.fillStyle = '#f7e6c8'; g.beginPath(); g.ellipse(128, 222, 50, 58, 0, 0, TAU); g.fill(); g.fillStyle = '#221a26'; [106, 150].forEach(x => { g.beginPath(); g.arc(x, 124, 8, 0, TAU); g.fill(); }); });
@@ -257,6 +255,7 @@ const World = (() => {
     [[60, 70, .4], [440, 96, -.7], [120, 170, 1.2], [400, 214, .2], [470, 30, 1], [180, 40, -.4]].forEach(([x, y, r], i) => el(['#c4644a', '#d98f4e', '#b98a3e'][i % 3], x, y, 17, 8, r));
     g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#5b3a26'; g.font = '700 60px "Avenir Next", "Helvetica Neue", Arial, sans-serif'; g.fillText('11', W / 2, 352); g.font = '600 30px "Avenir Next", "Helvetica Neue", Arial, sans-serif';
     for (let d = 1; d <= 30; d++) { const c = (d + 5) % 7, r = Math.floor((d + 5) / 7), x = 58 + c * 66, y = 410 + r * 50, s = Math.sin(d * 7.3); g.fillStyle = c === 0 ? '#c4574a' : '#4b3a30'; g.fillText(d, x, y); if (d < now) { g.strokeStyle = '#b9574fcc'; g.lineWidth = 4; g.lineCap = 'round'; g.beginPath(); g.moveTo(x - 17, y + 13 + s * 3); g.lineTo(x + 17, y - 13 + s * 2); g.stroke(); } if (d === now) { g.strokeStyle = '#d9762f'; g.lineWidth = 5; g.beginPath(); g.ellipse(x, y, 27, 23, .2, .3, TAU + .1); g.stroke(); } if (d === 10) { el('#cf8b4d', x + 24, y + 18, 13, 12); [-1, 1].forEach(q => { el('#cf8b4d', x + 24 + q * 9, y + 8, 5, 5); el('#fbeed6', x + 24 + q * 5, y + 22, 6, 5); el('#241a18', x + 24 + q * 5, y + 16, 2, 2.3); }); } }
+    { const d = Math.max(15, now + 1), c = (d + 5) % 7, r = Math.floor((d + 5) / 7), x = 58 + c * 66, y = 410 + r * 50; if (d < 31) { g.strokeStyle = '#d4362c'; g.lineWidth = 8; for (const k of [0, 1]) { g.beginPath(); g.ellipse(x + k * 2, y - k * 2, 33 + k * 4, 28 + k * 2, -.15 + k * .2, .3, TAU + .5); g.stroke(); } } } // 红笔圈的是她出发的日子。粮没攒够、日子到了，她就往后挪一天
     calT.needsUpdate = true;
   }
   cal(1);
@@ -320,7 +319,7 @@ const World = (() => {
 
   // ---------- 固定家具 ----------
   const Mod = Models({ M, mesh, group, box, cyl, ball, lathe, extr, put, std }), house = Mod.house(cage);
-  const press = { value: new T.Vector3() }, face = { value: new T.Vector2(0, 1) }, cot = Fluff.shreds(press, face); cot.position.set(5.4, .1, .7); house.add(cot); const raise = y => { house.position.y = B - .4 + y; cot.position.y = .1 - y; }; // 换垫料时端走的是木屋，窝留在原地
+  const press = { value: new T.Vector4() /* xy 在哪，z 压多狠，w 脚底多高 */ }, face = { value: new T.Vector2(0, 1) }, cot = Fluff.shreds(press, face); cot.position.set(5.4, .1, .7); house.add(cot); const raise = y => { house.position.y = B - .4 + y; cot.position.y = .1 - y; }; // 换垫料时端走的是木屋，窝留在原地
 
   const WR = 11.4, [wheel, spinG] = Mod.wheel(cage, WR), clear = o => new T.MeshStandardMaterial({ color: col('#dff3ee'), transparent: true, opacity: .16, roughness: .08, side: T.DoubleSide, depthWrite: false, envMapIntensity: 1.6, ...o });
 
