@@ -95,18 +95,38 @@ const Body = ({ scene, Mod, group, mesh, ball, lathe, std, torch }) => {
   };
   const NUM = ['x', 'z', 'oz', 'hy', 'p0', 'p1', 'tw', 'rl', 'm0', 'm1', 'hang', 'lap', 'floor', 'at', 'cross'], turn = (a, b, k) => { let d = (b - a) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return a + d * k; };
   const mix = (a, b, k) => { if (k <= 0) return a; if (k >= 1) return b; const o = { ry: turn(a.ry, b.ry, k), legs: a.legs || b.legs }; NUM.forEach(n => o[n] = lerp(a[n], b[n], k)); ['an', 'kn', 'fl'].forEach(n => o[n] = [0, 1].map(i => a[n][i].clone().lerp(b[n][i], k))); o.fq = [0, 1].map(i => a.fq[i].clone().slerp(b.fq[i], k)); if (VRM.on && a.kneel && b.kneel) Object.assign(o, onKnees(o.hy), { kneel: 1 }); /* 从一种跪姿到另一种：膝盖一直贴着地，不会陷下去 */ else if (a.hang > .9 && b.kneel) kneelDown(o, a, b, k, 0); else if (a.kneel && b.hang > .9) kneelDown(o, b, a, k, 1); else if (a.hang > .9 && b.hang > .9 && !a.bend !== !b.bend) stoop(o, a, b, k); return o; };
-  /* 跪下、站起来。以前两只脚一起往后滑、脚尖穿进地里，像被放倒的。现在按人跪下的顺序：
-     先往前倾、踮脚往下蹲 → 右脚往后撤，右膝先着地 → 左膝跟着着地 → 脚背放平、坐下去。站起来倒着走。
-     身子往下沉的快慢、前倾多少跟着真人坐下/起身的录像（motion.js 的 sit、rise）；腿的先后是手排的，录像里没有跪。 */
+  /* 跪下、站起来。身子怎么动来自 NVIDIA Kimodo 生成的动作（motion.js 的 kneel、unkneel，做法见 bake/pack-kneel.py）：
+       跪下：胯一直待在脚的上方往下蹲、脚跟抬起来 → 膝盖往前落到地上，这时重心才离开脚 → 胯往前送，跪直；要坐到脚跟上的就往后坐
+       站起来：收脚尖、胸口前倾，重心先挪回脚上，膝盖才离地 → 蹬直
+     以前胯是匀着往前移的，蹲到一半时重心已经在脚前面四十厘米，像被放倒的。
+     落在哪不照搬生成的动作，按她的腿长从终点倒着算：膝盖一着地就钉在最后的位置，胯绕着膝盖转，脚尖踩住就不滑。
+     两只脚收到身子底下（起身时迈回来）是一只一只抬的，先右后左；这两小步和最后脚背放平是手排的，生成的动作里没有。
+     不用更常见的“一条腿在前”的单膝跪：她跪在笼子跟前，前面那个膝盖会伸进玻璃里。 */
   const back = k => .5 - Math.sin(Math.asin(1 - 2 * clamp(k, 0, 1)) / 3), BALL = V(0, -LEG.ankle, 11), TOE = V(0, -LEG.ankle, 15.5), HEEL = V(0, -LEG.ankle, -4), tv = V(), tq = Qt(); // back：把 ez 缓动过的进度还原成时间
   const low = q => Math.min(tv.copy(TOE).applyQuaternion(q).y, tv.copy(HEEL).applyQuaternion(q).y); // 这样摆，脚的最低点比脚腕低多少
   const toWorld = (P, v) => { const c = Math.cos(P.ry), s = Math.sin(P.ry); return V(P.x + v.x * c + v.z * s, v.y, P.z - v.x * s + v.z * c); }, toLocal = (P, v) => { const c = Math.cos(P.ry), s = Math.sin(P.ry), x = v.x - P.x, z = v.z - P.z; return V(x * c - z * s, v.y, x * s + z * c); };
+  const TIP = 1.05, LAY = Math.PI - (VRM.on ? .72 : .3), tipQ = qa(AX, TIP).clone(), tipY = -low(tipQ), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), yawOf = q => { tv.set(1, 0, 0).applyQuaternion(q); return Math.atan2(-tv.z, tv.x); }; // TIP：膝盖着地时脚跟抬多高；LAY：脚背放平
   function kneelDown(o, A, B, k, up) { // A 站着，B 跪着，o 已经是两头直接混合的结果
-    const u = back(k), m = Motion.part(up ? 'rise' : 'sit', u), d = up ? 1 - u : u, mid = Math.max(B.hy, 45.5), sink = x => { x = clamp(x, 0, 1); return lerp(up ? 1 - Motion.part('rise', 1 - x).y : Motion.part('sit', x).y, ss(x), .55); }; // 录像里是往椅子上坐，最后一下是放手落下去的；跪在地上没人这么摔自己，掺一半匀的
-    o.hy = d < .66 ? lerp(A.hy, mid, sink(d / .66)) : lerp(mid, B.hy, ss((d - .66) / .34)); const g = ss(d / .72), w = 1 - Math.abs(2 * d - 1) ** 3; o.x = lerp(A.x, B.x, g); o.z = lerp(A.z, B.z, g); o.p0 += m.p0 * .55 * w; o.p1 += m.p1 * .6 * w;
-    const L = v => toLocal(o, v);
-    o.an = []; o.kn = []; o.fq = []; [0, 1].forEach(i => { const e = i ? ss((d - .46) / .44) : ss((d - .1) / .46), tip = (i ? .95 : .6) * ss((d - (i ? .16 : .06)) / .36), q = A.fq[i].clone().multiply(qa(AX, tip)), n = L(toWorld(A, tv.copy(BALL).applyQuaternion(A.fq[i]).add(A.an[i]).clone())).sub(V().copy(BALL).applyQuaternion(q)), b = L(toWorld(B, B.an[i])); // 踮脚：前脚掌不动，脚跟抬起来
-      q.slerp(B.fq[i], e); n.lerp(b, e); n.y += Math.sin(e * Math.PI) * 3; n.y = Math.max(n.y, lerp(-low(q), n.y, ss((e - .9) / .1))); o.an[i] = n; o.fq[i] = q; o.kn[i] = L(toWorld(A, A.kn[i])).lerp(L(toWorld(B, B.kn[i])), ss(d / .5)); }); return o;
+    const t = back(k), nm = up ? 'unkneel' : 'kneel', low1 = ss((KNEEL - B.hy) / 12), l0 = Motion.land(nm), l1 = lerp(l0, up ? .32 : .64, low1), tc = t < l1 ? t / l1 * l0 : l0 + (t - l1) / (1 - l1) * (1 - l0); // l1：膝盖什么时候着地（起身时是离地）。low1：要坐到脚跟上的，给“坐下去”多留点时间
+    const C = i => Motion.curve(nm, i, tc), S = up ? B : A, F = up ? A : B, r0 = 1 - ss(t / (up ? .3 : .4)), r1 = ss((t - .5) / .5), ends = (i, s, f, g = 1) => C(i) * g + (s - Motion.curve(nm, i, 0) * g) * r0 + (f - Motion.curve(nm, i, 1) * g) * r1; // ends：每个场景的起点、终点弯得不一样，两头改成它自己的
+    const Bw = v => toWorld(B, v), win = (a, d) => up ? 1 - ss((t - a) / d) : ss((t - a) / d); // 下面几个：0 是站着的样子，1 是跪着的样子
+    const step = up ? [win(.7, .24), win(.5, .25)] : [win(.05, .27), win(.24, .27)], flat = up ? [win(lerp(0, .1, low1), .19), win(lerp(.03, .13, low1), .19)] : [win(l1 + .02, .19), win(l1 + .07, .19)], sat = lerp(C(7), up ? 1 - ss(t / .27) : ss((t - l1 - .08) / (.92 - l1)), low1); // 脚背要在膝盖着地以后才放平，放平了再往后坐（起身反过来）。不然腿折得太紧，膝盖会被顶起来
+    o.p0 = ends(2, S.p0, F.p0, .6) /* 骨盆往后收得少一点：她腰细裙子短，照搬会像在往后仰 */; o.p1 = ends(3, S.p1, F.p1); o.ry += ends(6, 0, 0, .6);
+    const toe = [], from = V(), to = V(), foot = [0, 1].map(i => {
+      const a0 = yawOf(A.fq[i]), b0 = yawOf(B.fq[i]), K = B.kn[i], shin = y => K.z - Math.sqrt(Math.max(0, LEG.shin ** 2 - (y - KH) ** 2)), y0 = A.ry + a0, w = y0 + wrap(B.ry + b0 - y0) * step[i]; // shin：膝盖钉在地上时，脚腕这么高就该在多后面
+      const tA = toWorld(A, V(0, -LEG.ankle, TOE.z).applyQuaternion(qa(AY, a0)).add(A.an[i])), tB = Bw(V().copy(TOE).applyQuaternion(tipQ).applyQuaternion(qa(AY, b0)).add(V(B.an[i].x, tipY, shin(tipY)))); tA.y = tB.y = 0; from.addScaledVector(tA, .5); to.addScaledVector(tB, .5);
+      const T1 = V().lerpVectors(tA, tB, step[i]), q = qa(AX, lerp(TIP * C(4 + i), LAY, flat[i])).clone(), n = V(); toe[i] = T1.clone(); T1.y = Math.sin(Math.PI * step[i]) * Math.min(5, .8 + tA.distanceTo(tB) * .12);
+      if (flat[i] > 0) { const y = Math.max(lerp(tipY, B.an[i].y, flat[i]), -low(q)) + Math.sin(Math.PI * flat[i]) * lerp(2.5, 1.2, low1); /* 翻脚背时提起来一点，脚尖不刮地 */ n.copy(Bw(V(B.an[i].x, y, shin(y)))); } else n.copy(T1).sub(V().copy(TOE).applyQuaternion(q).applyQuaternion(qa(AY, w)));
+      return { n, q, w };
+    });
+    // 胯：膝盖着地以前跟着脚尖走，着地以后绕着膝盖转
+    const kz = (B.kn[0].z + B.kn[1].z) / 2, a1 = Math.asin(.65), ang = lerp(a1, Math.asin(clamp(kz / LEG.thigh, -1, 1)), sat), hip = V(0, KH + LEG.thigh * Math.cos(ang) + LEG.drop * (1 + Math.cos(o.p0) - Math.cos(B.p0)), kz - LEG.thigh * Math.sin(ang) + LEG.drop * (Math.sin(o.p0) - Math.sin(B.p0)));
+    hip.x = 2.2 * (Math.sin(Math.PI * step[0]) - Math.sin(Math.PI * step[1])); /* 抬哪只脚，重心就先挪到另一只上 */ const at = V().addVectors(toe[0], toe[1]).multiplyScalar(.5).add(V(A.x, 0, A.z).sub(from).lerp(Bw(hip).sub(to), C(1)));
+    o.x = at.x; o.z = at.z; o.hy = lerp(hip.y, A.hy, C(0));
+    o.round = 5 * Math.sin(Math.PI * t); const u = up ? 1 - t : t, REL = up ? .7 : .6 /* 趴得很低的姿势，膝盖最后不是贴着地的：从这时起慢慢过渡。拖到最后一刻才过渡，膝盖会弹起来，把裙子前片顶穿 */, r = 1 - ss(u / .3); o.an = []; o.fq = []; o.kn = [];
+    foot.forEach(({ n, q, w }, i) => { const f = qa(AY, w - o.ry).clone().multiply(q), a = toLocal(o, n), g1 = ss(flat[i] * 3) * (1 - ss((u - REL) / (1 - REL))); if (g1 > 0) { // 腿折起来的时候，胯差一厘米膝盖就能翘十厘米：按大腿的长度把膝盖对准，脚腕跟着挪
+        const h = V(sg(i) * LEG.x, -LEG.drop, 0).applyQuaternion(qa(AX, o.p0)); h.y += o.hy; const k0 = toLocal(o, Bw(B.kn[i])), k1 = V().subVectors(k0, h).setLength(LEG.thigh).add(h), y = -low(q); a.lerp(V().subVectors(a, k0).setLength(LEG.shin).add(k1), g1); a.y = Math.max(a.y, y); }
+      if (r > 0) { const g = qa(AY, yawOf(A.fq[i])).clone(); a.y += (A.an[i].y - LEG.ankle) * r; f.multiply(Qt().slerp(g.conjugate().multiply(A.fq[i]), r)); } /* 走到一半就开始跪：脚从当时抬着的样子接下去 */ o.an[i] = a; o.fq[i] = f; o.kn[i] = toLocal(o, toWorld(A, A.kn[i])).lerp(toLocal(o, Bw(B.kn[i])), ss(u / .5)); }); return o;
   }
   // 站着弯腰去拿：胸口先下去，骨盆跟上，最后膝盖才弯；屁股往后坐，人才不会往前栽
   function stoop(o, a, b, k) { const dn = !!b.bend, u = back(k), m = Motion.part(dn ? 'pick' : 'lift', u), B = dn ? b : a; o.hy = lerp(a.hy, b.hy, m.y); o.p0 = lerp(a.p0, b.p0, m.k0); o.p1 = lerp(a.p1, b.p1, m.k1); o.bend = 1; return o; }
@@ -189,7 +209,7 @@ const Body = ({ scene, Mod, group, mesh, ball, lathe, std, torch }) => {
     const W = p.hang + p.lap + p.floor || 1; if (p.hang) { // 垂着的手跟着录像里的上臂、小臂走；手肘在哪也记下来（eHint），别让解算另找一个位置
       const u = armW('u' + i, 0, s), g = armW('g' + i, 1, s), q = hq(f0.copy(g).add(fd.set(0, -.45, 0)).normalize(), dirW(V(-s, 0, .3))); eHint[i].copy(u).addScaledVector(g, -.6); add(p.hang / W, V().copy(S).addScaledVector(u, BONE.upper).addScaledVector(g, BONE.fore - .5).sub(V(0, WR, 0).applyQuaternion(q)), q); }
     if (p.lap) { const a = J.hj[i], b = J.kn[i], d = V().subVectors(b, a).normalize(), n = V(0, 1, 0).addScaledVector(d, -d.y); if (n.length() < .3) n.copy(dirW(V(0, .3, 1))); n.normalize(); const f = d.clone().addScaledVector(dirW(V(-s * .25, -.12, .5)), .7); add(p.lap / W, V().lerpVectors(a, b, p.at).addScaledVector(n, day ? 9.8 + 7.5 * Math.abs(d.y) : 10.2).add(dirW(V(VRM.on ? s * (3.6 * p.cross + (day ? 0 : 5 * Math.abs(d.y))) : 0, 0, day ? 0 : 4 * Math.abs(d.y)))), hq(f, n.clone().negate())); }
-    if (p.floor) add(p.floor / W, world(p, p.fl[i]), hq(dirW(V(-s * .3, -.02, 1)), V(0, -1, 0)));
+    if (p.floor) add(p.floor / W, world(p, p.fl[i]), hq(dirW(V(-s * .3, -.02, 1)), V(0, -1, 0))); if (p.round) P.add(dirW(V(s * p.round, 0, 0))); // 跪下、起身的半路上手往外绕一点，不从撑开的裙摆里穿过去
     const q = Q[0][1]; let a = Q[0][0]; for (let k = 1; k < Q.length; k++) { a += Q[k][0]; q.slerp(Q[k][1], Q[k][0] / a); } P.y = Math.max(P.y, 2.6); return [P, q];
   }
   const f0 = V(), fd = V(), ax = V(), inv = Qt(), mid = V(), wristOf = (P, q) => V(0, WR, 0).applyQuaternion(q).add(P);

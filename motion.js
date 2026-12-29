@@ -3,6 +3,7 @@
    两种用法：
      1. 一直循环的（walk、idle）：交给 AnimationMixer 播，换动作时用 crossFade 淡过去。
      2. 有头有尾的（sit、rise、pick、lift）：游戏已经定好了进度，这里只说“进度走到一半时，哪儿先动、哪儿后动”。
+   跪下、站起来（kneel、unkneel）录像里没有，是 NVIDIA Kimodo 按文字生成的，打包方法见 bake/pack-kneel.py。
    加新动作：在 bake/pack-moves.py 里加一段，这里用 play('名字') 或 part('名字', 进度) 就行。 */
 const Motion = (() => {
   const FADE = .25, NODES = ['hip', 'che', 'nod', 'f0', 'f1', 'u0', 'u1', 'g0', 'g1']; let data = null;
@@ -25,5 +26,8 @@ const Motion = (() => {
   // 有头有尾的动作：u 是时间走了几成，给出高低、前后、骨盆、胸口各走了几成（起点 0，终点 1），lean 是中途比终点多弯的那一截（弧度）
   const memo = {}, at = (v, u) => { const x = clamp(u, 0, 1) * (v.length - 1), i = Math.min(v.length - 2, x | 0); return lerp(v[i], v[i + 1], x - i); };
   function part(name, u) { const p = memo[name] ||= data.find(c => c.name === name).v, [y, z, a, b] = p, e = v => at(v, u) / v[v.length - 1]; return { y: e(y), z: e(z), p0: at(a, u) - a[a.length - 1] * e(y), p1: at(b, u) - b[b.length - 1] * e(y), k0: e(a), k1: e(b) }; }
-  const api = { make, part }; api.ready = load('tex/moves.json'); return api;
+  // 直接读第 i 条线（kneel、unkneel 有 8 条，各是什么见 bake/pack-kneel.py）。两个取样之间走曲线：身子整个跟着它动，走折线会一顿一顿的
+  const curve = (name, i, u) => { const v = (memo[name] ||= data.find(c => c.name === name).v)[i], n = v.length - 1, x = clamp(u, 0, 1) * n, j = Math.min(n - 1, x | 0), f = x - j, a = v[j], b = v[j + 1], p = v[Math.max(0, j - 1)], q = v[Math.min(n, j + 2)]; return a + f * .5 * (b - p + f * (2 * p - 5 * a + 4 * b - q + f * (3 * (a - b) + q - p))); };
+  const land = name => data.find(c => c.name === name).land; // 膝盖着地（起身是离地）在第几成
+  const api = { make, part, curve, land }; api.ready = load('tex/moves.json'); return api;
 })();
