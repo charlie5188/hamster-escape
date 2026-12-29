@@ -99,7 +99,7 @@ function furry(geo, { len = .3, den = 9, n = LITE ? 9 : 16, droop = .35, tint = 
    2. 根暗梢亮。光照不进毛根，所以根部压暗、偏暖。
    3. 顺毛的光泽。高光是沿着毛的方向拉出来的一道带子，不是一个圆点（hairS，Kajiya-Kay 的做法）；逆光时毛梢透亮。
    geo 要带 normal、color、fur（毛长）；comb（倒向）没有就按 fall 算。fd 是 glsl 里的变形函数，毛和身体走同一个，所以怎么压扁拉长都不脱开。
-   rad：东西的半径，给了就按「离表面多远」来减毛，看不见时整件不画，还能用 userData.twin() 再出一份（共用毛的数据，拖鞋左右脚、地毯一块块都靠它）。gloss：光泽，羊毛和毛绒布比真毛哑。paint：毛的颜色算完以后再加的一段着色器，仓鼠的“胡椒盐”毛色靠它（见 hamster.js 的 AGOUTI）。 */
+   rad：东西的半径，给了就按「离表面多远」来减毛，看不见时整件不画，还能用 userData.twin() 再出一份（共用毛的数据，拖鞋左右脚、地毯一块块都靠它）。gloss：光泽，羊毛和毛绒布比真毛哑。root 里可以改 wk：这根毛画多粗（1 是原样）。paint：毛的颜色算完以后再加的一段着色器，仓鼠的“胡椒盐”毛色靠它（见 hamster.js 的 AGOUTI）。 */
 /* 画质档位给毛打的折扣（game.js 的 grade 来改）：fur 是地毯、拖鞋、苔藓这些，mine 是仓鼠自己。
    玩家一直盯着仓鼠看，所以它最后才减，而且只减一点点；少画的部分把每根画粗补回来 */
 const THIN = { fur: 1, mine: 1 };
@@ -143,12 +143,12 @@ function strands(geo, { n = 40000, w = .036, seg = LITE ? 3 : 5, clump = .34, ga
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, uniforms, { uPx: px, uFlow: flow, uLift: lift, uLiC: LIFTC, uSun: SUNK, uSelf: SELFK });
     s.vertexShader = `attribute vec3 iP,iN,iM,iC,iK;attribute vec4 iR;uniform vec2 uPx;uniform vec3 uFlow;varying float vPx;varying vec3 vC,vT;varying vec4 vS;\n` + pre + '\n' + s.vertexShader
-      .replace('#include <beginnormal_vertex>', `float ht=position.y,fu=iR.x,uf=mix(.42,1.,smoothstep(.12,.45,iR.x));vec3 ro=iP,hc=iC,nI=iN,mI=iM,kI=iK;${root}
+      .replace('#include <beginnormal_vertex>', `float ht=position.y,fu=iR.x,uf=mix(.42,1.,smoothstep(.12,.45,iR.x));vec3 ro=iP,hc=iC,nI=iN,mI=iM,kI=iK;float wk=1.;${root}
         #define CUR(t) (ro+fu*(nI*uf*(t*(1.-.45*t)*${(up / .55).toFixed(3)}-.03)+mI*(t*t*.76+t*.24)*${lie.toFixed(3)})+kI*(t*sqrt(t)))
         vec3 pA=fd(CUR(ht)),pB=fd(CUR((ht+.12))),r0=fd(ro),nn=normalize(fd(ro+nI*.15)-r0),fl=(uFlow-vec3(0.,.16,0.))*fu;pA+=fl*ht*ht;pB+=fl*(ht+.12)*(ht+.12);
         vec3 objectNormal=normalize(nn-kI*(.9*ht/${clump.toFixed(3)})+mI*.25*ht);`)
       .replace('#include <begin_vertex>', `vec3 transformed=pA;${floor}vC=hc;vS=vec4(ht,iR.y,iR.z,fu);vT=(modelViewMatrix*vec4(pB-pA,0.)).xyz;`)
-      .replace('#include <project_vertex>', `vec4 mvPosition=modelViewMatrix*vec4(transformed,1.);${rad ? `float lw=pow(clamp(${(w / lod).toFixed(5)}/(max(.5,distance(cameraPosition,(modelMatrix*vec4(${mid.x.toFixed(2)},${mid.y.toFixed(2)},${mid.z.toFixed(2)},1.)).xyz)-${rad.toFixed(2)})*uPx.x),${least.toFixed(2)},1.),-.85);` : ''}{vec3 sd=cross(normalize(vT),normalize(mvPosition.xyz));float l=length(sd),pw=-mvPosition.z*uPx.x;vPx=1.-smoothstep(1.2,3.5,${w.toFixed(4)}/pw);float hw=${(w / 2).toFixed(4)}*iR.w*${rad ? 'lw*' : ''}uPx.y*(ht<.35?.8+.57*ht:1.);hw=max(hw*(1.-.75*max(0.,ht-.35)/.65),pw*(.8-.35*ht));mvPosition.xyz+=sd/max(l,.15)*position.x*hw;}gl_Position=projectionMatrix*mvPosition;`);
+      .replace('#include <project_vertex>', `vec4 mvPosition=modelViewMatrix*vec4(transformed,1.);${rad ? `float lw=pow(clamp(${(w / lod).toFixed(5)}/(max(.5,distance(cameraPosition,(modelMatrix*vec4(${mid.x.toFixed(2)},${mid.y.toFixed(2)},${mid.z.toFixed(2)},1.)).xyz)-${rad.toFixed(2)})*uPx.x),${least.toFixed(2)},1.),-.85);` : ''}{vec3 sd=cross(normalize(vT),normalize(mvPosition.xyz));float l=length(sd),pw=-mvPosition.z*uPx.x;vPx=1.-smoothstep(1.2,3.5,${w.toFixed(4)}/pw);float hw=${(w / 2).toFixed(4)}*iR.w*wk*${rad ? 'lw*' : ''}uPx.y*(ht<.35?.8+.57*ht:1.);hw=max(hw*(1.-.75*max(0.,ht-.35)/.65),pw*(.8-.35*ht));mvPosition.xyz+=sd/max(l,.15)*position.x*hw;}gl_Position=projectionMatrix*mvPosition;`);
     if (lift.self) softShade(s);
     s.fragmentShader = `${paint ? 'uniform float uAg;' : ''}varying vec3 vC,vT;varying vec4 vS;varying float vPx;uniform float uLift,uSun,uSelf;uniform vec3 uLiC;\n` + s.fragmentShader
       .replace('#include <normal_fragment_begin>', 'float faceDirection=1.;vec3 normal=normalize(vNormal);vec3 geometryNormal=normal;')
