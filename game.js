@@ -1368,18 +1368,32 @@ function rocked() {
   m.position.sub(rkC).applyQuaternion(rkQ).add(rkC); m.position.x -= Math.cos(ry) * a * Shell.R; m.position.z += Math.sin(ry) * a * Shell.R; m.quaternion.premultiply(rkQ); m.updateMatrixWorld(true);
 }
 const smell = () => seeds.some(s => s.bury && Math.hypot(s.m.position.x - P.x, s.m.position.z - P.z) < 7);
-// 跑轮不用按键：朝着它走进去就开跑；松手就跟着惯性再小跑几步，然后自己下来；往别处走，马上下来。
+// 跑轮不用按键：朝着它走进去就开跑；松手就被轮子带着荡一下，然后自己下来（见 sway）；往别处走，马上下来。
 // 人在轮子里，脚就得跟着轮子跑（tread），不看有没有按键：以前一松手腿就停，轮子还在全速转，它像个摆设一样站在里面。下来以后轮子自己接着转，那是留给拖家具的掩护。
 // 要正对着往里走一小会儿才算，斜着路过不会被吸上去；下来以后得先松开方向键，才会再上去
 const WHEEL_R = 11.1; // 轮子里踩着的那一圈，离轴心多远
 const WHEEL_OUT = .4; // 从轮子里走出来用几秒
-// 轮子转多快：1 是平常全速，惯性只剩 2.5 秒时慢慢停下来
-const spinK = () => clamp(S.cover / 2.5, 0, 1);
+// 惯性够轮子转多快：1 是平常全速，只剩 2.5 秒时慢慢停下来。spinTo 换成每秒转多少弧度；spinW 是轮子这一刻真正的转速，人踩上去会把它拖慢
+const spinK = () => clamp(S.cover / 2.5, 0, 1), spinTo = () => spinK() * 4.2 * (1 + S.rev * 1.2 + S.hot * .8);
+let spinW = 0;
 // 脚下的地面往后退多快。平时就是走路的速度；刚蹬起来那一下轮子还没转，脚先动
-const tread = () => !S.wheel ? P.speed : S.wheelOut ? 2 * (-4.5 - S.wheelZ) / WHEEL_OUT * Math.max(0, 1 - S.wheelOut / WHEEL_OUT) : Math.max(spinK(), P.speed > 1 ? .35 : 0) * (44 + 18 * S.rev + 16 * S.hot);
+const tread = () => !S.wheel ? P.speed : S.wheelOut ? 2 * (-4.5 - S.wheelZ) / WHEEL_OUT * Math.max(0, 1 - S.wheelOut / WHEEL_OUT) : S.sway ? WHEEL_R * Math.abs(spinW - S.sway.v) : Math.max(spinK(), P.speed > 1 ? .35 : 0) * (44 + 18 * S.rev + 16 * S.hot);
 let wheelIn = 0, wheelHold = false, wheelIdle = 0, wheelAway = 0, wheelLock = null;
 const onWheel = () => { S.wheel = true; S.wheelT = S.wheelOut = 0; wheelIn = wheelIdle = wheelAway = 0; wheelLock = { x: 0, y: 0 }; P.air = false; P.vy = P.buf = 0; climbT = 0; if (S.phase === 'day') once('wheelD', '吱嘎吱嘎。跑起来，心就不慌了。', 4.5); };
 const offWheel = turn => { if (!S.wheelOut) { S.wheelOut = .001; S.wheelZ = P.z - cz; S.wheelTurn = turn; wheelHold = true; } };
+/* 松手以后，轮子和仓鼠互相较劲：脚一停就等于抓住了轮子，被它往后带上去三十来度；身子的重量又把轮子拖慢，于是荡回来，像跷跷板。
+   轮子转满了：荡回来时它迈开腿往下跑，把轮子又蹬了起来，顺势跑出去，轮子接着空转（拖家具的掩护还在）。
+   轮子还没转满：劲不够，人和轮子一起来回晃一下就停住。掩护也跟着没了，本来也只剩一两秒。
+   P.wa 是人偏离最低点多少，v 是它变得多快。脚底下的速度就是轮子和人的转速差（见 tread），所以被带上去时脚是踩住的，往下跑时腿才动。
+   写在每帧都走的地方，不写在 move 里：主人一伸手 move 就停了，人不能定在半空。开了“减少动态”就不荡，小跑几步直接下来 */
+function sway(dt) {
+  const q = S.sway ??= { v: 0, t: 0, light: S.cover < 2.5, run: false, back: false, done: false }, g = 32 * Math.sin(P.wa); q.t += dt;
+  if (q.done) { q.v = 0; P.wa = lerp(P.wa, 0, Math.min(1, dt * 9)); spinW = lerp(spinW, spinTo(), Math.min(1, dt * 8)); return; }
+  if (q.run) { q.v -= g * .62 * dt; spinW = lerp(spinW, spinTo(), Math.min(1, dt * 6)); }
+  else { if (spinW > 3.3) spinW = lerp(spinW, 3.3, Math.min(1, dt * 18)); /* 转得再快也只带到这么高，不然就翻过去了 */ spinW -= (g + (q.light ? 1.8 * spinW : 0)) * dt; q.v = spinW * ez(q.t / .12); q.run = !q.light && spinW < .7; q.back ||= spinW < -.1; }
+  P.wa += q.v * dt; if (q.light) S.cover *= Math.exp(-dt * 2.5);
+  if (q.run ? P.wa < .12 : q.light && q.t > .2 && (q.back && spinW > 0 && P.wa > -.1 /* 一来一回，晃完了 */ || spinW * spinW / 2 + 32 * (1 - Math.cos(P.wa)) < .2)) { q.done = true; if (q.light) S.cover = 0; }
+}
 /* 甩飞：先粘在轮子上转一整圈（P.wa 从 0 到 2π，镜头和身子都跟着翻），再从敞开的那面飞出来，落在垫料上晕一会儿。
    这一圈里 P.x / P.z / P.f 不动，只有画面在转：第三人称的镜头就能停在原处看完，碰撞也不用管。
    开了“减少动态”就不转圈，直接飞出来 */
@@ -1550,13 +1564,13 @@ function move(dt) {
   if (S.wheel) { // 跑得越久，惯性留下的掩护越长，封顶 13 秒
     // 上来时镜头会转，手里还按着原来那个键：没换方向之前都算在跑，不然一上来就被判成要走
     if (wheelLock && S.wheelT < .1) wheelLock = { x: r, y: f }; else if (wheelLock && (S.wheelT > .5 && !tp || m < .2 || r * wheelLock.x + f * wheelLock.y < .7 * Math.min(1, m))) wheelLock = null;
-    const along = wheelLock || (tp ? vz < .6 * Math.min(1, m) : vx > .5 * Math.min(1, m)), go = !S.wheelOut && m > .2 && along; wheelAway = !along && m > .3 ? wheelAway + dt : 0; wheelIdle = go ? 0 : wheelIdle + dt; /* 只要没在跑就算歇着：摇杆只歪一点点时，既不算跑也不算走开，会一直站在里面 */ if (go) { S.cover = Math.max(S.cover - dt, Math.min(13 + 5 * S.rev, S.cover + dt * (run ? 4.4 : 3.2))); if (S.cover >= 13) S.rev = Math.min(1, S.rev + dt / (run ? 2 : 3.6)); /* 满了还跑：越转越急 */ if (S.rev >= 1 && tight()) hotter(dt, run); P.step += dt * 15 * (1 + S.rev * .6 + S.hot * .5); P.speed = 44 + 18 * S.rev + 16 * S.hot; if (S.rev > .3) { once('rev', '越转越快了……腿快跟不上了。', 3); if (!calm) P.shake = Math.max(P.shake, .03 + S.rev * .07 + S.hot * .12); } } else { P.speed = 0; if (!S.wheelOut) P.step += dt * 15 * spinK(); }
+    const along = wheelLock || (tp ? vz < .6 * Math.min(1, m) : vx > .5 * Math.min(1, m)), go = !S.wheelOut && m > .2 && along; wheelAway = !along && m > .3 ? wheelAway + dt : 0; wheelIdle = go ? 0 : wheelIdle + dt; /* 只要没在跑就算歇着：摇杆只歪一点点时，既不算跑也不算走开，会一直站在里面 */ if (go) { S.cover = Math.max(S.cover - dt, Math.min(13 + 5 * S.rev, S.cover + dt * (run ? 4.4 : 3.2))); if (S.cover >= 13) S.rev = Math.min(1, S.rev + dt / (run ? 2 : 3.6)); /* 满了还跑：越转越急 */ if (S.rev >= 1 && tight()) hotter(dt, run); P.step += dt * 15 * (1 + S.rev * .6 + S.hot * .5); P.speed = 44 + 18 * S.rev + 16 * S.hot; if (S.rev > .3) { once('rev', '越转越快了……腿快跟不上了。', 3); if (!calm) P.shake = Math.max(P.shake, .03 + S.rev * .07 + S.hot * .12); } } else { P.speed = 0; if (!S.wheelOut) P.step += dt * 15 * Math.min(1.4, tread() / 44); }
     // 上去和下来都用零点几秒转过去，不硬切：现在是走着走着就上去的，画面突然一甩会懵。转完鼠标就归玩家
     const out = S.wheelOut > 0, k = Math.min(1, dt * 10), face = out ? Math.PI : -Math.PI / 2; S.wheelT += dt; if (out) { S.wheelOut += dt; P.speed = 0; }
     P.x = lerp(P.x, cx - 30, k); P.z = out ? cz + lerp(S.wheelZ, -4.5, (q => q * (2 - q))(Math.min(1, S.wheelOut / WHEEL_OUT))) /* 和 tread 是同一条曲线：走出来的每一步都踩得住 */ : lerp(P.z, cz - 13, k); if (out || S.wheelT < .5) { P.by += angle((out && !tp && !S.wheelTurn ? P.yaw : face) - P.by) * k; if (!tp) { if (!out || S.wheelTurn) P.yaw += angle(face - P.yaw) * k; } else if (!out) P.yaw += angle(.35 - P.yaw) * k; P.pitch = lerp(P.pitch, tp ? P.pitch : 0, k); } else if (!tp) P.by = face;
-    P.wa = lerp(P.wa, calm || !go ? 0 : .34 * ez((S.rev - .3) / .7) + S.hot * (.45 + .4 * Math.sin(S.t * 5.5)), Math.min(1, dt * 6)); if (S.rev >= 1 && go) { if (!tight()) { S.flung++; return fling(); } if (S.hot >= 1) return splat(); } // 跟不上轮子，身子一点点被带到后面去
+    if (!S.sway) P.wa = lerp(P.wa, calm || !go ? 0 : .34 * ez((S.rev - .3) / .7) + S.hot * (.45 + .4 * Math.sin(S.t * 5.5)), Math.min(1, dt * (out ? 10 : 6))); if (S.rev >= 1 && go) { if (!tight()) { S.flung++; return fling(); } if (S.hot >= 1) return splat(); } // 跟不上轮子，身子一点点被带到后面去
     P.f = B; P.y = B + (out ? lerp(1.6, 0, clamp(S.wheelOut / .3, 0, 1)) : lerp(0, 1.6, clamp(S.wheelT / .3, 0, 1))) + P.h + (calm ? 0 : Math.sin(P.step * 2) * .16 * (out ? 0 : Math.min(1, tread() / 44)));
-    if (S.wheelOut > WHEEL_OUT) { S.wheel = false; S.wheelOut = 0; P.z = cz - 4.5; } else if (wheelAway > .1) offWheel(false); else if (wheelIdle > .7) offWheel(Math.abs(angle(P.yaw + Math.PI / 2)) < .9); return; // 自己歇下来的才帮忙转身朝外；按着方向下来的不动镜头
+    if (S.wheelOut > WHEEL_OUT) { S.wheel = false; S.wheelOut = 0; P.z = cz - 4.5; } else if (wheelAway > .1) offWheel(false); else if (S.sway ? S.sway.done : wheelIdle > .7) offWheel(Math.abs(angle(P.yaw + Math.PI / 2)) < .9); return; // 自己歇下来的才帮忙转身朝外；按着方向下来的不动镜头
   }
   P.wa = lerp(P.wa, 0, Math.min(1, dt * 9)); if (S.climb) return S.climb.grab ? grabbing(dt, into(S.climb) < -.3) : climbing(dt, into(S.climb) > .2 || up); if (S.hang) return hanging(dt, into(S.hang) > .2 || up, into(S.hang) < -.3);
   if (S.roll > 0) { // 动作本身在 hamster.js 的 bathe；这里管挪到沙盆中间、扬沙、压出窝
@@ -1667,7 +1681,8 @@ function update(dt) {
   packing(); Room.nuts.tick(dt); if (!S.last && S.zone === 'room' && S.mode === 'play' && S.phase === 'night' && sayT <= 0 && P.f < 3 && Math.hypot(P.x - Room.nuts.x, P.z - Room.nuts.z) < 13) { if (S.day < 2); else if (S.nut.clip) once('nutClip', '夹上了。……她知道是我。', 5); else if (!S.nut.open) once('nut', '坚果！就隔着一层塑料。', 4.5); }
   for (const s of seeds) { if (s.wait > 0) s.wait -= dt; if (s.m.glow) { const q = s.m.position, n = clamp(1.25 - Math.hypot(q.x - P.x, q.z - P.z, (q.y - P.y) * .8) / 45, 0, 1); s.m.glow.material.opacity = n * (S.phase === 'night' ? .3 : .1) * (1 + Math.sin(S.t * 2.4 + q.x) * .25); } if (s.bury) continue; if (s.grow) { const q = s.m.position, dx = q.x - P.x, dz = q.z - P.z, d = Math.hypot(dx, dz) || 1, a = S.zone === 'cage' ? clamp(1.35 - d / 4.6, 0, 1) * .75 : 0; s.a = lerp(s.a || 0, a, Math.min(1, dt * 9)); s.m.rotation.set(dz / d * s.a, s.ry, -dx / d * s.a + (calm ? 0 : Math.sin(S.t * 1.7 + q.x) * .025)); if (d < 15 && S.mode === 'play' && (found('sprout'), 1)) once('sprout', '湿木屑里冒了棵苗。……是我忘了吃的那颗瓜子。', 5); } const p = s.m.position, g = floorAt(s); if (p.y > g + .05) { s.vy -= 90 * dt; p.y += s.vy * dt; p.x += s.vx * dt; p.z += s.vz * dt; if (p.y <= g) { p.y = g; s.vy = s.vx = s.vz = 0; if (S.mode === 'play' && !s.quiet) A.step('bed'); s.quiet = false; } } else p.y = g; }
   lidA = lerp(lidA, own.st === 'grab' && S.zone === 'cage' ? 9 : S.squeeze ? Math.max(S.gap, 1 + .75 * Math.sin(clamp(S.squeeze.t, 0, 1) * Math.PI)) /* 钻的时候是拿背顶着门过去的 */ : S.gap + S.bite, Math.min(1, dt * 9)); if (own.st !== 'visit') lid.rotation.z = lidAng(lidA);
-  const w = spinK(), rv = w * 4.2 * (1 + S.rev * 1.2 + S.hot * .8) * dt; if (S.mode === 'play' && !(S.wheel && P.speed > 1) && !S.fling && !S.daze && !S.squeeze) S.cover = Math.max(0, S.cover - dt); /* 惯性只在这里减：以前放在 move 里，钻进布洞、被抱起来时 move 不走，轮子就一直不停。甩飞、晕着、钻天窗那一两秒不减：人动不了，不该白白扣掉掩护 */ if (!S.fling && !(S.wheel && P.speed > 1)) S.rev = Math.max(0, S.rev - dt * .14); if (!(S.wheel && P.speed > 1 && S.rev >= 1) && S.hot && !(S.hot = Math.max(0, S.hot - dt * .5))) S.hotN = 0; rock(); World.spinG.rotation.z -= rv; rungA += rv; if (rungA > .5) { rungA = 0; const v = S.zone === 'cage' ? 1 : .35; const far = S.zone === 'room', wave = far && S.t - wheelT > 1.5; if (wave) wheelT = S.t; hear('wheel', wave ? .4 : 0, () => { A.rung(v); if (Math.random() < .55 + S.rev * .45) A.squeak(v, S.rev); }); }
+  if (S.wheel && !S.wheelOut && P.speed < 1 && !calm && S.mode === 'play') sway(dt); else { S.sway = null; spinW = lerp(spinW, spinTo(), Math.min(1, dt * 8)); }
+  const rv = spinW * dt; if (S.mode === 'play' && !(S.wheel && P.speed > 1) && !S.fling && !S.daze && !S.squeeze) S.cover = Math.max(0, S.cover - dt); /* 惯性只在这里减：以前放在 move 里，钻进布洞、被抱起来时 move 不走，轮子就一直不停。甩飞、晕着、钻天窗那一两秒不减：人动不了，不该白白扣掉掩护 */ if (!S.fling && !(S.wheel && P.speed > 1)) S.rev = Math.max(0, S.rev - dt * .14); if (!(S.wheel && P.speed > 1 && S.rev >= 1) && S.hot && !(S.hot = Math.max(0, S.hot - dt * .5))) S.hotN = 0; rock(); World.spinG.rotation.z -= rv; rungA += Math.abs(rv); if (rungA > .5) { rungA = 0; const v = S.zone === 'cage' ? 1 : .35; const far = S.zone === 'room', wave = far && S.t - wheelT > 1.5; if (wave) wheelT = S.t; hear('wheel', wave ? .4 : 0, () => { A.rung(v); if (Math.random() < .55 + S.rev * .45) A.squeak(v, S.rev); }); }
   if (S.mode === 'play') {
     if (own.st !== 'grab' && own.st !== 'shell') { if (S.squeeze) squeezing(dt); else if (own.st === 'sniff' || own.st === 'ride' || own.st === 'fetch' || own.st === 'peer' || own.st === 'home' || own.st === 'swap' && own.t > 2.4) { P.speed = 0; } else { if (own.pat && !own.gave || S.gv && S.gv.t < .8) { P.speed = 0; } else if (S.fling) flinging(dt); else if (S.daze) dazing(dt); else if (S.stuff) stuffing(dt); else move(dt); } }
     if (S.mode !== 'play') return;
@@ -1861,7 +1876,7 @@ function view(dt) {
   if (hg) { P.hx = S.hang.dx; P.hz = S.hang.dz; } P.hb = lerp(P.hb || 0, hg * 3.6 * P.cg, Math.min(1, dt * 5)); // 镜头离布远一点，才看得见两边和顶
   const tk = P.tk = clamp(P.tk + (third() ? dt : -dt) / .42, 0, 1), tz = ez(tk);
   cam.position.set(P.x - (P.hx || 0) * P.hb + rnd(-sh, sh) * .4, P.y + P.scr * (calm ? .4 : .5 + Math.sin(t * 13) * .22) + P.lift + P.bump + Math.abs(Math.sin(P.step)) * .28 * bob + rnd(-sh, sh), P.z - (P.hz || 0) * P.hb); cam.rotation.set(pit + rnd(-sh, sh) * .05, P.yaw, calm ? 0 : Math.sin(P.step) * (.008 + .03 * over()) * bob + P.cr + wob + (calm ? 0 : nz.r * .16 - nz.y * .06) + (hg && !calm ? Math.sin(P.hp) * .03 : 0));
-  if (P.wa > .001) { const a = P.wa, h = P.h; cam.position.x += Math.sin(a) * (h - WHEEL_R); cam.position.y += (1 - Math.cos(a)) * (WHEEL_R - h); cam.rotation.x -= a; } // 粘在轮子上：脚在轮壁，头朝着轴心
+  if (Math.abs(P.wa) > .001) { const a = P.wa, h = P.h; cam.position.x += Math.sin(a) * (h - WHEEL_R); cam.position.y += (1 - Math.cos(a)) * (WHEEL_R - h); cam.rotation.x -= a; } // 粘在轮子上：脚在轮壁，头朝着轴心
   if (tz > 0) orbit(dt, tz, sh); else World.seeThru.uHC.value.w = 0; sight(dt, tz);
   puppet(dt, tz); morsel(tz); if (own.st === 'shell') rocked(); gnawed(tz); Hamster.faceTo(cam); lump(dt);
   // 身体：走路时爪子交替、抓栏杆时抬起、胡须一直在动
