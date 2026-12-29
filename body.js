@@ -11,7 +11,7 @@ const Body = ({ scene, Mod, group, mesh, ball, lathe, std, torch }) => {
   const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), Qt = () => new T.Quaternion(), { E, C, X } = Sculpt, { mkHead, skin, SK, BL } = Mod;
   const LEG = VRM.on ? VRM.LEG : { thigh: 26, shin: 26, x: 6.6, drop: 1.2, ankle: 5 }, BONE = { spine: 42, neck: 8, upper: 20, fore: 21, thigh: LEG.thigh, shin: LEG.shin }, LIM = { wrist: 1.1, up: 1.3, down: .85, side: 1.15 }, REACH = BONE.upper + BONE.fore - .4, HS = .88, WR = 5.5 * HS; // WR：手心到手腕
   const AX = V(1, 0, 0), AY = V(0, 1, 0), AZ = V(0, 0, 1), DOWN = V(0, -1, 0), sg = i => i ? 1 : -1, qa = (a, t) => Qt().setFromAxisAngle(a, t), ss = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
-  const person = group(scene); person.visible = false;
+  const person = group(scene); person.visible = false; person.steps = 0; // steps：脚踩了几下地，脚步声用
   // 手指朝 f、手心朝 n
   const mB = new T.Matrix4(), hq = (f, n) => { const y = V().copy(f).normalize().negate(), z = V().copy(n).addScaledVector(y, -y.dot(n)).normalize(); return Qt().setFromRotationMatrix(mB.makeBasis(V().crossVectors(y, z), y, z)); };
 
@@ -82,7 +82,7 @@ const Body = ({ scene, Mod, group, mesh, ball, lathe, std, torch }) => {
   /* 一个姿势 = 胯的位置和朝向 + 腰背弯多少 + 两只脚踩哪 + 膝盖朝哪 + 手闲着时放哪。
      an 脚腕、kn 膝盖大概在哪：都相对胯正下方的地面，身体朝 +z。p0 骨盆前倾，p1 胸口前倾（弧度）。
      m0、m1：手够不着时，骨盆和胸口最多再弯多少。 */
-  const two = f => [f(-1), f(1)], base = o => ({ x: 0, z: 0, ry: 0, hy: 56, p0: 0, p1: .04, tw: 0, rl: 0, m0: .6, m1: 1.05, hang: 0, lap: 0, floor: 0, at: .82, fl: two(s => V(s * 13, 2.6, 30)), cross: 0, legs: 1, ...o });
+  const two = f => [f(-1), f(1)], base = o => ({ x: 0, z: 0, oz: 0, ry: 0, hy: 56, p0: 0, p1: .04, tw: 0, rl: 0, m0: .6, m1: 1.05, hang: 0, lap: 0, floor: 0, at: .82, fl: two(s => V(s * 13, 2.6, 30)), cross: 0, legs: 1, ...o });
   const KNEEL = VRM.on ? 43.6 : 33, KH = VRM.on ? 5.4 : 6.8, onKnees = hy => { const k = Math.sqrt(Math.max(0, LEG.thigh ** 2 - (hy - LEG.drop - KH) ** 2)); return { an: two(s => V(s * 8.4, 5, k - LEG.shin + .1)), kn: two(s => V(s * 9.4, KH, k)) }; }; // 跪着时膝盖和脚都贴地，只看胯有多高
   const POSE = {
     stand: o => base({ hy: LEG.ankle + LEG.thigh + LEG.shin + LEG.drop - .9, hang: 1, an: two(s => V(s * 7.2, LEG.ankle, 0)), kn: two(s => V(s * 9, LEG.shin + 4, 14)), fq: two(s => qa(AY, s * .14)), ...o }),
@@ -93,36 +93,79 @@ const Body = ({ scene, Mod, group, mesh, ball, lathe, std, torch }) => {
     // 坐在床上，腿在被子里：看不见，就不画
     bed: o => base({ hy: 58, floor: 1, fl: two(s => V(s * 13.5, 65, 13)), legs: 0, an: two(s => V(s * 8, 53, 50)), kn: two(s => V(s * 9, 62, 26)), fq: two(() => Qt()), ...o })
   };
-  const NUM = ['x', 'z', 'hy', 'p0', 'p1', 'tw', 'rl', 'm0', 'm1', 'hang', 'lap', 'floor', 'at', 'cross'], turn = (a, b, k) => { let d = (b - a) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return a + d * k; };
-  const mix = (a, b, k) => { if (k <= 0) return a; if (k >= 1) return b; const o = { ry: turn(a.ry, b.ry, k), legs: a.legs || b.legs }; NUM.forEach(n => o[n] = lerp(a[n], b[n], k)); ['an', 'kn', 'fl'].forEach(n => o[n] = [0, 1].map(i => a[n][i].clone().lerp(b[n][i], k))); o.fq = [0, 1].map(i => a.fq[i].clone().slerp(b.fq[i], k)); if (VRM.on && a.kneel && b.kneel) Object.assign(o, onKnees(o.hy), { kneel: 1 }); /* 从一种跪姿到另一种：膝盖一直贴着地，不会陷下去 */ return o; };
+  const NUM = ['x', 'z', 'oz', 'hy', 'p0', 'p1', 'tw', 'rl', 'm0', 'm1', 'hang', 'lap', 'floor', 'at', 'cross'], turn = (a, b, k) => { let d = (b - a) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return a + d * k; };
+  const mix = (a, b, k) => { if (k <= 0) return a; if (k >= 1) return b; const o = { ry: turn(a.ry, b.ry, k), legs: a.legs || b.legs }; NUM.forEach(n => o[n] = lerp(a[n], b[n], k)); ['an', 'kn', 'fl'].forEach(n => o[n] = [0, 1].map(i => a[n][i].clone().lerp(b[n][i], k))); o.fq = [0, 1].map(i => a.fq[i].clone().slerp(b.fq[i], k)); if (VRM.on && a.kneel && b.kneel) Object.assign(o, onKnees(o.hy), { kneel: 1 }); /* 从一种跪姿到另一种：膝盖一直贴着地，不会陷下去 */ else if (a.hang > .9 && b.kneel) kneelDown(o, a, b, k, 0); else if (a.kneel && b.hang > .9) kneelDown(o, b, a, k, 1); else if (a.hang > .9 && b.hang > .9 && !a.bend !== !b.bend) stoop(o, a, b, k); return o; };
+  /* 跪下、站起来。以前两只脚一起往后滑、脚尖穿进地里，像被放倒的。现在按人跪下的顺序：
+     先往前倾、踮脚往下蹲 → 右脚往后撤，右膝先着地 → 左膝跟着着地 → 脚背放平、坐下去。站起来倒着走。
+     身子往下沉的快慢、前倾多少跟着真人坐下/起身的录像（motion.js 的 sit、rise）；腿的先后是手排的，录像里没有跪。 */
+  const back = k => .5 - Math.sin(Math.asin(1 - 2 * clamp(k, 0, 1)) / 3), BALL = V(0, -LEG.ankle, 11), TOE = V(0, -LEG.ankle, 15.5), HEEL = V(0, -LEG.ankle, -4), tv = V(), tq = Qt(); // back：把 ez 缓动过的进度还原成时间
+  const low = q => Math.min(tv.copy(TOE).applyQuaternion(q).y, tv.copy(HEEL).applyQuaternion(q).y); // 这样摆，脚的最低点比脚腕低多少
+  const toWorld = (P, v) => { const c = Math.cos(P.ry), s = Math.sin(P.ry); return V(P.x + v.x * c + v.z * s, v.y, P.z - v.x * s + v.z * c); }, toLocal = (P, v) => { const c = Math.cos(P.ry), s = Math.sin(P.ry), x = v.x - P.x, z = v.z - P.z; return V(x * c - z * s, v.y, x * s + z * c); };
+  function kneelDown(o, A, B, k, up) { // A 站着，B 跪着，o 已经是两头直接混合的结果
+    const u = back(k), m = Motion.part(up ? 'rise' : 'sit', u), d = up ? 1 - u : u, mid = Math.max(B.hy, 45.5), sink = x => { x = clamp(x, 0, 1); return lerp(up ? 1 - Motion.part('rise', 1 - x).y : Motion.part('sit', x).y, ss(x), .55); }; // 录像里是往椅子上坐，最后一下是放手落下去的；跪在地上没人这么摔自己，掺一半匀的
+    o.hy = d < .66 ? lerp(A.hy, mid, sink(d / .66)) : lerp(mid, B.hy, ss((d - .66) / .34)); const g = ss(d / .72), w = 1 - Math.abs(2 * d - 1) ** 3; o.x = lerp(A.x, B.x, g); o.z = lerp(A.z, B.z, g); o.p0 += m.p0 * .55 * w; o.p1 += m.p1 * .6 * w;
+    const L = v => toLocal(o, v);
+    o.an = []; o.kn = []; o.fq = []; [0, 1].forEach(i => { const e = i ? ss((d - .46) / .44) : ss((d - .1) / .46), tip = (i ? .95 : .6) * ss((d - (i ? .16 : .06)) / .36), q = A.fq[i].clone().multiply(qa(AX, tip)), n = L(toWorld(A, tv.copy(BALL).applyQuaternion(A.fq[i]).add(A.an[i]).clone())).sub(V().copy(BALL).applyQuaternion(q)), b = L(toWorld(B, B.an[i])); // 踮脚：前脚掌不动，脚跟抬起来
+      q.slerp(B.fq[i], e); n.lerp(b, e); n.y += Math.sin(e * Math.PI) * 3; n.y = Math.max(n.y, lerp(-low(q), n.y, ss((e - .9) / .1))); o.an[i] = n; o.fq[i] = q; o.kn[i] = L(toWorld(A, A.kn[i])).lerp(L(toWorld(B, B.kn[i])), ss(d / .5)); }); return o;
+  }
+  // 站着弯腰去拿：胸口先下去，骨盆跟上，最后膝盖才弯；屁股往后坐，人才不会往前栽
+  function stoop(o, a, b, k) { const dn = !!b.bend, u = back(k), m = Motion.part(dn ? 'pick' : 'lift', u), B = dn ? b : a; o.hy = lerp(a.hy, b.hy, m.y); o.p0 = lerp(a.p0, b.p0, m.k0); o.p1 = lerp(a.p1, b.p1, m.k1); o.bend = 1; return o; }
 
-  // 走路：脚踩住地面不动，身体走远了才迈下一步。转身、停下都是同一条规则
-  const G = [0, 1].map(() => ({ p: V(), q: 0, a: V(), aq: 0, t: 1 })); let gx = 0, gz = 0, gvx = 0, gvz = 0, going = false, hipY = 0, hipO = 0, swg = 0, sway = 0, slipT = 1; const slip = [V(), V()];
+  /* 下床：挪到床沿、腿放下来踩实 → 两手撑着床站起来（身子怎么起来的跟着真人从椅子上起身的录像）。k 是时间走了几成；上床倒着用。
+     以前是从坐在床上直接变成站着，脚悬在半空，快站直了才落地。 */
+  const outBed = (bed, st, k) => {
+    const e = POSE.stand({ x: st.x + 27, z: st.z - 5, ry: st.ry, hy: 57, p0: .02, p1: .16, hang: 0, floor: 1, fl: two(s => V(s * 19, 54, 3)), kn: two(s => V(s * 9, 48, 32)) }); e.x = st.x - Math.sin(st.ry) * 29; e.z = st.z - Math.cos(st.ry) * 29; e.an = [0, 1].map(i => toLocal(e, toWorld(st, st.an[i])).add(tv.set(0, 0, 2))); e.fq = st.fq.map(q => q.clone());
+    if (k < .52) { const u = clamp(k / .52, 0, 1), o = mix(bed, e, ss(u)); if (u > 0 && u < 1) o.an.forEach((v, i) => v.y += Math.sin(Math.PI * u) * (i ? 9 : 5)); return o; } // 腿要先抬过床沿
+    const u = (k - .52) / .48; if (u >= 1) return st; const m = Motion.part('rise', u), o = mix(e, st, clamp(m.y, .001, .999)), w = 1 - Math.abs(2 * u - 1) ** 3; o.x = lerp(e.x, st.x, m.z); o.z = lerp(e.z, st.z, m.z); o.p0 += m.p0 * .8 * w; o.p1 += m.p1 * .8 * w; o.floor = 1 - ss(u / .55); o.hang = ss(u / .6);
+    o.an = [0, 1].map(i => { const v = toLocal(o, toWorld(e, e.an[i]).lerp(toWorld(st, st.an[i]), ss((u - .5) / .5))); v.y = st.an[i].y; return v; }); return o;
+  };
+
+  /* ---------- 走路 ----------
+     步子是真人走路的录像（motion.js 的 walk）。录像按“这一步该走多远”播：身体走得快就播得快、步子大，走得慢就播得慢、步子小，脚不会在地上滑。
+       踩地：录像里前脚掌着地的那一段，把前脚掌钉在当时踩的地方；转弯、减速时录像和实际会差一点，差的那点留到抬脚以后再还回去。
+       停步：看减速有多快，提前半步开始收脚——抬着的那只先落到该站的位置，另一只再跟上来。 */
+  const MO = Motion.make(), WK = MO.info.walk, LS = (LEG.thigh + LEG.shin) / 72.9, VW = WK.stride * LS / WK.dur;
+  const G = [0, 1].map(() => ({ on: true, t: 1, lock: V(), ly: 0, off: V(), oy: 0, o0: V(), y0: 0, a: V(), aq: Qt(), w: V() })); let gx = 0, gz = 0, gvx = 0, gvz = 0, gv = 0, ga = 0, gn = 0, gs = 0, going = false, hipY = 0, hipO = 0, big = 1, wkW = 0, slipT = 1; const slip = [V(), V()], sl = [Qt(), Qt()], gq = Qt(), gA = V(), gB = V(), ID = Qt();
   function walk(p, dt, stop) {
-    if (!going && !snap) { gx = p.x; gz = p.z; gvx = gvz = 0; G.forEach((g, i) => { g.p.copy(J.an[i]); g.q = p.ry; g.t = 1; }); } // 从别的姿势迈出第一步：脚从原来踩的地方开始走
-    const c = Math.cos(p.ry), s = Math.sin(p.ry); if (snap) { gx = p.x; gz = p.z; gvx = gvz = 0; } const e = 1 - Math.exp(-dt * 14); if (dt > 0) { gvx = lerp(gvx, (p.x - gx) / dt, e); gvz = lerp(gvz, (p.z - gz) / dt, e); } gx = p.x; gz = p.z; const v = Math.hypot(gvx, gvz), ux = gvx / (v || 1), uz = gvz / (v || 1), lead = Math.min(17, v * .2);
-    const h = [0, 1].map(i => { const a = p.an[i]; return V(p.x + a.x * c + a.z * s + ux * lead, a.y, p.z - a.x * s + a.z * c + uz * lead); }), far = G.map((g, i) => Math.hypot(g.p.x - h[i].x, g.p.z - h[i].z) + Math.abs(turn(g.q, p.ry, 1) - g.q) * 9);
-    G.forEach((g, i) => { if (snap) { g.p.copy(h[i]); g.q = p.ry; g.t = 1; } if (!stop && g.t >= 1 && G[1 - i].t >= 1 && far[i] > 7 && far[i] >= far[1 - i]) { g.t = 0; g.a.copy(g.p); g.aq = g.q; } });
-    // 迈步快慢由踩地的那只脚说了算：它落到身后 18 厘米之前，迈出去的脚必须落地。这样走多快腿都不会被拽长
-    const left = i => { const o = G[1 - i].p; return 18 + (o.x - p.x) * ux + (o.z - p.z) * uz; };
-    p.an = p.an.slice(); p.fq = p.fq.slice(); G.forEach((g, i) => { let up = 0, tip = 0; if (g.t < 1) { g.t = Math.min(1, g.t + dt * clamp((1 - g.t) * v / Math.max(1, left(i)), 2.8, 8)); const k = ss(g.t), go = clamp(Math.min(left(i), v * (1 - g.t) / 2.8), 0, 40); /* 落地时身体会走到哪，脚就往哪儿落，落下去就不再滑 */ g.p.lerpVectors(g.a, ax.copy(h[i]).add(fd.set(ux * go, 0, uz * go)), k); g.q = turn(g.aq, p.ry, k); up = Math.sin(g.t * Math.PI) * 5; tip = Math.sin(g.t * TAU) * .35; } const dx = g.p.x - p.x, dz = g.p.z - p.z; p.an[i] = V(dx * c - dz * s, p.an[i].y + up, dx * s + dz * c); p.fq[i] = qa(AY, turn(p.ry, g.q, 1) - p.ry).multiply(p.fq[i]).multiply(qa(AX, tip)); });
-    /* 胯的高度由踩地的腿决定：脚在正下方时最高、一前一后时最低。固定压低的话，两条腿会一直屈着，像蹲着走 */ { let m = 0; G.forEach(g => { const l = Math.hypot(g.p.x - p.x, g.p.z - p.z); m = Math.max(m, g.t < 1 ? l * ss((g.t - .55) / .45) : l); }); const L = LEG.thigh + LEG.shin - 1.1, to = Math.min(p.hy, LEG.ankle + LEG.drop + Math.sqrt(Math.max(L * L * .347, L * L - m * m))); hipY = snap ? to : lerp(going ? hipY : J.hip.y, to, 1 - Math.exp(-dt * (to < hipY ? 34 : 18))); hipO = hipY - p.hy; p.hy = hipY; } swg = Math.min(.8, v * .009) * (Math.sin(G[0].t * Math.PI) - Math.sin(G[1].t * Math.PI)); // 手臂跟着脚摆，左右相反
+    if (!going || snap) { gx = p.x; gz = p.z; gvx = gvz = gv = ga = gn = 0; G.forEach((g, i) => { g.on = true; g.t = 1; g.off.set(0, 0, 0); g.oy = 0; if (!snap) { /* 从别的姿势迈出第一步：脚从原来踩的地方开始走 */ gA.copy(J.an[i]).sub(world(p, p.an[i])); g.off.set(gA.x, 0, gA.z); } g.fresh = true; }); }
+    if (snap) gs = 3; else if (gs) gs--; // 镜头刚切过来：直接是走着的
+    if (dt > 0) { const e = gn++ ? 1 - Math.exp(-dt * 14) : 1; gvx = lerp(gvx, (p.x - gx) / dt, e); gvz = lerp(gvz, (p.z - gz) / dt, e); } gx = p.x; gz = p.z; const v = Math.hypot(gvx, gvz); if (dt > 0) { ga = gn < 3 ? 0 : lerp(ga, (v - gv) / dt, 1 - Math.exp(-dt * 12)); gv = v; }
+    const c = Math.cos(p.ry), s = Math.sin(p.ry), ux = gvx / (v || 1), uz = gvz / (v || 1), left = ga < -12 ? v / -ga : 9 /* 还有几秒停住 */, was = MO.cur === 'walk', go = !stop && (v > (was ? 9 : 14) || gs) && !(left < (was ? .4 : .7) && v < 55), dir = v > 5 ? clamp(turn(p.ry, Math.atan2(ux, uz), 1) - p.ry, -1.2, 1.2) : 0; // dir：走的方向和身体朝向差多少（边转身边走）
+    // 开始走：先迈落在后面的那只脚。从两脚并着的那一刻接进录像
+    if (go && !was) { const b = G.map(g => g.off.x * ux + g.off.z * uz), f = b[1] < b[0] ? 1 : 0; MO.play('walk', f ? .8 : .3, !!gs); G[f].on = false; G[f].t = 1; G[f].o0.copy(G[f].off); G[f].y0 = G[f].oy; }
+    if (!go && was) { MO.play('idle'); G.forEach((g, i) => { if (!g.on) { g.t = 0; g.a.copy(J.an[i]); g.aq.copy(yawQ).multiply(now.fq[i]); g.T = .3; } else if (g.t >= 1) g.t = 1; }); }
+    const k = v / VW, cad = clamp(1.2 * Math.sqrt(k), .72, 1.35) /* 屋里走路：步子比录像里小一点、碎一点 */, str = clamp(k / cad, .1, 1.3), hi = clamp(.35 + .65 * str, 0, 1.05); if (go) MO.speed('walk', cad); big = lerp(big, go ? clamp(str, .35, 1.1) : .6, snap ? 1 : 1 - Math.exp(-dt * 8)); wkW = MO.weight('walk');
+    const ph = MO.phase('walk'), pr = go || !stop && v > 1 ? Math.min(v * left / 2, 22) : 0; p.an = p.an.slice(); p.fq = p.fq.slice();
+    G.forEach((g, i) => {
+      const n = MO.o['f' + i], [da, db] = WK.down[i], P = p.an[i], Q = gq.copy(p.fq[i]), wy = p.ry; let q = tq.copy(ID).slerp(n.quaternion, hi).multiply(Q).clone(), A = V(n.position.x * .8, n.position.y * hi, n.position.z * str).multiplyScalar(LS).applyAxisAngle(AY, dir).add(P);
+      const yaw = oy => qa(AY, oy), pos = (q, A) => { gA.copy(A).applyAxisAngle(AY, wy); gA.x += p.x; gA.z += p.z; return gA; }, ball = (q, A) => pos(q, A).add(gB.copy(BALL).applyQuaternion(q).applyAxisAngle(AY, wy));
+      if (go) { const x = (ph - da + 1) % 1, w = (db - da + 1) % 1, dn = x < w; if (!dn && g.on && g.t >= 1) { g.on = false; g.o0.copy(g.off); g.y0 = g.oy; } if (!g.on) { if (dn) { g.on = true; g.fresh = true; if (!snap) person.steps++; } else { const e = 1 - ss((x - w) / (1 - w) / .8); g.off.copy(g.o0).multiplyScalar(e); g.oy = g.y0 * e; } } }
+      if (g.t < 1) { // 收脚：自己抬起来放到该站的地方
+        g.t = Math.min(1, g.t + dt / g.T); const e = ss(g.t), to = pos(Q, P).clone(); to.x += ux * pr; to.z += uz * pr; const far = Math.hypot(to.x - g.a.x, to.z - g.a.z), wq = qa(AY, wy).multiply(p.fq[i]); g.w.lerpVectors(g.a, to, e); g.w.y += Math.sin(g.t * Math.PI) * Math.min(4.5, 1.2 + far * .16); q = qa(AY, -wy).multiply(g.aq.clone().slerp(wq, e)).multiply(qa(AX, Math.sin(g.t * TAU) * .16)); A = V(g.w.x - p.x, g.w.y, g.w.z - p.z).applyAxisAngle(AY, -wy); g.on = g.t >= 1; g.off.set(g.w.x, 0, g.w.z).sub(to).add(gB.set(ux * pr, 0, uz * pr)); g.oy = 0; if (g.on) { g.fresh = true; person.steps++; } p.an[i] = A; p.fq[i] = q; A.y = Math.max(A.y, -low(q)); return; }
+      if (g.on) { if (g.fresh) { g.fresh = false; q.premultiply(yaw(g.oy)); g.lock.copy(ball(q, A)).add(g.off); g.ly = wy + g.oy; } else { g.oy = clamp(turn(wy, g.ly, 1) - wy, -.7, .7); q.premultiply(yaw(g.oy)); g.off.copy(g.lock).sub(ball(q, A)); g.off.y = 0; } } else q.premultiply(yaw(g.oy));
+      A.add(gB.copy(g.off).applyAxisAngle(AY, -wy)); A.y = Math.max(A.y, -low(q)); p.an[i] = A; p.fq[i] = q;
+    });
+    if (!go) { const d = G.map(g => g.on ? Math.hypot(g.off.x - ux * pr, g.off.z - uz * pr) + Math.abs(g.oy) * 9 : 0), i = d[1] > d[0] ? 1 : 0; if (G.every(g => g.t >= 1) && d[i] > 3.2 && !snap) { const g = G[i]; g.t = 0; g.T = clamp(.26 + d[i] * .006, .3, .46); g.a.copy(world(p, p.an[i])); g.aq.copy(yawQ).multiply(p.fq[i]); g.on = false; } }
+    { // 胯多高由踩地的腿决定：腿伸直了还够不着，胯就得降下来。固定一个高度的话，两条腿会一直屈着，像蹲着走
+      const h = MO.o.hip.position; let top = p.hy + (h.y - 1.2 * wkW) * LS; const L = LEG.thigh + LEG.shin - .8; G.forEach((g, i) => { const w = world(p, p.an[i]), x = Math.hypot(w.x - p.x, w.z - p.z), y = w.y + LEG.drop + Math.sqrt(Math.max(L * L * .3, L * L - x * x)), near = g.t < 1 ? ss((g.t - .5) / .5) : 1; top = Math.min(top, lerp(top, y, near)); });
+      hipY = snap ? top : lerp(going ? hipY : J.hip.y, top, 1 - Math.exp(-dt * (top < hipY ? 40 : 22))); hipO = hipY - p.hy; p.hy = hipY; }
     return p;
   }
+  const settling = () => MO.cur !== 'walk' && (G.some(g => g.t < 1) || G.some(g => Math.hypot(g.off.x, g.off.z) > 3.2));
 
   /* ---------- 活气 ----------
      骨架只管“摆得对”，这一层管“像活人”。每个姿势都自动有，不用单独写：
-       呼吸：胸口起伏、肩膀跟着抬；重心：站着时胯偏在一条腿上，几秒换一边，肩膀往反方向斜；
-       走路：重心落到踩地的脚上，迈步时身体一起一伏，肩和胯反着扭；
+       呼吸：胸口起伏、肩膀跟着抬；
+       真人的晃动：站着时重心换来换去、走路时肩和胯反着扭，都从录像里来；坐着、跪着只借胸口和头的那一点；
        惯性：起步、停下、转身时上身慢半拍，衣摆和头发再慢一拍，停住了还会晃一下 */
-  let breath = 0, lt = 0, sx = 0, sxv = 0, side = 1, sideT = 4; const lag = { f: 0, fv: 0, y: 0, yv: 0, x: 0, z: 0, sp: 0 }, hem = { p: V(), v: V(), o: V() }, hr = { p: V(), v: V() }, spring = (o, to, w, z, dt) => { o.v.addScaledVector(V().subVectors(to, o.p), w * w * dt).multiplyScalar(Math.max(0, 1 - 2 * z * w * dt)); o.p.addScaledVector(o.v, dt); };
+  let breath = 0, lt = 0; const lag = { f: 0, fv: 0, y: 0, yv: 0, x: 0, z: 0, sp: 0 }, hem = { p: V(), v: V(), o: V() }, hr = { p: V(), v: V() }, spring = (o, to, w, z, dt) => { o.v.addScaledVector(V().subVectors(to, o.p), w * w * dt).multiplyScalar(Math.max(0, 1 - 2 * z * w * dt)); o.p.addScaledVector(o.v, dt); };
   function life(p, dt) {
     lt += dt; breath = (Math.sin(lt * 1.6) * .6 + Math.sin(lt * 3.2 + .6) * .15) * (1 - Math.min(1, Math.abs(p.br || 0))) + (p.br || 0) * 3; /* br：深吸一口（1）、长长呼出来（-1） */ if (snap || dt <= 0) { lag.f = lag.fv = lag.yv = lag.sp = 0; lag.y = p.ry; lag.x = p.x; lag.z = p.z; if (dt <= 0) { breath = 0; return; } }
     const c = Math.cos(p.ry), s = Math.sin(p.ry), v = ((p.x - lag.x) * s + (p.z - lag.z) * c) / dt; lag.x = p.x; lag.z = p.z; lag.sp = lerp(lag.sp, clamp(v, -90, 90), 1 - Math.exp(-dt * 10)); lag.fv += ((lag.sp - lag.f) * 34 - lag.fv * 6) * dt; lag.f += lag.fv * dt; const ry = turn(lag.y, p.ry, 1); lag.yv += ((ry - lag.y) * 60 - lag.yv * 10) * dt; lag.y += lag.yv * dt; // 起步往前倾，停下往后收再晃回来
-    const st = clamp(p.hang, 0, 1), mv = clamp(Math.abs(lag.sp) / 14, 0, 1), A = [0, 1].map(i => going && G[i].t < 1 ? Math.sin(G[i].t * Math.PI) : 0), d = A[0] - A[1]; if ((sideT -= dt) < 0) { side = -side; sideT = 4 + Math.random() * 5; } sxv += ((side * (1 - mv) - sx) * 5 - sxv * 4) * dt; sx += sxv * dt; walkS = lerp(walkS, d, 1 - Math.exp(-dt * 16)); 
-    p.p1 += (clamp((lag.sp - lag.f) * .0032, -.07, .1) + mv * .06) * st - breath * .012; p.ox = (sx * 2.6 + walkS * 1.7) * st; p.pr = (sx * .06 + walkS * .045) * st; p.rl -= (sx * .06 + walkS * .02) * st; p.py = sway * .16 * st + sx * .05 * st; p.tw += (-sway * .3 - sx * .04) * st - clamp(turn(p.ry, lag.y, 1) - p.ry, -.5, .5) * -.4 * st; p.hy -= Math.abs(sx) * .4 * st;
+    MO.tick(dt); const st = clamp(p.hang, 0, 1), o = MO.o, H = o.hip.position, a = lerp(1, big, wkW), m = lerp(.55, 1, st) * a, B = eu(o.hip.quaternion), b0 = B.x, b1 = B.y, b2 = B.z, C = eu(o.che.quaternion);
+    p.p1 += clamp((lag.sp - lag.f) * .0032, -.07, .1) * st - breath * .012 + C.x * m; p.ox = H.x * LS * st * a; p.oz = (p.oz || 0) + H.z * LS * st * a; p.p0 += b0 * .5 * st * a; p.pr = b2 * st * a; p.py = b1 * st * a; p.rl += C.z * m; p.tw += C.y * m * 1.3 - clamp(turn(p.ry, lag.y, 1) - p.ry, -.5, .5) * -.4 * st; const D = eu(o.nod.quaternion); p.nx = D.x * m * .6; p.ny = D.y * m * .6;
   }
-  let walkS = 0;
+  const eE = new T.Euler(), eu = q => eE.setFromQuaternion(q, 'YZX');
 
   // ---------- 解算 ----------
   // 手的目标：位置是手心，朝向用 hq() 或欧拉角。w 是“这只手有多忙”，0 就是闲着
@@ -133,15 +176,18 @@ const Body = ({ scene, Mod, group, mesh, ball, lathe, std, torch }) => {
   // 弯腰：从胯往上一截一截接，每截 1 厘米，总长永远是 42
   const fr = (p, t, k) => qT.copy(yawQ).multiply(qa(AY, lerp(p.py || 0, p.tw, k))).multiply(qa(AZ, lerp(p.pr || 0, p.rl, k))).multiply(qa(AX, lerp(p.p0 + t * p.m0, p.p1 + t * p.m1, k)));
   function spine(p, t, all) {
-    const P = V(p.x, p.hy, p.z), u = V(); if (p.ox) P.add(u.set(p.ox, 0, 0).applyQuaternion(yawQ)); J.hip.copy(P); J.pq.copy(fr(p, t, 0)); let j = TL.length - 1; while (j >= 0 && TL[j] >= BONE.spine) { if (all) { TQ[j].copy(J.pq); TP[j].copy(P).addScaledVector(u.set(0, -1, 0).applyQuaternion(J.pq), TL[j] - BONE.spine); } j--; }
+    const P = V(p.x, p.hy, p.z), u = V(); if (p.ox || p.oz) P.add(u.set(p.ox || 0, 0, p.oz || 0).applyQuaternion(yawQ)); J.hip.copy(P); J.pq.copy(fr(p, t, 0)); let j = TL.length - 1; while (j >= 0 && TL[j] >= BONE.spine) { if (all) { TQ[j].copy(J.pq); TP[j].copy(P).addScaledVector(u.set(0, -1, 0).applyQuaternion(J.pq), TL[j] - BONE.spine); } j--; }
     for (let l = BONE.spine; l > 0; l--) { const k = 1 - (l - .5) / BONE.spine; fr(p, t, ss(k * 1.08)); u.set(0, 1, 0).applyQuaternion(qT); while (j >= 0 && TL[j] > l - 1) { if (all) { TP[j].copy(P).addScaledVector(u, l - TL[j]); TQ[j].copy(qT); } j--; } P.add(u); }
     J.N.copy(P); J.cq.copy(qT); if (all) { TP[0].copy(P); TQ[0].copy(qT); }
   }
   const shoulder = (i, to) => { const S = J.sh[i].set(sg(i) * 8.9, -7.5 + breath * .45, -2.4).applyQuaternion(J.cq).add(J.N); if (to) { const d = V().subVectors(to, S).normalize().applyQuaternion(qT.copy(J.cq).conjugate()), up = Math.max(0, d.y + .2), f = Math.max(0, d.z); S.add(V(-sg(i) * up * 2, up * 3, f * 2.2).applyQuaternion(J.cq)); } return S; }; // 抬手时肩膀跟着耸一点、往前送一点
+  const eHint = [V(), V()], ARM0 = {}; ['u0', 'u1', 'g0', 'g1'].forEach(n => ARM0[n] = V().fromArray(MO.info.idle.tracks[n + '.position']));
+  const armW = (n, fore, s) => { const v = V().copy(MO.o[n].position).sub(ARM0[n]).multiplyScalar(lerp(1, big, wkW)).add(ARM0[n]); v.x += s * (day ? .07 : .15) * (fore ? .6 : 1); /* 裙子、睡衣下摆比录像里的人宽，手垂在外面一点 */ return dirW(v.normalize()); };
   // 闲着的手：垂着 / 搭在腿上 / 撑着地
   function idle(i, p) {
-    const s = sg(i), P = V(), Q = [], add = (w, v, q) => { if (w < .001) return; P.addScaledVector(v, w); Q.push([w, q]); }; const S = J.sh[i].set(s * 8.9, -7.5 + breath * .45, -2.4).applyQuaternion(J.cq).add(J.N), sw = (p.swing || 0) * (i ? 1 : -1);
-    const W = p.hang + p.lap + p.floor || 1; if (p.hang) add(p.hang / W, V(s * (day ? 7.2 : 9.4) /* 睡衣下摆比水手服宽，手垂在外面一点，袖口才不会戳进衣摆 */, -41.6, 2.8 + sw * 24).applyQuaternion(yawQ).add(S), hq(dirW(V(s * .06, -1, .12 + sw * .4)), dirW(V(-s, 0, .2))));
+    const s = sg(i), P = V(), Q = [], add = (w, v, q) => { if (w < .001) return; P.addScaledVector(v, w); Q.push([w, q]); }; const S = J.sh[i].set(s * 8.9, -7.5 + breath * .45, -2.4).applyQuaternion(J.cq).add(J.N), sw = 0;
+    const W = p.hang + p.lap + p.floor || 1; if (p.hang) { // 垂着的手跟着录像里的上臂、小臂走；手肘在哪也记下来（eHint），别让解算另找一个位置
+      const u = armW('u' + i, 0, s), g = armW('g' + i, 1, s), q = hq(f0.copy(g).add(fd.set(0, -.45, 0)).normalize(), dirW(V(-s, 0, .3))); eHint[i].copy(u).addScaledVector(g, -.6); add(p.hang / W, V().copy(S).addScaledVector(u, BONE.upper).addScaledVector(g, BONE.fore - .5).sub(V(0, WR, 0).applyQuaternion(q)), q); }
     if (p.lap) { const a = J.hj[i], b = J.kn[i], d = V().subVectors(b, a).normalize(), n = V(0, 1, 0).addScaledVector(d, -d.y); if (n.length() < .3) n.copy(dirW(V(0, .3, 1))); n.normalize(); const f = d.clone().addScaledVector(dirW(V(-s * .25, -.12, .5)), .7); add(p.lap / W, V().lerpVectors(a, b, p.at).addScaledVector(n, day ? 9.8 + 7.5 * Math.abs(d.y) : 10.2).add(dirW(V(VRM.on ? s * (3.6 * p.cross + (day ? 0 : 5 * Math.abs(d.y))) : 0, 0, day ? 0 : 4 * Math.abs(d.y)))), hq(f, n.clone().negate())); }
     if (p.floor) add(p.floor / W, world(p, p.fl[i]), hq(dirW(V(-s * .3, -.02, 1)), V(0, -1, 0)));
     const q = Q[0][1]; let a = Q[0][0]; for (let k = 1; k < Q.length; k++) { a += Q[k][0]; q.slerp(Q[k][1], Q[k][0] / a); } P.y = Math.max(P.y, 2.6); return [P, q];
@@ -153,7 +199,7 @@ const Body = ({ scene, Mod, group, mesh, ball, lathe, std, torch }) => {
     const s = sg(i), W = wristOf(P, q), S = shoulder(i, W), E = J.el[i]; inv.copy(J.cq).conjugate(); J.miss[i] = 0;
     for (let it = 0; it < 4; it++) {
       const d = V().subVectors(W, S); let l = d.length(); if (l > REACH) { J.miss[i] = l - REACH; W.copy(S).addScaledVector(d, REACH / l); P.copy(W).sub(V(0, WR, 0).applyQuaternion(q)); l = REACH; } else if (l < 7) { d.lengthSq() < 1 && d.set(0, 0, 1); d.setLength(7); W.copy(S).add(d); P.copy(W).sub(V(0, WR, 0).applyQuaternion(q)); l = 7; } d.subVectors(W, S).multiplyScalar(1 / l);
-      const a = (BONE.upper ** 2 - BONE.fore ** 2 + l * l) / (2 * l), h = Math.sqrt(Math.max(0, BONE.upper ** 2 - a * a)), c = V().copy(S).addScaledVector(d, a), u = V().crossVectors(d, Math.abs(d.y) < .9 ? AY : AX).normalize(), v = V().crossVectors(d, u), pole = dirW(p.pole ? p.pole[i].clone() : V(s * lerp(.8, .22, idleW[i]), -.75, lerp(-.4, -.9, idleW[i]))).normalize(); f0.set(0, -1, 0).applyQuaternion(q);
+      const a = (BONE.upper ** 2 - BONE.fore ** 2 + l * l) / (2 * l), h = Math.sqrt(Math.max(0, BONE.upper ** 2 - a * a)), c = V().copy(S).addScaledVector(d, a), u = V().crossVectors(d, Math.abs(d.y) < .9 ? AY : AX).normalize(), v = V().crossVectors(d, u), pole = p.pole ? dirW(p.pole[i].clone()).normalize() : dirW(V(s * .8, -.75, -.4)).normalize().lerp(eHint[i], idleW[i]).normalize(); f0.set(0, -1, 0).applyQuaternion(q);
       if (it === 0) { let best = 1e9, bd = null; for (let n = 0; n < 48; n++) { const t = n / 48 * TAU, r = u.clone().multiplyScalar(Math.cos(t)).addScaledVector(v, Math.sin(t)), e = c.clone().addScaledVector(r, h), b = fd.subVectors(W, e).normalize().angleTo(f0); let k = Math.max(0, b - .5) ** 2 * 2.2 + (1 - r.dot(pole)) * .55 + inBody(e) * 7 + inBody(ax.lerpVectors(e, W, .35)) * 5 + inBody(ax.lerpVectors(e, S, .35)) * 2 + Math.max(0, 5.5 - e.y) * .5 + Math.max(0, 13 - e.distanceTo(head.position)) * .4 + api.block(S, e) + api.block(e, W); if (eDir[i] && !snap) k += (1 - r.dot(ax.copy(eDir[i]).applyQuaternion(J.cq))) * .3; if (k < best) { best = k; bd = r; } }
         const o = bd.applyQuaternion(inv); if (!eDir[i] || snap) eDir[i] = o; else { const n0 = d.clone().applyQuaternion(inv), a0 = eDir[i].addScaledVector(n0, -eDir[i].dot(n0)).normalize(), an = Math.atan2(V().crossVectors(a0, o).dot(n0), a0.dot(o)); a0.applyAxisAngle(n0, clamp(an * (1 - Math.exp(-dt * 11)), -6 * dt, 6 * dt)); } } // 手肘换地方时是滑过去的，不会一帧跳过去
       const r = V().copy(eDir[i]).applyQuaternion(J.cq); r.addScaledVector(d, -r.dot(d)); if (r.lengthSq() < 1e-4) r.copy(pole).addScaledVector(d, -pole.dot(d)); r.normalize(); E.copy(c).addScaledVector(r, h);
@@ -171,10 +217,10 @@ const Body = ({ scene, Mod, group, mesh, ball, lathe, std, torch }) => {
     lay(pants[i], bend(J.hj[i], K, A, BONE.thigh, 8.5), V(1, 0, 0).applyQuaternion(J.pq).applyQuaternion(qT.setFromUnitVectors(ax.set(s * .1, -.75, .65).normalize().applyQuaternion(J.pq), fd.subVectors(K, J.hj[i]).normalize())));
     f.g.quaternion.copy(q); f.g.position.copy(A).sub(V(0, 5, -2.5).applyQuaternion(q)); fd.subVectors(K, A).normalize(); f.b[1].quaternion.copy(q).conjugate().multiply(qT.setFromUnitVectors(f0.set(0, 1, 0).applyQuaternion(q), fd)).multiply(q);
   }
-  function face(p, dt) { // 看东西：胸口、脖子、头分着转，都有限度
+  function face(p, dt) { if (wkW > .01) p.gz = lerp(1, p.gz ?? .55, wkW); /* 走路时盯着低处的东西：头低一半，剩下的用眼睛看。整个头埋下去走像在难过 */ // 看东西：胸口、脖子、头分着转，都有限度
     const cp = p.p1 + J.lean * p.m1, base = p.ry + p.tw, nx = V(); let y = 0, x = cp * .15 + (p.nod || 0), ey = null, ex = 0;
-    if (target) { const J0 = nx.set(0, BONE.neck + 5, 0).applyQuaternion(J.cq).add(J.N), d = V().subVectors(target, J0); const l = Math.hypot(d.x, d.z), a = turn(base, Math.atan2(d.x, d.z), 1) - base, f = l * Math.cos(a); y = a * ss((f + 4) / 18); x = Math.atan2(-d.y, d.y < -8 ? lerp(f, l, ss((f - 10) / 20)) : l); ey = a; ex = x; } // 东西跑到下巴底下时，低头去看，不左右乱甩
-    y = clamp(y, -LIM.side, LIM.side); x = clamp(x, cp - LIM.up, cp + LIM.down); y = clamp(y + Math.sin(lt * .43) * .05 + Math.sin(lt * .91 + 2) * .03, -LIM.side, LIM.side); if (snap || dt <= 0) { lookY.y = y; lookY.p = x; lookY.yv = lookY.pv = 0; } else { lookY.yv += ((y - lookY.y) * 120 - lookY.yv * 18) * dt; lookY.y += lookY.yv * dt; lookY.pv += ((x - lookY.p) * 120 - lookY.pv * 18) * dt; lookY.p += lookY.pv * dt; } lookY.p = clamp(lookY.p, cp - LIM.up, cp + LIM.down); J.neck = lookY.p - cp; head.tick(Math.max(dt, 0), ey == null ? 0 : clamp(ey - lookY.y, -.9, .9), ey == null ? 0 : clamp(ex - lookY.p, -.9, .9));
+    if (target) { const J0 = nx.set(0, BONE.neck + 5, 0).applyQuaternion(J.cq).add(J.N), d = V().subVectors(target, J0); const l = Math.hypot(d.x, d.z), a = turn(base, Math.atan2(d.x, d.z), 1) - base, f = l * Math.cos(a); y = a * ss((f + 4) / 18); x = Math.atan2(-d.y, d.y < -8 ? lerp(f, l, ss((f - 10) / 20)) : l); ey = a; ex = x; if (p.gz != null) { y *= p.gz; x = Math.min(lerp(cp * .5 + .1, x, p.gz), p.dip ?? 9); } } /* gz：头只转过去一部分，剩下的交给眼睛；dip：最多低到哪。人看自己手里的东西就是这样，头整个跟着手转会像甩头 */ // 东西跑到下巴底下时，低头去看，不左右乱甩
+    y = clamp(y, -LIM.side, LIM.side); x = clamp(x, cp - LIM.up, cp + LIM.down); y = clamp(y + Math.sin(lt * .43) * .03 + (p.ny || 0), -LIM.side, LIM.side); x += p.nx || 0; if (snap || dt <= 0) { lookY.y = y; lookY.p = x; lookY.yv = lookY.pv = 0; } else { const hk = p.hk || 120, hd = p.hk ? 1.9 * Math.sqrt(hk) : 18; lookY.yv += ((y - lookY.y) * hk - lookY.yv * hd) * dt; lookY.y += lookY.yv * dt; lookY.pv += ((x - lookY.p) * hk - lookY.pv * hd) * dt; lookY.p += lookY.pv * dt; } lookY.p = clamp(lookY.p, cp - LIM.up, cp + LIM.down); J.neck = lookY.p - cp; head.tick(Math.max(dt, 0), ey == null ? 0 : clamp(ey - lookY.y, -.9, .9), ey == null ? 0 : clamp(ex - lookY.p, -.9, .9));
     hdQ.setFromAxisAngle(AY, base + lookY.y).multiply(qa(AX, lookY.p)).multiply(qa(AZ, clamp(-lookY.y * .1 + (lookY.yv || 0) * -.02 - (p.rl || 0) * .3, -.16, .16) + (p.hr || 0))); const nq = J.cq.clone().slerp(hdQ, .5), B = V(0, BONE.neck, -1).applyQuaternion(nq).add(J.N);
     nb[0].position.copy(J.N); nb[0].quaternion.copy(J.cq); nb[1].position.copy(J.N); nb[1].quaternion.copy(nq); nb[2].position.copy(B); nb[2].quaternion.copy(hdQ); head.quaternion.copy(hdQ); head.position.set(0, 5, 1.2).applyQuaternion(hdQ).add(B); { const w = clamp(J.neck / .8, 0, 1); if (w) { nb[2].position.lerp(head.position, .62 * w); nb[1].position.add(V(0, -.6 * w, 2.4 * w).applyQuaternion(J.cq)); } } /* 低头时脖子跟着往前倾，上端缩进头里；不然后颈会鼓出一个球 */ { const c = V(0, 6, 9).applyQuaternion(hdQ).add(head.position); if (snap || dt <= 0) { hr.p.copy(c); hr.v.set(0, 0, 0); } else spring(hr, c, 14, .28, dt); Mod.hairFlow.value.subVectors(hr.p, c).multiplyScalar(.16).clampLength(0, .55).applyQuaternion(inv.copy(hdQ).conjugate()); } // 头发比头慢半拍
   }
@@ -182,8 +228,8 @@ const Body = ({ scene, Mod, group, mesh, ball, lathe, std, torch }) => {
   const skB = [[V(), Qt(), Qt(), V(13, 10, 8.8)], [J.an[0], Qt(), Qt(), V(5.6, 5.6, 5.6)], [J.an[1], Qt(), Qt(), V(5.6, 5.6, 5.6)]];
   const skToe = [V(), V()], skBalls = p => { [0, 1].forEach(i => skToe[i].set(0, -5.2, 10.5).applyQuaternion(qT.copy(yawQ).multiply(p.fq[i])).add(J.an[i])); const h = skB[0]; h[0].set(0, -4, -.3).applyQuaternion(J.pq).add(J.hip); h[1].copy(J.pq); h[2].copy(J.pq).conjugate(); return skB; };
   function solve(dt = 1 / 60) {
-    if (!pose) return; if (!seen) snap = true; seen = true; const wk = pose.walk || going && !snap && G.some(g => g.t < 1), p = wk ? walk({ ...pose }, dt, !pose.walk) : { ...pose }; /* 停步时，抬着的那只脚先落地 */ yawQ.setFromAxisAngle(AY, p.ry);
-    if (wk) { slip.forEach((v, i) => v.subVectors(p.an[i], pose.an[i])); slipT = 0; } else if (snap) slipT = 1; else if (slipT < 1) { slipT = Math.min(1, slipT + dt / .42); const k = 1 - ss(slipT); p.an = p.an.map((a, i) => a.clone().addScaledVector(slip[i], k)); } if (!wk) { swg = 0; if (slipT < 1) p.hy += hipO * (1 - ss(slipT)); } /* 胯高也是从走路时的高度滑过去 */ sway = snap ? swg : lerp(sway, swg, 1 - Math.exp(-dt * 12)); p.swing = sway; going = !!wk; life(p, dt); // 停下来摆姿势时，脚是挪过去的
+    if (!pose) return; if (!seen) snap = true; seen = true; yawQ.setFromAxisAngle(AY, pose.ry); const wk = pose.walk || going && !snap && pose.hang > .5 && settling(), p = wk ? walk({ ...pose }, dt, !pose.walk) : { ...pose }; /* 停步时，抬着的那只脚先落地 */ if (!wk) { if (MO.cur !== 'idle') MO.play('idle', null, snap); wkW = MO.weight('walk'); }
+    if (wk) { slip.forEach((v, i) => { v.subVectors(p.an[i], pose.an[i]); sl[i].copy(p.fq[i]).multiply(gq.copy(pose.fq[i]).conjugate()); }); slipT = 0; } else if (snap) slipT = 1; else if (slipT < 1) { slipT = Math.min(1, slipT + dt / .42); const k = 1 - ss(slipT); p.an = p.an.map((a, i) => a.clone().addScaledVector(slip[i], k)); p.fq = p.fq.map((q, i) => ID.clone().slerp(sl[i], k).multiply(q)); } if (!wk && slipT < 1) p.hy += hipO * (1 - ss(slipT)); /* 胯高也是从走路时的高度滑过去 */ going = !!wk; life(p, dt); // 停下来摆姿势时，脚是挪过去的
     // 够不着就弯腰：找刚好够得着的那个弯度，不多弯
     const need = t => { spine(p, t); let m = -9; tgt.forEach((h, i) => { if (h.w > .02) m = Math.max(m, wristOf(h.position, h.quaternion).distanceTo(shoulder(i, h.position)) - REACH * .955 - (1 - h.w) * 70); }); return m; };
     let t = 0; if (need(0) > 0) { let a = 0, m = need(0), lo = 0; t = 0; for (let n = 1; n <= 10; n++) { const q = need(n / 10); if (q < m) { m = q; t = n / 10; } if (q <= 0) break; lo = n / 10; } if (m <= 0) { a = lo; for (let n = 0; n < 7; n++) { const c = (a + t) / 2; need(c) > 0 ? a = c : t = c; } } } leanV = snap ? 0 : lerp(leanV, clamp((t - J.lean) * 22, -2.6, 4.6), 1 - Math.exp(-dt * 40)); J.lean = snap ? t : clamp(J.lean + leanV * dt, 0, 1); /* 弯腰有起有收，不会一下折下去 */ spine(p, J.lean, true);
@@ -206,7 +252,7 @@ const Body = ({ scene, Mod, group, mesh, ball, lathe, std, torch }) => {
     const o = [pose, target, hand.w, hand2.w, now]; pose = p; target = null; hand.w = hand2.w = 0; seen = false; solve(0); const g = bake(lower()); [pose, target, hand.w, hand2.w, now] = o; seen = false; return g;
   }
   const api = Object.assign(person, { skirt, hem: top && top.hem, tip, palmPrep, palmY,
-    BONE, LIM, REACH, J, POSE, mix, hq, head, hands, solve, freeze, shape, upper, block: () => 0,
+    BONE, LIM, REACH, J, POSE, mix, outBed, hq, head, hands, solve, freeze, shape, upper, block: () => 0,
     dress, set: p => { pose = p; }, look: (x, y, z) => { target = x == null ? null : (target || V()).set(x, y, z); }, reach: (r = 0, l = 0) => { hand.w = r; hand2.w = l; },
     cut: () => { snap = true; }, // 换镜头：下一帧直接到位，不从上个姿势滑过来
     hide: () => { person.visible = seen = false; hand.w = hand2.w = 0; flash.visible = false; }

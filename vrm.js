@@ -81,6 +81,7 @@ void RE_Skin(const in IncidentLight directLight,const in GeometricContext geomet
     tender: { EYE_Spread: .8, EYE_Fun: .2, BRW_Sorrow: .8, MTH_Fun: 1.2, MTH_Joy: .06 },
     sleepy: { EYE_Close: .38, EYE_Spread: .3, BRW_Sorrow: .5, MTH_Fun: .2 },
     shut: { EYE_Close: 1, BRW_Joy: .8, MTH_Fun: .95 },
+    yawn: { EYE_Close: 1, BRW_Sorrow: .9, MTH_O: .95, k: 60 }, // 打哈欠：慢慢张开
     sniff: { EYE_Close: 1, BRW_Sorrow: .55, BRW_Joy: .4, MTH_Fun: .5 }, // 埋在毛里，吸
     bliss: { EYE_Joy: 1, BRW_Joy: .7, BRW_Sorrow: .5, MTH_Fun: 1, MTH_Joy: .5, k: 90 } // 吸完：整张脸都化了
   };
@@ -117,13 +118,13 @@ void RE_Skin(const in IncidentLight directLight,const in GeometricContext geomet
     const inHair = new Set(CH.flatMap(c => c.n)), follow = []; rest.forEach((_, i) => { if (!inHair.has(i) && i !== hb.head) { let k = i; while (k != null && k !== hb.head) k = par[k]; if (k != null) follow.push(i); } }); // 跟着头走、自己不动的骨头（刘海、舌头）
     const writeHair = () => CH.forEach((c, k) => c.n.forEach((n, j) => { a.subVectors(c.r[j + 1], c.r[j]).normalize(); b.subVectors(loc[k][j + 1], loc[k][j]).normalize(); q.setFromUnitVectors(a, b); D[n].makeRotationFromQuaternion(q).setPosition(t0.copy(rest[n]).applyQuaternion(q).negate().add(loc[k][j])); }));
     const offHead = p => { t0.copy(p).applyMatrix4(Wi); for (const [cx, cy, cz, rx, ry, rz] of [[0, 3.2, -.6, 9.6, 10, 10.2], [0, -4, 1, 7.4, 6, 7.6]]) { const x = (t0.x - cx) / rx, y = (t0.y - cy) / ry, z = (t0.z - cz) / rz, l = Math.hypot(x, y, z); if (l < 1 && l > .01) { t0.set(cx + x / l * rx, cy + y / l * ry, cz + z / l * rz); p.copy(t0).applyMatrix4(W); } } };
-    const step = (d, damp, keep, push, pd, dt0) => CH.forEach((c, k) => { const P = pos[k], O = old[k], N = P.length; P[0].copy(c.r[0]).applyMatrix4(W); for (let j = 1; j < N; j++) { const p = P[j]; t0.subVectors(p, O[j]).multiplyScalar(d / pd).addScaledVector(hv, -d / dt0).clampLength(0, 1.5 * d * 60).multiplyScalar(damp).addScaledVector(hv, damp * d / dt0); O[j].copy(p); p.add(t0).addScaledVector(g, d * d); a.copy(c.r[j]).applyMatrix4(W); p.lerp(a, 1 - Math.pow(1 - KEEP[j], keep)); } for (let n = 0; n < 2; n++) for (let j = 1; j < N; j++) { if (j > 1) { a.subVectors(P[j], P[j - 2]); const l = a.length(), m = .93 * (c.l[j - 1] + c.l[j - 2]); if (l < m && l > .01) P[j].addScaledVector(a, (m - l) / l); } /* 头发有点硬：两节之间不许对折，不然她弯腰时会堆成一团 */ a.subVectors(P[j], P[j - 1]); P[j].copy(P[j - 1]).addScaledVector(a, c.l[j - 1] / (a.length() || 1)); push(P[j], c.back, c, j); } });
+    const step = (d, damp, keep, push, pd, dt0) => CH.forEach((c, k) => { const P = pos[k], O = old[k], N = P.length; P[0].copy(c.r[0]).applyMatrix4(W); for (let j = 1; j < N; j++) { const p = P[j]; t0.subVectors(p, O[j]).multiplyScalar(d / pd).addScaledVector(hv, -d / dt0).clampLength(0, 1.5 * d * 60).multiplyScalar(damp).addScaledVector(hv, (.2 * damp + .8) * d / dt0); /* 空气阻力只留两成：全算的话，慢慢走路头发也横着飘，像顶着大风 */ O[j].copy(p); p.add(t0).addScaledVector(g, d * d); a.copy(c.r[j]).applyMatrix4(W); p.lerp(a, 1 - Math.pow(1 - KEEP[j], keep)); } for (let n = 0; n < 2; n++) for (let j = 1; j < N; j++) { if (j > 1) { a.subVectors(P[j], P[j - 2]); const l = a.length(), m = .93 * (c.l[j - 1] + c.l[j - 2]); if (l < m && l > .01) P[j].addScaledVector(a, (m - l) / l); } /* 头发有点硬：两节之间不许对折，不然她弯腰时会堆成一团 */ a.subVectors(P[j], P[j - 1]); P[j].copy(P[j - 1]).addScaledVector(a, c.l[j - 1] / (a.length() || 1)); push(P[j], c.back, c, j); } });
     const frame = s => { W.compose(h.position, h.quaternion, s || S1); Wi.copy(W).invert(); };
     let ready = false, pd = 1 / 60, laid = '', body = null;
     h.strands = {
       loc, CH,
       tick(dt, cut, B) {
-        frame(); const ci = B.cq.clone().conjugate(); g.set(0, -1, 0).sub(a.set(0, -1, 0).applyQuaternion(h.quaternion)).multiplyScalar(980); // 站直时重力已经算在模型的样子里，只补差的那一点
+        frame(); const ci = B.cq.clone().conjugate(); g.set(0, -1, 0).sub(a.set(0, -1, 0).applyQuaternion(h.quaternion)).multiplyScalar(2100); // 站直时重力已经算在模型的样子里，只补差的那一点。加重一倍：低头时头发才会垂下来贴着背，不会像头盔一样悬在后面
         const push = (p, back) => {
           offHead(p); t0.copy(p).sub(B.N).applyQuaternion(ci); const zl = 12 * ss(-1, 9, t0.y) - 4.5; if (back && t0.y < 9 && t0.z > zl) { t0.z = lerp(t0.z, zl, .85); p.copy(t0).applyQuaternion(B.cq).add(B.N); }
           if (t0.y < 1.6 && t0.y > -46) { const [rx, rz] = bodyR(-t0.y), X = rx + 1.5, Z = rz + 1.7, e = Math.hypot(t0.x / X, (t0.z + 2.6) / Z); if (e < 1 && e > .01) { t0.x /= e; t0.z = (t0.z + 2.6) / e - 2.6; p.copy(t0).applyQuaternion(B.cq).add(B.N); } }
