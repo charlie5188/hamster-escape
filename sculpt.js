@@ -99,7 +99,7 @@ function furry(geo, { len = .3, den = 9, n = LITE ? 9 : 16, droop = .35, tint = 
    2. 根暗梢亮。光照不进毛根，所以根部压暗、偏暖。
    3. 顺毛的光泽。高光是沿着毛的方向拉出来的一道带子，不是一个圆点（hairS，Kajiya-Kay 的做法）；逆光时毛梢透亮。
    geo 要带 normal、color、fur（毛长）；comb（倒向）没有就按 fall 算。fd 是 glsl 里的变形函数，毛和身体走同一个，所以怎么压扁拉长都不脱开。
-   rad：东西的半径，给了就按「离表面多远」来减毛，看不见时整件不画，还能用 userData.twin() 再出一份（共用毛的数据，拖鞋左右脚、地毯一块块都靠它）。gloss：光泽，羊毛和毛绒布比真毛哑。root 里可以改 wk：这根毛画多粗（1 是原样）。paint：毛的颜色算完以后再加的一段着色器，仓鼠的“胡椒盐”毛色靠它（见 hamster.js 的 AGOUTI）。 */
+   rad：东西的半径，给了就按「离表面多远」来减毛，看不见时整件不画，还能用 userData.twin() 再出一份（共用毛的数据，拖鞋左右脚、地毯一块块都靠它）。gloss：光泽，羊毛和毛绒布比真毛哑。root 里可以改 wk：这根毛画多粗（1 是原样）。nrm：毛根那里的皮朝哪，不给就往外挪一点点量出来。paint：毛的颜色算完以后再加的一段着色器，仓鼠的“胡椒盐”毛色靠它（见 hamster.js 的 AGOUTI）。 */
 /* 画质档位给毛打的折扣（game.js 的 grade 来改）：fur 是地毯、拖鞋、苔藓这些，mine 是仓鼠自己。
    玩家一直盯着仓鼠看，所以它最后才减，而且只减一点点；少画的部分把每根画粗补回来 */
 const THIN = { fur: 1, mine: 1 };
@@ -109,7 +109,7 @@ const LIFTC = { value: new T.Color(1.05, .95, .82) }; // 给毛提亮用的颜�
 const FOODL = { value: 0 }, keepCol = m => { const old = m.onBeforeCompile, key = m.customProgramCacheKey.call(m); m.onBeforeCompile = (s, r) => { old && old.call(m, s, r); s.uniforms.uFood = FOODL; s.fragmentShader = 'uniform float uFood;\n' + s.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\ngl_FragColor.rgb+=diffuseColor.rgb*uFood*(.6+.4*normal.y);gl_FragColor.a=.5;'); }; m.customProgramCacheKey = () => key + '|food'; return m; };
 const softShade = s => { const k = 'directLight.color *= all( bvec2( directLight.visible, receiveShadow ) ) ? getShadow( directionalShadowMap[ i ]', c = T.ShaderChunk.lights_fragment_begin, i = c.indexOf(k), j = c.indexOf(': 1.0;', i); if (i < 0 || j < 0) { console.warn('softShade'); return; } const e = c.slice(i + 21, j + 5); s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_begin>', () => c.slice(0, i) + 'directLight.color *= .5 + .5 * (' + e + ');' + c.slice(j + 6)); }; // 仓鼠身上的影子只收一半：笼顶横梁的影子落在背上，太重就像多长了一条背纹
 const SUNK = { value: 1 }, SELFK = { value: .6 }; // 仓鼠自己受的直射光打个折：屋子可以晒得发亮，它的毛色要留住
-function strands(geo, { n = 40000, w = .036, seg = LITE ? 3 : 5, clump = .34, gather = .62, up = .55, lie = 1.05, fall = [0, -.45, 1], pre = 'vec3 fd(vec3 p){return p;}', root = '', floor = '', uniforms = {}, lift = { value: 0 }, dens, flow = { value: new T.Vector3() }, gloss = 1, rad = 0, lod = 2.2, least = .14, bone, mine, paint = '' }) {
+function strands(geo, { n = 40000, w = .036, seg = LITE ? 3 : 5, clump = .34, gather = .62, up = .55, lie = 1.05, fall = [0, -.45, 1], pre = 'vec3 fd(vec3 p){return p;}', root = '', floor = '', uniforms = {}, lift = { value: 0 }, dens, flow = { value: new T.Vector3() }, gloss = 1, rad = 0, lod = 2.2, least = .14, bone, mine, paint = '', nrm = '' }) {
   const P = geo.attributes.position.array, N = geo.attributes.normal.array, K = geo.attributes.color.array, F = geo.attributes.fur.array, M = geo.attributes.comb?.array, I = geo.index.array, tn = I.length / 3, cum = new Float64Array(tn + 1);
   let seed = 9; const R = () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; // 自己的随机数：每次打开长得都一样
   for (let i = 0; i < tn; i++) { // 毛短的地方种得密，毛长的地方互相盖住，可以疏
@@ -145,9 +145,9 @@ function strands(geo, { n = 40000, w = .036, seg = LITE ? 3 : 5, clump = .34, ga
     s.vertexShader = `attribute vec3 iP,iN,iM,iC,iK;attribute vec4 iR;uniform vec2 uPx;uniform vec3 uFlow;varying float vPx;varying vec3 vC,vT;varying vec4 vS;\n` + pre + '\n' + s.vertexShader
       .replace('#include <beginnormal_vertex>', `float ht=position.y,fu=iR.x,uf=mix(.42,1.,smoothstep(.12,.45,iR.x));vec3 ro=iP,hc=iC,nI=iN,mI=iM,kI=iK;float wk=1.;${root}
         #define CUR(t) (ro+fu*(nI*uf*(t*(1.-.45*t)*${(up / .55).toFixed(3)}-.03)+mI*(t*t*.76+t*.24)*${lie.toFixed(3)})+kI*(t*sqrt(t)))
-        vec3 pA=fd(CUR(ht)),pB=fd(CUR((ht+.12))),r0=fd(ro),nn=normalize(fd(ro+nI*.15)-r0),fl=(uFlow-vec3(0.,.16,0.))*fu;pA+=fl*ht*ht;pB+=fl*(ht+.12)*(ht+.12);
+        vec3 pA=fd(CUR(ht)),pB=fd(CUR((ht+.12))),r0=fd(ro),nn=${nrm || 'normalize(fd(ro+nI*.15)-r0)'},fl=(uFlow-vec3(0.,.16,0.))*fu;pA+=fl*ht*ht;pB+=fl*(ht+.12)*(ht+.12);
         vec3 objectNormal=normalize(nn-kI*(.9*ht/${clump.toFixed(3)})+mI*.25*ht);`)
-      .replace('#include <begin_vertex>', `vec3 transformed=pA;${floor}vC=hc;vS=vec4(ht,iR.y,iR.z,fu);vT=(modelViewMatrix*vec4(pB-pA,0.)).xyz;`)
+      .replace('#include <begin_vertex>', `vec3 transformed=pA;${floor}vC=hc;vS=vec4(ht,iR.y,iR.z,fu/wk); /* 除以 wk：皮撑开、毛变宽的地方，毛根的深色也被放大，会露成一片片黑斑，所以按短毛来上明暗 */vT=(modelViewMatrix*vec4(pB-pA,0.)).xyz;`)
       .replace('#include <project_vertex>', `vec4 mvPosition=modelViewMatrix*vec4(transformed,1.);${rad ? `float lw=pow(clamp(${(w / lod).toFixed(5)}/(max(.5,distance(cameraPosition,(modelMatrix*vec4(${mid.x.toFixed(2)},${mid.y.toFixed(2)},${mid.z.toFixed(2)},1.)).xyz)-${rad.toFixed(2)})*uPx.x),${least.toFixed(2)},1.),-.85);` : ''}{vec3 sd=cross(normalize(vT),normalize(mvPosition.xyz));float l=length(sd),pw=-mvPosition.z*uPx.x;vPx=1.-smoothstep(1.2,3.5,${w.toFixed(4)}/pw);float hw=${(w / 2).toFixed(4)}*iR.w*wk*${rad ? 'lw*' : ''}uPx.y*(ht<.35?.8+.57*ht:1.);hw=max(hw*(1.-.75*max(0.,ht-.35)/.65),pw*(.8-.35*ht));mvPosition.xyz+=sd/max(l,.15)*position.x*hw;}gl_Position=projectionMatrix*mvPosition;`);
     if (lift.self) softShade(s);
     s.fragmentShader = `${paint ? 'uniform float uAg;' : ''}varying vec3 vC,vT;varying vec4 vS;varying float vPx;uniform float uLift,uSun,uSelf;uniform vec3 uLiC;\n` + s.fragmentShader
@@ -165,7 +165,7 @@ void RE_Hair(const in IncidentLight directLight,const in GeometricContext geomet
 float rm=pow(1.-abs(dot(geometry.normal,geometry.viewDir)),2.6);reflectedLight.indirectDiffuse*=1.+rm*.55*vS.x*sh;}`)
       .replace('#include <dithering_fragment>', '#include <dithering_fragment>\ngl_FragColor.rgb+=diffuseColor.rgb*uLift*uLiC*(.55+.45*normal.y);' + (lift.self ? '{float e=pow(1.-abs(dot(normal,normalize(vViewPosition))),2.4);gl_FragColor.rgb+=(diffuseColor.rgb*.7+.18)*uLiC*uLift*e*vS.x*(1.+.7*normal.y)*2.6*smoothstep(0.,.3,uLiC.b-uLiC.r);} /* 夜里：毛边一圈月光，背对着镜头也看得出是一团毛 */' : '') + (lift.self ? 'gl_FragColor.a=.5;' : ''));
   };
-  const id = (lift.self ? 'S' : '') + pre + root + floor + paint + [w, clump, up, lie, gloss, rad, lod, least, ...(rad ? mid.toArray() : [])].join(); m.customProgramCacheKey = () => 'strand' + id;
+  const id = (lift.self ? 'S' : '') + pre + root + floor + paint + nrm + [w, clump, up, lie, gloss, rad, lod, least, ...(rad ? mid.toArray() : [])].join(); m.customProgramCacheKey = () => 'strand' + id;
   m.side = T.DoubleSide; const v0 = new T.Vector3();
   const twin = () => {
     const G = new T.InstancedBufferGeometry(); G.setIndex(ib); G.setAttribute('position', vb); for (const [k, a] of att) G.setAttribute(k, a); G.instanceCount = n;
