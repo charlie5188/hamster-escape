@@ -168,7 +168,7 @@ const body = (() => {
 
 const tmpP = new T.Vector3();
 
-// ---------- 声音（除了主人的咿呀声和仓鼠的几句独白，都是现场合成） ----------
+// ---------- 声音（除了主人的咿呀声、仓鼠的几句独白和配乐，都是现场合成） ----------
 const A = (() => {
   let c, out, far, skin, noise, on = true, dst = null; const bus = {};
   // 每个声源一条线路：左右声道、远近、在背后时闷一点。跟着头实时转，所以转头真的能找到声音
@@ -193,44 +193,9 @@ const A = (() => {
       const k = Math.max(1, Math.round(d / .112)); for (let i = 0; i < k; i++) { let q; do q = SYL[2 + Math.random() * (SYL.length - 2) | 0]; while (q === last || q === 'zu'); last = q; w = Math.max(-2, Math.min(2, w + (Math.random() < .7 ? Math.random() < .5 - w * .2 ? 1 : -1 : 0))); const f = near5((a + (b - a) * i / k) * 2.2 * 2 ** (w * 2.4 / 12)); one(t0 + at + d * i / k, d / k * (i === k - 1 ? 1.5 : .94), f, f * .935, q, v * (.85 + .15 * Math.random())); }
     }
   };
-  /* 夜里的配乐：跟着主人快醒的程度走。
-     睡得沉，只有零星几下拨弦；越吵，音越密、越快，底下的嗡声和高处的弦越不和谐；快睁眼时一路往上推。
-     睁眼那一下全部收掉——最吓人的是突然安静，这时只剩心跳和她的脚步。等她睡回去，过一会儿才慢慢回来。
-     仓鼠靠听声辨位，所以配乐一直压得低，她一有动静还要再让一让（duck）。 */
-  let mu;
-  const PAT = [0, 3, 6, 3, 1, 3, 7, 6, 0, 3, 6, 8, 1, 6, 4, 3], WT = [0, .8, .42, .9, .2, .7, .5, .95, .1, .8, .45, .6, .25, .7, .38, .55]; // 半音；多紧才弹这一下
-  const hz = s => 220 * 2 ** (s / 12), osc = (type, f, to) => { const s = c.createOscillator(); s.type = type; s.frequency.value = f; s.connect(to); s.start(); return s; }, gn = (v, to) => { const g = c.createGain(); g.gain.value = v; g.connect(to); return g; }, flt = (type, f, q, to) => { const b = c.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; b.connect(to); return b; };
-  function band() {
-    const duck = gn(1, out), g = gn(0, duck), lo = flt('lowpass', 420, .5, g), dg = gn(0, lo), hg = gn(0, flt('bandpass', 1300, .6, g)), rg = gn(0, g), rf = flt('bandpass', 500, 1.4, rg), nz = c.createBufferSource();
-    osc('triangle', 110, dg); osc('triangle', 116.5, gn(.8, dg)); const lfoG = gn(0, dg.gain), lfo = osc('sine', 2, lfoG), h1 = osc('sawtooth', 659.3, hg), h2 = osc('sawtooth', 698.5, hg); nz.buffer = noise; nz.loop = true; nz.connect(rf); nz.start();
-    return { g, duck, dg, hg, rg, rf, lfo, lfoG, h1, h2, k: 0, t: c.currentTime, next: 0, i: 0, ph: 'off', rest: 0 };
-  }
-  const blip = (at, f, v, d) => { const g = c.createGain(), s = c.createOscillator(), s2 = c.createOscillator(), g2 = gn(.28, g); s.type = 'triangle'; s.frequency.value = f; s2.frequency.value = f * 2.01; s.connect(g); s2.connect(g2); g.connect(mu.g); g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(v, at + .006); g.gain.exponentialRampToValueAtTime(.0001, at + d); for (const q of [s, s2]) { q.start(at); q.stop(at + d + .02); } };
-  const tick = (at, v) => { const s = c.createBufferSource(), g = c.createGain(); s.buffer = noise; g.gain.setValueAtTime(v, at); g.gain.exponentialRampToValueAtTime(.0001, at + .035); s.connect(flt('bandpass', 5200, 2.5, g)); g.connect(mu.g); s.start(at, .3); s.stop(at + .05); };
-  // wake 0–1；ph：off 不放 | play 她在睡 | warn 要醒了（dur 秒后睁眼）| hush 醒着
-  function score(wake, ph, dur = 3) {
-    if (!c) return; if (!mu) { if (ph === 'off') return; mu = band(); } const t = c.currentTime, dt = Math.min(.1, Math.max(0, t - mu.t)), was = mu.ph; mu.t = t; mu.ph = ph;
-    if (ph === 'off' || ph === 'hush') {
-      if (was !== ph) { const G = mu.g.gain, v = G.value; G.cancelScheduledValues(t); G.setValueAtTime(v, t); G.linearRampToValueAtTime(0, t + (ph === 'hush' ? .05 : .25)); for (const q of [mu.dg, mu.hg, mu.rg, mu.lfoG]) { q.gain.cancelScheduledValues(t + .3); q.gain.setValueAtTime(0, t + .3); } for (const [q, f] of [[mu.h1, 659.3], [mu.h2, 698.5]]) { q.frequency.cancelScheduledValues(t + .3); q.frequency.setValueAtTime(f, t + .3); } }
-      if (ph === 'hush') mu.rest = t + 1.8; mu.k = 0; mu.next = 0; mu.i = 0; return;
-    }
-    if (t < mu.rest) return; if (was === 'off' || was === 'hush' || !mu.next) { mu.next = t + .1; mu.g.gain.cancelScheduledValues(t); mu.g.gain.setValueAtTime(0, t); mu.g.gain.setTargetAtTime(.72, t, was === 'warn' || ph === 'warn' ? .1 : 1.1); }
-    const to = ph === 'warn' ? 1 : wake; mu.k += (to - mu.k) * Math.min(1, dt * (to > mu.k ? 3.5 : .55)); const k = mu.k, w = ph === 'warn';
-    if (w && was !== 'warn') { mu.rg.gain.setValueAtTime(.001, t); mu.rg.gain.exponentialRampToValueAtTime(.05, t + dur); mu.rf.frequency.setValueAtTime(400, t); mu.rf.frequency.exponentialRampToValueAtTime(3600, t + dur); mu.h1.frequency.setValueAtTime(659.3, t); mu.h1.frequency.linearRampToValueAtTime(831, t + dur); mu.h2.frequency.setValueAtTime(698.5, t); mu.h2.frequency.linearRampToValueAtTime(880, t + dur); }
-    const bpm = lerp(78, 138, k) * (w ? 1.18 : 1), beat = 30 / bpm; mu.lfo.frequency.setTargetAtTime(bpm / 60, t, .2); mu.dg.gain.setTargetAtTime(.002 + .022 * k, t, .3); mu.lfoG.gain.setTargetAtTime(.014 * k, t, .3); mu.hg.gain.setTargetAtTime(w ? .022 : .013 * clamp((k - .5) / .5, 0, 1) ** 1.5, t, w ? .8 : .4);
-    if (mu.next < t - .5) mu.next = t + .05;
-    while (mu.next < t + .16) { const i = mu.i++ % 16; if (k >= WT[i] * .92) blip(mu.next, hz(PAT[i]) * (k > .72 && i % 4 === 2 ? 2 : 1), .045 + .04 * k, .34 - .16 * k); if (k > .42 && i % 2) tick(mu.next, .05 * (k - .3)); mu.next += beat; }
-  }
-  /* 白天的八音盒。以前一到白天就只剩环境音，夜里的紧张没有东西衬着。
-     只有几颗音，中间空很久，像隔壁房间传来的；她一过来就让开。夜里完全不放：夜里要靠听。 */
-  const TUNE = [[0, 4, 7, 12, 7], [9, 7, 4, 2], [4, 7, 9, 7, 12, 9], [12, 9, 7, 4, 0], [2, 4, 7, 4], [7, 12, 14, 12, 9, 7], [0, 7, 4, 2, 0]]; let bx, rn;
-  const pling = (at, f, v, to) => { for (const [m, k, d] of [[1, 1, 1.5], [2, .34, .8], [5.4, .07, .22]]) { const s = c.createOscillator(), g = c.createGain(); s.frequency.value = f * m; s.connect(g); g.connect(to); g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(v * k, at + .004); g.gain.exponentialRampToValueAtTime(.0001, at + d); s.start(at); s.stop(at + d + .02); } };
-  function box(on, quiet) {
-    if (!c || !bx && !on) return; bx ||= { g: gn(0, out), q: [], next: 0, k: 0 }; const t = c.currentTime, k = on ? quiet ? .3 : 1 : 0;
-    if (k !== bx.k) { if (!bx.k) { bx.q = []; bx.next = t + 1.6; } bx.k = k; bx.g.gain.cancelScheduledValues(t); bx.g.gain.setTargetAtTime(k, t, k ? .7 : .25); }
-    if (!on) return; if (bx.next < t - .3) bx.next = t + .3;
-    while (bx.next < t + .15) { if (!bx.q.length) { bx.q = [...TUNE[Math.random() * TUNE.length | 0]]; bx.next += rnd(2.4, 5.5); break; } pling(bx.next, 523.25 * 2 ** (bx.q.shift() / 12), rnd(.03, .042), bx.g); bx.next += bx.q.length ? [.42, .42, .84][Math.random() * 3 | 0] : .42; }
-  }
+  const gn = (v, to) => { const g = c.createGain(); g.gain.value = v; g.connect(to); return g; }, flt = (type, f, q, to) => { const b = c.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; b.connect(to); return b; };
+  // 配乐在 music.js。她一有动静，配乐让一让（duck）：dip 压到几成、压多久、多慢回来
+  let mu, duck, rn; const dip = (v, sec, back) => { if (!duck) return; const G = duck.gain, t = c.currentTime; G.cancelScheduledValues(t); G.setTargetAtTime(v, t, .04); G.setTargetAtTime(1, t + sec, back); };
   /* 仓鼠心里的话念出声（voice/，事先生成好的录音，见 README）。只给它自己配：主人的话它听不懂，所以她只有咿呀声，别给她配人声。
      接在 skin 上：声音在它自己脑袋里，不分左右远近，钻进东西里也不会变闷。没有录音、没取到，就只有字幕。 */
   let th, words = {}, wid = '';
@@ -243,8 +208,8 @@ const A = (() => {
   // 雨：一整晚铺在底下，从窗户那边来
   function rain(v) { if (!c || !rn && !v) return; if (!rn) { const l = line('win'), s = c.createBufferSource(), g = gn(0, l.g); s.buffer = noise; s.loop = true; s.connect(flt('highpass', 500, .3, flt('lowpass', 2600, .3, g))); s.start(); rn = g; } rn.gain.cancelScheduledValues(c.currentTime); rn.gain.setTargetAtTime(v * .055, c.currentTime, v ? 1.2 : .3); }
   return {
-    score, box, rain, think, learn(id) { learn(id, Object.values(THINK)); }, start() { if (c) return c.resume(); try { c = new (window.AudioContext || webkitAudioContext)(); } catch { return; } out = c.createGain(); out.gain.value = on ? .9 : 0; far = flt('lowpass', 20000, .4, c.destination); out.connect(far); skin = gn(on ? .9 : 0, c.destination); fetch('tex/voice.dat').then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => vox = voices(c, new Uint8Array(b))).catch(() => {}); learn(Lang.id, Object.values(THINK)); noise = c.createBuffer(1, c.sampleRate * 2, c.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; },
-    from(k, fn, soft) { const l = line(k), d = dst; dst = l && l.g; fn(); dst = d; if (mu && !soft && (k === 'him' || k === 'phone')) { const G = mu.duck.gain, t = c.currentTime; G.cancelScheduledValues(t); G.setTargetAtTime(.45, t, .04); G.setTargetAtTime(1, t + .7, .35); } }, hold() { if (!mu) return; const G = mu.duck.gain, t = c.currentTime; G.cancelScheduledValues(t); G.setTargetAtTime(.07, t, .04); G.setTargetAtTime(1, t + 1.6, .5); }, place(k, pan, gain, cut) { const l = bus[k]; if (!l) return; const t = c.currentTime; l.g.gain.setTargetAtTime(gain, t, .06); l.f.frequency.setTargetAtTime(cut, t, .06); l.p?.pan.setTargetAtTime(pan, t, .04); },
+    score(...a) { mu?.night(...a); }, box(...a) { mu?.day(...a); }, win() { mu?.win(); }, rain, think, learn(id) { learn(id, Object.values(THINK)); }, start() { if (c) return c.resume(); try { c = new (window.AudioContext || webkitAudioContext)(); } catch { return; } out = c.createGain(); out.gain.value = on ? .9 : 0; far = flt('lowpass', 20000, .4, c.destination); out.connect(far); duck = gn(1, out); mu = Music(c, duck); mu.load().catch(e => console.warn('配乐没取到', e)); skin = gn(on ? .9 : 0, c.destination); fetch('tex/voice.dat').then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => vox = voices(c, new Uint8Array(b))).catch(() => {}); learn(Lang.id, Object.values(THINK)); noise = c.createBuffer(1, c.sampleRate * 2, c.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; },
+    from(k, fn, soft) { const l = line(k), d = dst; dst = l && l.g; fn(); dst = d; if (!soft && (k === 'him' || k === 'phone')) dip(.45, .7, .35); }, hold() { dip(.07, 1.6, .5); }, place(k, pan, gain, cut) { const l = bus[k]; if (!l) return; const t = c.currentTime; l.g.gain.setTargetAtTime(gain, t, .06); l.f.frequency.setTargetAtTime(cut, t, .06); l.p?.pan.setTargetAtTime(pan, t, .04); },
     foot() { o(74, 40, .16, .5); n(240, .8, .1, .22, 'lowpass'); }, drip() { o(1300, 620, .07, .09); later(() => o(1700, 900, .05, .035), 70); },
     toggle() { on = !on; if (!on) think(); if (out) out.gain.value = skin.gain.value = on ? .9 : 0; return on; },
     /* 舒服的时候，外面的声音像隔了一层棉花；自己的心跳和咕噜声在身体里，不变远（skin 那一路不经过它） */
@@ -276,8 +241,7 @@ const A = (() => {
     flush() { n(520, .5, 2.6, .34, 'bandpass', .25); later(() => n(300, .7, 2.4, .24, 'lowpass', .4), 700); [1500, 1900, 2250].forEach(d => later(() => o(rnd(260, 330), 170, .16, .06), d)); },
     knock() { o(190, 120, .1, .5); n(1500, 5, .05, .35); }, servo() { o(290, 335, .42, .03, 'triangle', .07); n(2400, 7, .4, .025, 'bandpass', .07); }, shutter() { n(4200, 2.5, .025, .16); later(() => n(2700, 3, .035, .11), 55); }, flash() { n(6000, 2, .05, .3); o(2400, 5200, .5, .03); }, breath(v) { n(1900, .9, .12, .06 * v, 'bandpass', .04); later(() => n(1300, .9, .14, .045 * v, 'bandpass', .05), 165); }, lick() { n(2600, 3, .025, .05); o(rnd(1900, 2200), 1700, .03, .012, 'triangle'); }, cloth() { n(rnd(600, 1000), 1, .12, .13, 'bandpass', .03); }, hop() { o(330, 620, .09, .05, 'triangle', .01); n(700, .8, .09, .05, 'bandpass', .02); },
     belt() { n(150, .8, 1.9, .3, 'lowpass', .2); n(900, 3, 1.7, .03, 'bandpass', .2); }, alarm() { [0, 190, 380].forEach(d => later(() => o(1480, 1480, .13, .07, 'square', .006), d)); }, item() { o(1980, 1980, .08, .06, 'square', .004); },
-    /* 玩具 */ ratchet(k) { n(2500 + k * 900, 4, .03, .2); o(430 + 420 * k, 400 + 420 * k, .035, .05, 'square', .003); }, zip(k) { n(1100, .8, .4, .2 * k + .05, 'bandpass', .02); o(180, 420 + 260 * k, .28, .05, 'sawtooth', .02); }, whirr(k) { n(900 + 900 * k, 3, .1, .05 + .11 * k, 'bandpass', .02); o(110 + 150 * k, 105 + 150 * k, .09, .012 + .018 * k, 'sawtooth', .02); }, paper() { n(2500, .9, .1, .15); later(() => n(3300, .9, .14, .08), 70); }, glide() { n(620, .5, .6, .045, 'bandpass', .22); }, boing(k) { o(150 + 50 * k, 270 + 170 * k, .2, .15, 'sine', .01); n(420, .8, .12, .12); }, cup(k) { n(760, 2, .05, .16 * k); o(330, 235, .08, .13 * k, 'sine', .003); }, beep() { o(1960, 1960, .09, .07, 'square', .004); },
-    win() { [392, 494, 587, 784, 988].forEach((f, i) => later(() => o(f, f, .7, .15, 'triangle', .01), i * 130)); }
+    /* 玩具 */ ratchet(k) { n(2500 + k * 900, 4, .03, .2); o(430 + 420 * k, 400 + 420 * k, .035, .05, 'square', .003); }, zip(k) { n(1100, .8, .4, .2 * k + .05, 'bandpass', .02); o(180, 420 + 260 * k, .28, .05, 'sawtooth', .02); }, whirr(k) { n(900 + 900 * k, 3, .1, .05 + .11 * k, 'bandpass', .02); o(110 + 150 * k, 105 + 150 * k, .09, .012 + .018 * k, 'sawtooth', .02); }, paper() { n(2500, .9, .1, .15); later(() => n(3300, .9, .14, .08), 70); }, glide() { n(620, .5, .6, .045, 'bandpass', .22); }, boing(k) { o(150 + 50 * k, 270 + 170 * k, .2, .15, 'sine', .01); n(420, .8, .12, .12); }, cup(k) { n(760, 2, .05, .16 * k); o(330, 235, .08, .13 * k, 'sine', .003); }, beep() { o(1960, 1960, .09, .07, 'square', .004); }
   };
 })();
 
@@ -1191,7 +1155,7 @@ function finale(text, scene, pre, after) {
 }
 /* 最后一晚。粮攒够以后不直接出结局，先让人自己选。
    - 没有难度：她不会被吵醒，屋里没有吃的，也没有手机、起夜、水桶。考验前面都考过了，这一晚只剩“想不想”。
-   - 天窗和门开着，配乐换成白天的八音盒：不用写字，也听得出今晚不一样。门外的风画成一缕浅蓝的味道，带你走到门口。
+   - 天窗和门开着，配乐换回白天那首摇篮曲：不用写字，也听得出今晚不一样。门外的风画成一缕浅蓝的味道，带你走到门口。
    - 还剩一点好感（trust ≥ 1），走近门口她就会醒。门槛故意放低：夜里被抓会扣好感，要是定高了，很多人会错过整个游戏最要紧的一幕。脚步声还是那个怕了好几晚的脚步声，这次她跪下，只把手摊在地上，不催、不拦、不追。
      一直躲着她、咬她的人，她不会醒。没有人留你，所以走也走得轻。
    - 不弹菜单，也不标哪个是“好结局”。磨蹭到天亮就算跟她走：没下决心离开的人，她早上会一起带上。
@@ -2362,7 +2326,7 @@ function light() { const { hemi, sun, env, scene } = World; bs.environment = sce
 let last = 0;
 // 配乐只在夜里：她在睡就跟着「快醒」走，睁眼收掉，被抓和黑屏时不放
 function music() { const st = own.st, on = S.mode === 'play' && S.phase === 'night' && st !== 'grab' && st !== 'shell' && !S.last; A.score(S.wake / 100, !on ? 'off' : st === 'sleep' ? 'play' : st === 'warn' ? 'warn' : 'hush', S.zone === 'cage' ? 2.6 : 3.3);
-  A.box(S.mode === 'play' && (S.phase === 'day' || S.last) || S.mode === 'end' && S.endK === 'full' && !$('end').hidden, st !== 'away' && !S.last && S.mode === 'play'); }
+  A.box(S.mode === 'play' && (S.phase === 'day' || S.last) || S.mode === 'end' && S.endK === 'full' && !$('end').hidden, st !== 'away' && !S.last && S.mode === 'play', S.mode === 'end' ? 'full' : S.last ? 'last' : 'day'); }
 /* 自动画质：跟不上 50 帧就降一档。两件事要当心：
    - 偶尔卡一下不算，连着慢才算。
    - 手机开了低电量模式，浏览器会锁在 30 帧，降多少档都不会变快，只会白白变糊。所以降完要看有没有变快，没变快就还回去，今天不再试 */
