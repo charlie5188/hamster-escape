@@ -359,9 +359,9 @@ const World = (() => {
   // ---------- 主人 ----------
   const { mkHead, SK, BL } = Mod, { person, head, hand, hand2, flash, aim } = Body({ scene, Mod, group, mesh, ball, lathe, std, torch });
   // 胳膊能从哪儿过：笼顶只有活门是开的，前玻璃穿不过去。解算时拿它挑手肘的位置
-  person.lidBox = { x0: CAGE.x - HW - 1, x1: CAGE.x + HW + 1, z0: CAGE.z - HD - 1, z1: CAGE.z + HD + 1, y: TOP + 2.6 }; // 她俯身伸手时，长头发搭在笼盖上，不穿进笼子
+  person.lidBox = { x0: CAGE.x - HW - 1, x1: CAGE.x + HW + 1, z0: CAGE.z - HD - 1, z1: CAGE.z + HD + 7, y: TOP + 3.4 }; // 她俯身伸手时，长头发搭在笼盖上，不穿进笼子
   person.block = (a, b) => {
-    let c = 0; const [cx, cz] = [CAGE.x, CAGE.z], cr = (p, q, k) => (k - p) / (q - p); if ((a.y - 41) * (b.y - 41) < 0) { const t = cr(a.y, b.y, 41), x = lerp(a.x, b.x, t) - cx, z = lerp(a.z, b.z, t) - cz; if (Math.abs(x) < 53 && Math.abs(z) < 29) c += Math.min(6, Math.max(0, HATCH.x0 + 4 - x, x - HATCH.x1 + 4, HATCH.z0 + 4 - z, z - HATCH.z1 + 4) * .6); }
+    let c = 0; const [cx, cz] = [CAGE.x, CAGE.z], cr = (p, q, k) => (k - p) / (q - p); if ((a.y - 41) * (b.y - 41) < 0) { const t = cr(a.y, b.y, 41), x = lerp(a.x, b.x, t) - cx, z = lerp(a.z, b.z, t) - cz; if (Math.abs(x) < 53 && Math.abs(z) < 29) c += Math.min(14, /* 7：袖子鼓起来有这么粗，只让胳膊的中线躲开窗框不够 */ Math.max(0, HATCH.x0 + 7 - x, x - HATCH.x1 + 7, HATCH.z0 + 7 - z, z - HATCH.z1 + 7) * 1.6); }
     const f = cz + 28; if ((a.z - f) * (b.z - f) < 0) { const t = cr(a.z, b.z, f), x = lerp(a.x, b.x, t) - cx, y = lerp(a.y, b.y, t); if (Math.abs(x) < 53 && y < 46) c += Math.min(6, (46 - y) * .5); } return c;
   };
   // 睡着的她：被子一直拉到下巴，两只手抓着被沿。下巴到被子之间不能空着，不然就露出一截长脖子

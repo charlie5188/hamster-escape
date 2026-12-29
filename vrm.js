@@ -135,8 +135,8 @@ void RE_Skin(const in IncidentLight directLight,const in GeometricContext geomet
         const push = (p, back) => {
           offHead(p); t0.copy(p).sub(B.N).applyQuaternion(ci); const zl = 12 * ss(-1, 9, t0.y) - 4.5; if (back && t0.y < 9 && t0.z > zl) { t0.z = lerp(t0.z, zl, .85); p.copy(t0).applyQuaternion(B.cq).add(B.N); }
           if (t0.y < 1.6 && t0.y > -46) { const [rx, rz] = bodyR(-t0.y), X = rx + 1.5, Z = rz + 1.7, e = Math.hypot(t0.x / X, (t0.z + 2.6) / Z); if (e < 1 && e > .01) { t0.x /= e; t0.z = (t0.z + 2.6) / e - 2.6; p.copy(t0).applyQuaternion(B.cq).add(B.N); } }
-          const L = B.lid; if (L && p.y < L.y && p.x > L.x0 && p.x < L.x1 && p.z > L.z0 && p.z < L.z1 && h.position.y > L.y + 6) p.y = L.y;
           for (let i = 0; i < 2; i++) { a.subVectors(B.el[i], B.sh[i]); b.subVectors(p, B.sh[i]); const t = clamp(b.dot(a) / a.lengthSq(), 0, 1); b.addScaledVector(a, -t); const l = b.length(); if (l < 6.6 && l > .01) p.addScaledVector(b, (6.6 - l) / l); b.subVectors(p, B.palm[i]); const n = b.length(); if (n < 5.6 && n > .01) p.addScaledVector(b, (5.6 - n) / n); }
+          const L = B.lid; if (L && p.y < L.y && p.x > L.x0 && p.x < L.x1 && p.z > L.z0 && p.z < L.z1 && h.position.y > L.y + 6) { const e = L.z1 - p.z; if (e < 6 && e < L.y - p.y) p.z = L.z1; else p.y = L.y; } /* 快到笼边的往外推，垂在玻璃前面；其余的搭在盖子上 */
         };
         let cap = 1e9; const far = ready && lp.distanceTo(h.position) > 9; hv.subVectors(h.position, lp); lp.copy(h.position);
         if (cut || far || !ready || dt <= 0) { ready = true; pd = 1 / 60; hv.set(0, 0, 0); CH.forEach((c, k) => c.r.forEach((p, j) => { pos[k][j].copy(p).applyMatrix4(W); old[k][j].copy(pos[k][j]); })); for (let n = 0; n < 40; n++) step(1 / 60, .7, 1, push, 1 / 60, 1); CH.forEach((c, k) => pos[k].forEach((p, j) => old[k][j].copy(p))); }
