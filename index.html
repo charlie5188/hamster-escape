@@ -29,7 +29,9 @@
 <link rel="preload" as="script" href="litter.js">
 <link rel="preload" as="script" href="look.js">
 <link rel="preload" as="script" href="cast.js">
+<link rel="preload" as="script" href="music.js">
 <link rel="preload" as="script" href="game.js">
+<link rel="prefetch" as="fetch" crossorigin href="music/bank.mp3"><!-- 配乐的音色，2.4 MB：不急，等别的都下完再下 -->
 <link rel="preload" as="fetch" crossorigin href="tex/ash_c.jpg">
 <link rel="preload" as="fetch" crossorigin href="tex/ash_n.jpg">
 <link rel="preload" as="fetch" crossorigin href="tex/bark_c.jpg">
@@ -252,6 +254,6 @@ body.tp:not(.touch) #low{bottom:max(3.5%,22px)}body.tp:not(.touch) #acts{positio
 <script src="lang.js"></script>
 <script>Lang.page()</script>
 <script src="load.js"></script>
-<script>Load.run(['lib/three.min.js','sculpt.js','wear.js','fluff.js','hamster.js','post.js','skirt.js','vrm.js','girl.js','models.js','props.js','motion.js','body.js','world.js','loose.js','room.js','sense.js','litter.js','look.js','cast.js','xray.js','petcam.js','shell.js','game.js'])</script>
+<script>Load.run(['lib/three.min.js','sculpt.js','wear.js','fluff.js','hamster.js','post.js','skirt.js','vrm.js','girl.js','models.js','props.js','motion.js','body.js','world.js','loose.js','room.js','sense.js','litter.js','look.js','cast.js','xray.js','petcam.js','shell.js','music.js','game.js'])</script>
 </body>
 </html>
