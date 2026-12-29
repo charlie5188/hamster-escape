@@ -277,10 +277,17 @@ const Lang = (() => {
     // ---- 天窗她没关 ----
     ['天窗……她今晚没关。是给我留的？', '天窗……她今晚沒關。是留給我的？', '天窓が……今夜は開いてる。わざと？', 'The hatch… She left it open tonight. For me?'],
     // ---- 最后一晚：留下，还是走 ----
-    ['她蹲在笼子前，看了那堆粮很久。', '她蹲在籠子前，看了那堆存糧很久。', '飼い主はケージの前にしゃがんで、たくわえを長いこと見ていた。', 'She crouched by the cage and looked at your food for a long time.'], 
+    // ---- 粮攒够那天的傍晚，和几件回不了头的事（game.js 的 farewell、part） ----
+    ['粮够了。……今晚就走。', '糧夠了。……今晚就走。', '食べものはそろった。……今夜、出ていく。', 'I have enough food. …I’m leaving tonight.'],
+    ['她在看我的粮。', '她在看我的糧。', 'こっちのたくわえを見てる。', 'She’s looking at my food.'], ['……看了好久。', '……看了好久。', '……ずっと見てる。', '…She’s been looking for a while.'], ['……不给。', '……不給。', '……あげない。', '…You can’t have it.'],
+    ['……再想想。', '……再想想。', '……やっぱり、まだ。', '…Let me think.'], ['她的手在抖。', '她的手在抖。', '手が、ふるえてる。', 'Her hands are shaking.'],
+    ['她没有追过来。……手还伸着。', '她沒有追過來。……手還伸著。', '追いかけてこない。……手は、のばしたまま。', 'She isn’t coming after me. …Her hands are still out.'], ['……她还在睡。', '……她還在睡。', '……まだ寝てる。', '…She’s still asleep.'],
+    ['屁股还在屋里。……现在回头，还来得及。', '屁股還在屋裡。……現在回頭，還來得及。', 'おしりはまだ部屋の中。……いまなら、まだ戻れる。', 'My butt’s still inside. …I can still turn back.'],
+    ['是家里的味道。……就在这儿等她。', '是家裡的味道。……就在這裡等她。', 'おうちのにおいがする。……ここで待ってよう。', 'It smells like home. …I’ll wait for her here.'], ['外面有风。……还是这儿暖和。', '外面有風。……還是這裡暖和。', '外は風がある。……ここのほうが、あったかい。', 'It’s windy out there. …It’s warmer here.'], ['就睡一小会儿……', '就睡一下下……', 'ちょっとだけ、寝る……', 'Just a short nap…'],
+    ['天亮了。……我还在这儿。', '天亮了。……我還在這裡。', '朝になった。……まだ、ここにいる。', 'It’s morning. …I’m still here.'], ['天亮了。', '天亮了。', '朝だ。', 'It’s morning.'], ['天快亮了。该回窝了。', '天快亮了。該回窩了。', 'もうすぐ朝だ。巣に戻って寝よう。', 'It’s almost morning. Back to the nest.'],
     ['天窗开着。……门也开着。', '天窗開著。……門也開著。', '天窓が開いてる。……ドアも開いてる。', 'The hatch is open… So is the door.'], ['有风。从门那边吹来的。', '有風。從門那邊吹來的。', '風だ。ドアのほうから吹いてくる。', 'A breeze. It’s coming from the door.'],
     ['门开着。粮也够了。……走吗？', '門開著。糧也夠了。……走嗎？', 'ドアが開いてる。食べものも足りる。……行く？', 'The door’s open. I have enough food. …Do I go?'], ['走出去，不回来了', '走出去，不回來了', '外に出て、もう戻らない', 'Walk out and never come back'],
-    ['床响了一下。……她醒了。', '床響了一下。……她醒了。', 'ベッドがきしんだ。……起きたみたい。', 'The bed creaked… She’s awake.'], ['她没有抓我。只是把手摊在地上。', '她沒有抓我。只是把手攤在地上。', 'つかまえてこない。手を床に広げて、待ってる。', 'She didn’t grab me. She just laid her hands on the floor.'],
+    ['床响了一下。', '床響了一下。', 'ベッドがきしんだ。', 'The bed creaked.'], ['……她醒了。', '……她醒了。', '……起きたみたい。', '…She’s awake.'], ['她没有抓我。只是把手摊在地上。', '她沒有抓我。只是把手攤在地上。', 'つかまえてこない。手を床に広げて、待ってる。', 'She didn’t grab me. She just laid her hands on the floor.'],
     ['外面好大。……她的手也好大。', '外面好大。……她的手也好大。', '外、広いな。……あの人の手も、大きいな。', 'It’s so big out there… Her hands are big, too.'], ['还是这么暖。', '還是這麼暖。', 'やっぱり、あったかい。', 'Still so warm.'], ['天快亮了。', '天快亮了。', 'もうすぐ朝だ。', 'It’s almost morning.'],
     ['那晚门开着。\n你爬回了她的手心。', '那晚門開著。\n你爬回了她的手心。', 'あの夜、ドアは開いていた。\nそれでも、飼い主の手のひらに戻った。', 'The door was open that night.\nYou climbed back into her hands.'],
     ['那晚门开着。\n你闻了闻外面的风，没有走。', '那晚門開著。\n你聞了聞外面的風，沒有走。', 'あの夜、ドアは開いていた。\n外の風のにおいをかいで、行くのをやめた。', 'The door was open that night.\nYou smelled the air outside, and stayed.'], ['那晚门开着。\n你没去看。', '那晚門開著。\n你沒去看。', 'あの夜、ドアは開いていた。\n見には行かなかった。', 'The door was open that night.\nYou never went to look.'],

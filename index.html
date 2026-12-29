@@ -86,6 +86,7 @@ kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 
 .hug #lidT{transform:translateY(-15%);transition-duration:.9s}
 .hug #lidB{transform:translateY(17%);transition-duration:.9s}
 .shut #lidT,.shut #lidB{transform:none}
+@media(prefers-reduced-motion:no-preference){.slow .lid{transition:transform 1.9s cubic-bezier(.5,0,.5,1)}} /* 结局前慢慢合眼，见 game.js 的 nod */
 #card{position:fixed;inset:0;display:grid;place-content:center;text-align:center;padding:24px;opacity:0;transition:opacity .5s;pointer-events:none}
 .shut #card{opacity:1;transition-delay:.55s}
 #card h2{word-break:keep-all;overflow-wrap:anywhere;margin:0;font-size:clamp(32px,6vw,48px);line-height:1.1}
