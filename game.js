@@ -285,7 +285,7 @@ let sayT = 0;
 /* 配了音的几句：简体原文 → voice/ 里的文件名。
    只挑白天的感想，和最后一晚那句：夜里她睡着的时候要靠听她的呼吸，教操作的提示要反复看，都不配。
    一局里一句只念一次（记在 S.seen 里，跟着存档走）：天天听同一句会烦。
-   改了 lang.js 里这几句，录音也得重做 */
+   改了 lang.js 里这几句，录音也得重做，做法见 tools/voice/README.md */
 const THINK = { '醒了。木屑味，很安全。': 'wake', '……还挺舒服的。': 'pat', '……团子。她是在叫我？': 'name', '越描越胖。……这是我？': 'draw', '……别看我。': 'away', '起飞了——': 'lift', '……她是要带我一起走？': 'crate' };
 const unsay = () => { $('thought').classList.remove('on'); A.think(); }; // 字幕被打断，声音也一起停
 function say(t, d = 3.8) { const k = 'v:' + THINK[t], v = A.think(S.seen.has(k) ? null : THINK[t]) || 0; if (v) S.seen.add(k); $('thought').textContent = t = tr(t); $('thought').classList.add('on'); sayT = Math.max(d, Lang.read(t), v && v + .4); /* 字幕等声音念完 */ }

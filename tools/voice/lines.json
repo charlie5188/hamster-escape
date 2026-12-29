@@ -1,0 +1,46 @@
+{
+  "wake": {
+    "key": "醒了。木屑味，很安全。",
+    "zh": ["醒了。木屑味，很安全。", "醒了。木屑味，很安全。"],
+    "ja": ["目が覚めた。木のにおい。ここは安全。", "[sleepy, relieved]目が覚めた。木のにおい。[pause]ここは安全。"],
+    "en": ["I’m awake. It smells like wood shavings. I’m safe.", "I’m awake. It smells like wood shavings. I’m safe."]
+  },
+  "pat": {
+    "key": "……还挺舒服的。",
+    "zh": ["……还挺舒服的。", "还挺舒服的。"],
+    "tw": ["……還滿舒服的。", "还满舒服的。"],
+    "ja": ["……けっこう気持ちいい。", "[shy, pleased]けっこう、気持ちいい。"],
+    "en": ["…That’s actually kind of nice.", "That’s actually kind of nice."]
+  },
+  "name": {
+    "key": "……团子。她是在叫我？",
+    "zh": ["……团子。她是在叫我？", "团子。她是在叫我？"],
+    "tw": ["……麻糬。她是在叫我？", "麻薯？她是在叫我？"],
+    "ja": ["……おもち。もしかして、呼ばれてる？", "[curious, soft]おもち。[pause]もしかして、呼ばれてる？"],
+    "en": ["…Mochi. Is that me?", "Mochi. Is that me?"]
+  },
+  "draw": {
+    "key": "越描越胖。……这是我？",
+    "zh": ["越描越胖。……这是我？", "越描越胖。这是我？"],
+    "ja": ["描くほど太っていく。……これ、誰？", "[deadpan]かくほど、太っていく。[pause][puzzled]これ、誰？"],
+    "en": ["It got fatter with every line. …Is that me?", "It got fatter with every line. …Is that me?"]
+  },
+  "away": {
+    "key": "……别看我。",
+    "zh": ["……别看我。", "别看我。"],
+    "ja": ["……こっち見ないで。", "[shy, sulky]こっち見ないで。"],
+    "en": ["…Don’t look at me.", "Don’t look at me."]
+  },
+  "lift": {
+    "key": "起飞了——",
+    "zh": ["起飞了——", "起飞了！"],
+    "ja": ["飛んでる——", "[amazed, soft]飛んでる。"],
+    "en": ["Liftoff—", "Liftoff!"]
+  },
+  "crate": {
+    "key": "……她是要带我一起走？",
+    "zh": ["……她是要带我一起走？", "她是要带我一起走？"],
+    "ja": ["……いっしょに連れていくつもりだったの？", "[quiet, surprised]いっしょに連れていくつもりだったの？"],
+    "en": ["…Was she going to take me with her?", "Was she going to take me with her?"]
+  }
+}
