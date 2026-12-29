@@ -985,7 +985,7 @@ function freshBed() {
 // ---------- 昼夜流程 ----------
 const onBack = () => P.f > 22 || P.z > Room.LAP.z + 4 && Math.hypot(P.x - Room.LAP.x, P.z - Room.LAP.z) < 75;
 const DOOR_C = World.doorLight.color.clone();
-function reset() { Group.shut(); S.snap = null; S.plug = false; Room.phoneDown(S.seen.has('told')); World.doorLight.color.copy(DOOR_C); S.go = S.jam = null; letGo(); A.rain(0); P.gz = P.gk = 0; if (S.stuff) { World.scene.remove(S.stuff.m); S.stuff = null; } if (S.gv) { World.scene.remove(S.gv.m); S.gv = null; } Room.gifts(S.gifts); Room.tabs(clamp(S.day - 1, 0, 7)); Room.shot(S.seen.has('shot') ? S.coat : null); noProps(); own.rd = own.wt = 0; Room.nuts.back(); S.den = S.sip = S.daze = S.fling = null; S.rev = S.hot = S.hotN = P.wa = 0; Sense.clear(); own.pat = own.gave = own.leave = 0; S.zone = 'cage'; S.wheel = false; S.jam = S.squeeze = S.drag = S.climb = S.hang = S.ahead = null; S.roll = 0; P.air = false; P.vy = P.buf = 0; S.landed = false; S.cover = S.wake = S.gap = S.bite = S.boom = 0; S.gift = false; own.open = own.pee = false; doorV = 0; World.door(0); torch.position.set(...TORCH0); S.buzz = 99; own.palm = own.gaze = 0; Shell.hide(); S.capN = S.flung = S.dead = 0; own.pry = null; own.back = false; Room.sitter(false); own.bye = own.px = null; person.hide(); Room.screen(false); $('squeeze').style.opacity = 0; P.lift = P.bump = P.vy = P.cg = P.scr = P.cp = P.cr = 0; hold = 0; P.x = cx + 26; P.z = cz - 11; P.f = B; P.y = B + EYE; P.yaw = P.by = Math.PI / 2; P.pitch = 0; P.warp = true; P.py = P.f; S.lay = false; P.flat = 0; beam.visible = false; torch.intensity = 0; lid.rotation.z = 0; World.setLamp(0); World.doorLight.position.set(122, 7, 150); cam.fov = FOV(); cam.updateProjectionMatrix(); body.g.visible = true; }
+function reset() { Group.shut(); S.snap = null; S.plug = false; Room.phoneDown(S.seen.has('told')); World.doorLight.color.copy(DOOR_C); S.go = S.jam = null; letGo(); A.rain(0); P.gz = P.gk = 0; if (S.stuff?.nut) popped(true); if (S.stuff) { World.scene.remove(S.stuff.m); S.stuff = null; } if (S.gv) { World.scene.remove(S.gv.m); S.gv = null; } Room.gifts(S.gifts); Room.tabs(clamp(S.day - 1, 0, 7)); Room.shot(S.seen.has('shot') ? S.coat : null); noProps(); own.rd = own.wt = 0; Room.nuts.back(); S.den = S.sip = S.daze = S.fling = null; S.rev = S.hot = S.hotN = P.wa = 0; Sense.clear(); own.pat = own.gave = own.leave = 0; S.zone = 'cage'; S.wheel = false; S.jam = S.squeeze = S.drag = S.climb = S.hang = S.ahead = null; S.roll = 0; P.air = false; P.vy = P.buf = 0; S.landed = false; S.cover = S.wake = S.gap = S.bite = S.boom = 0; S.gift = false; own.open = own.pee = false; doorV = 0; World.door(0); torch.position.set(...TORCH0); S.buzz = 99; own.palm = own.gaze = 0; Shell.hide(); S.capN = S.flung = S.dead = 0; own.pry = null; own.back = false; Room.sitter(false); own.bye = own.px = null; person.hide(); Room.screen(false); $('squeeze').style.opacity = 0; P.lift = P.bump = P.vy = P.cg = P.scr = P.cp = P.cr = 0; hold = 0; P.x = cx + 26; P.z = cz - 11; P.f = B; P.y = B + EYE; P.yaw = P.by = Math.PI / 2; P.pitch = 0; P.warp = true; P.py = P.f; S.lay = false; P.flat = 0; beam.visible = false; torch.intensity = 0; lid.rotation.z = 0; World.setLamp(0); World.doorLight.position.set(122, 7, 150); cam.fov = FOV(); cam.updateProjectionMatrix(); body.g.visible = true; }
 /* 第 1 天木桩和拱门已经挨在一起，只差把花盆拖进拱门和木屋中间：先让人看见房间，尝到甜头，再考搭台阶。
    第 4 天换垫料，全部打散（回到 world.js 里的位置），这时才要自己从头搭一遍。前三天被抓，花盆放回的也是这里的位置。 */
 const START = [[-7.5, -1.3], [-7.5, -11.5], [6.6, 11] /* 正对着那个空位：直着推就到，从旁边绕会被木屋卡住 */], LOOSE = ITEMS.map(t => [t.x0, t.z0]);
@@ -1347,7 +1347,7 @@ function find0() {
     if (S.last) return P.z > 148 && P.x > DOOR.x0 && P.x < DOOR.x1 ? (once('gapL', '门开着。粮也够了。……走吗？', 5), { id: 'door', label: '走出去，不回来了', hold: 1.8, fn: win }) : null;
     if (chewable()) { if (own.st === 'sit') once('nutD', '坚果！……可她看着呢。'); return own.st === 'sleep' || own.st === 'sit' || own.out ? { id: 'nut', label: S.nut.p ? '接着咬' : '咬破袋子', nut: true } : null; } // 夜里她醒着就先躲，别咬
     if (S.tissue && P.f < 3 && near(Room.TB.x, Room.TB.z + 8, 7)) return { id: 'tis', label: S.walk?.got ? tr('偷偷再塞：{0}', tr('纸巾')) : '抽一张纸巾', hold: .9, fn: () => { Room.tissue(--S.tissue); if (S.walk?.got) { S.walk.more = 'tissue'; tut('more'); } A.cloth(); noise(8, 1); take(addFood('tissue', P.x - Math.sin(F()) * 4, P.f + 1.5, P.z - Math.cos(F()) * 4)); } };
-    { const q = P.z < 148 && !P.vy && Loose.find(P, -Math.sin(F()), -Math.cos(F())); if (q && q.q.kind && S.phase === 'night') return { id: 'own' + q.q.kind, label: tr(PENS.includes(q.q.kind) ? '横着塞进嘴里：{0}' : S.cheeks + 2 > MAXC ? '硬塞：{0}' : '塞进腮帮子：{0}', tr(q.q.name)), s: FOOD[q.q.kind].s, fn: () => { const { kind, x, y, z } = q.q; take(addFood(kind, x, y + 1, z)); once('own', '有她的味道。……带回去。', 4); } }; if (q) return { id: 'tow' + Loose.list.indexOf(q.q), label: tr('抓住{0}，走着拖', tr(q.q.name)), tow: q }; }
+    { const q = P.z < 148 && !P.vy && Loose.find(P, -Math.sin(F()), -Math.cos(F())); if (q && q.q.kind && S.phase === 'night') return { id: 'own' + q.q.kind, label: tr(PENS.includes(q.q.kind) ? '横着塞进嘴里：{0}' : S.cheeks + 2 > MAXC ? '硬塞：{0}' : '塞进腮帮子：{0}', tr(q.q.name)), s: FOOD[q.q.kind].s, fn: () => { const { kind, x, y, z } = q.q; take(addFood(kind, x, y + 1, z)); once('own', '有她的味道。……带回去。', 4); } }; if (q && q.q.balk < BALK.length) return { id: 'balk' + q.q.balk, label: tr('塞进腮帮子：{0}', tr(q.q.name)), fn: () => cram(q.q) }; if (q) return { id: 'tow' + Loose.list.indexOf(q.q), label: tr('抓住{0}，走着拖', tr(q.q.name)), tow: q }; }
     if (own.st === 'sit' && own.t > 3 && Math.hypot(P.x + 8, P.z - 26) < 38) return { id: 'home', label: '让她抱回去', hold: .7, fn: () => own.back = true };
     if (P.z > 148 && P.x > DOOR.x0 && P.x < DOOR.x1) return S.phase === 'day' ? own.st === 'sit' ? (once('gapD', '门缝！……可她看着呢。'), { id: 'doorD', label: '钻出门缝', hold: 1.2, fn: () => tut('door') }) : null : (worth(S.stash) < GOAL ? once('gap', '门缝。外面好冷。……粮还没攒够。', 5) : once('gapF', '门缝。……太窄了，这么多粮带不出去。', 5), { id: 'door', label: '钻出门缝，不回来了', hold: 1.8, fn: win });
     return null;
@@ -1464,21 +1464,44 @@ function pat() {
    - 被抓、被抱走时，手里这样算已经在嘴里（见 setOwn），照样会被收走。
    第三人称时身子转成侧面，不然镜头在背后，什么也看不见。 */
 const STUFF = [0, .85, 1.75, 2.8], PUSH = [0, 2, 4, 6], CRAM = .32; // 按占几格腮帮子算：一共几秒、推几下；CRAM：捧起来要多久
+function aside() { if (!third()) return P.by; const a = angle(P.by - P.yaw), free = w => freeAhead(-Math.sin(P.yaw + w), -Math.cos(P.yaw + w)); let side = (a < 0 ? -1 : 1) * 1.95; if (free(side) < 3 && free(-side) > free(side)) side = -side; return P.yaw + side; }
 function take(q) {
   if (q.loot) { S.loot.splice(S.loot.indexOf(q.kind), 1); once('loot' + S.day, '拿回来了。本来就是我的。', 4); } if (q.bait) S.baited = true; const n = FOOD[q.kind].s, m = q.m;
   seeds.splice(seeds.indexOf(q), 1); if (m.glow) m.glow.visible = false; m.traverse(o => { if (o.isMesh) o.castShadow = false; }); // 捧在脸前，影子会把脸盖黑
-  let side = 0; if (third()) { const a = angle(P.by - P.yaw), free = w => freeAhead(-Math.sin(P.yaw + w), -Math.cos(P.yaw + w)); side = (a < 0 ? -1 : 1) * 1.95; if (free(side) < 3 && free(-side) > free(side)) side = -side; }
-  S.stuff = { kind: q.kind, m, n, t: 0, d: STUFF[n], k: 0, p: 0, from: m.position.clone(), q0: m.quaternion.clone(), s0: m.scale.x, by: side ? P.yaw + side : P.by }; markSeeds(); A.rustle();
+  S.stuff = { kind: q.kind, m, n, t: 0, d: STUFF[n], k: 0, p: 0, from: m.position.clone(), q0: m.quaternion.clone(), s0: m.scale.x, by: aside() }; markSeeds(); A.rustle();
   if (n > 2 && !q.loot) once('big', '好大一块……得慢慢塞，跑不了。', 3.5);
+}
+/* 核桃：看着塞得进去，其实永远塞不进去。每次都多进去一点，再弹出来滚走，得追过去才能再试。
+   - 四次各不一样，而且一次比一次近：要是每次都一样，第二次就会以为是坏了，不会再试。
+   - 第四次连牙都没过，它自己认输，从此 E 变成“抓住，走着拖”。一定要有个头：不能让人一直以为是自己没按对。
+   - 前三次弹出来会响，夜里她听得见：所以“再试一次”也是个小赌。
+   - 原型：试了几次只在这一局里记着，刷新页面又能从头来。
+   d：几秒，n：推几下，p：最多进去多少（1 是全进去），v：弹出去多快，up：弹多高，hold：最后含住不动的那一会儿 */
+const BALK = [{ d: 1.35, n: 3, p: .5, v: 30, up: 45, say: '滑了一下。……再来。' }, { d: 1.9, n: 4, p: .72, v: 36, up: 58, say: '刚才那下不算。' }, { d: 3.1, n: 6, p: .95, v: 44, up: 80, hold: .7, say: '就差一点！' }, { d: 1.7, n: 3, p: .1, v: 12, up: 0, say: '……是它太大，不是我嘴小。算了，拖着走。' }];
+function cram(q) {
+  const m = q.g; q.off = true; q.live = false; q.dot.visible = false; m.traverse(o => { if (o.isMesh) o.castShadow = false; });
+  S.stuff = { nut: q, kind: '', m, n: 6 /* 脸撑得比什么都鼓 */, half: q.h, t: 0, d: BALK[q.balk].d, k: 0, p: 0, from: m.position.clone(), q0: m.quaternion.clone(), s0: 1, by: aside() }; A.rustle();
+}
+function cramming(dt) {
+  const q = S.stuff, b = BALK[q.nut.balk], hold = b.hold || 0, u = clamp((q.t - CRAM) / (b.d - CRAM - hold), 0, 1) * b.n, i = Math.min(b.n - 1, Math.floor(u)), e = u - i, still = q.t > b.d - hold;
+  q.p = b.p * clamp((i + ez(e / .45) - .22 * Math.sin(clamp((e - .45) / .55, 0, 1) * Math.PI)) / b.n, 0, 1); q.jam = i > 0 && e > .3 || still; // 每推一下都往外滑回来一点
+  if (q.t > CRAM && i + 1 > q.k) { q.k = i + 1; A.nib(under()); Hamster.bump(.9 + i * .35); if (!calm) P.shake = Math.max(P.shake, .03 + i * .01); }
+  noise(under() ? 2 : 10, dt); if (q.t >= b.d) popped();
+}
+function popped(quiet) { // 弹出来。quiet：被她抱起来时，只是掉在脚边
+  const { nut: q, m, by } = S.stuff, b = BALK[q.balk], a = P.yaw + angle(by - P.yaw) * .13 + rnd(-.2, .2) /* 往镜头前面弹，不顺着脸的方向：塞的时候身子是侧着的，顺着弹会直接飞出画面，不知道该去哪追 */, sx = -Math.sin(a), sz = -Math.cos(a), v = quiet ? 0 : b.v; S.stuff = null; m.scale.setScalar(1); m.quaternion.identity(); m.visible = true; m.traverse(o => { if (o.isMesh && o !== q.dot) o.castShadow = true; });
+  Object.assign(q, { off: false, live: true, air: true, x: P.x - Math.sin(by) * 5, z: P.z - Math.cos(by) * 5, y: P.f + (b.up && !quiet ? 1 : 0), vx: sx * v, vz: sz * v, vy: quiet ? 0 : b.up, w: 0, snd: .3 }); q.top = q.y; Loose.put(q, [q.x, q.y, q.z, q.a, 0]); if (quiet) return;
+  q.balk++; P.stuff = .12; if (b.up) { A.pop(); Hamster.bump(2.4); if (!calm) P.shake = Math.max(P.shake, .1); if (S.phase === 'night' && own.st === 'sleep' && !(S.boom > 0)) { S.wake = Math.min(100, S.wake + (3 + q.balk) * nearK()); if (S.wake >= 100) rouse(); } } say(b.say, q.balk < BALK.length ? 3 : 5);
 }
 function stuffing(dt) {
   const q = S.stuff; q.t += dt; P.tap = false; P.sp = true; P.speed = 0; P.vy = 0; P.air = false; S.lay = false; P.flat = lerp(P.flat, 0, Math.min(1, dt * 12)); P.h = lerp(P.h, EYE, Math.min(1, dt * 8)); P.f = lerp(P.f, ground(P.x, P.z, P.f), Math.min(1, dt * 14)); P.y = P.f + P.h; if (third()) P.by += angle(q.by - P.by) * Math.min(1, dt * 11);
-  P.stuff = .22; const N = PUSH[q.n], u = clamp((q.t - CRAM) / (q.d - CRAM), 0, 1) * N, i = Math.min(N - 1, Math.floor(u)), e = u - i, jam = q.n > 2 && i === 3; // 大块推到第四下会卡住，往外滑回来一点
+  P.stuff = .22; if (q.nut) return cramming(dt); const N = PUSH[q.n], u = clamp((q.t - CRAM) / (q.d - CRAM), 0, 1) * N, i = Math.min(N - 1, Math.floor(u)), e = u - i, jam = q.n > 2 && i === 3; // 大块推到第四下会卡住，往外滑回来一点
   q.p = (i + (jam ? Math.sin(Math.min(1, e / .5) * Math.PI) * .7 - .35 * ez((e - .5) / .3) + .35 * ez((e - .85) / .15) : ez(e / .45))) / (N - (N > 5 ? 1 : 0)); q.p = clamp(q.p - (N > 5 && i > 3 ? 1 / (N - 1) : 0), 0, 1); q.jam = jam && e > .4;
   if (q.t > CRAM && i + 1 > q.k) { q.k = i + 1; A.nib(q.n < 2 || under()); Hamster.bump(jam ? 2.4 : .9); if (q.n > 1 && !calm) P.shake = Math.max(P.shake, jam ? .08 : .03); }
   if (q.n > 1) noise(under() ? 2 : q.n * 4, dt); if (q.t >= q.d) gulp();
 }
 function gulp(quiet) { // 咽进腮帮子。quiet：被抱走时来不及说话
+  if (S.stuff.nut) return popped(true);
   const { kind, m } = S.stuff; S.stuff = null; World.scene.remove(m); S.bag.push(kind); drawSeeds(); Hamster.bump(1.4); P.stuff = .12; if (S.walk) S.walk.got = 1; if (quiet) return; A.crunch();
   if (!S.seen.has('view')) { S.seen.add('view'); S.viewT = 8; }
   const left = kind === 'seed' && S.phase === 'day' ? inBowl() : [];
@@ -1488,9 +1511,9 @@ function gulp(quiet) { // 咽进腮帮子。quiet：被抱走时来不及说话
 // 捧在嘴边的那样东西画在哪。要等身子的姿势算完，所以在 view 里调
 const grip = new T.Vector3(), eyeAt = new T.Vector3(), stE = new T.Euler(), stQ = new T.Quaternion();
 function morsel(k) {
-  const q = S.stuff, hm = World.seeThru.uHM.value; if (!q) { if (own.st === 'visit' && person.visible) { hv.copy(hand.position).applyMatrix4(cam.matrixWorldInverse); hm.set(hv.x, hv.y, hv.z, 11); } else hm.w = 0; return; } /* 摸你的那只手也不能打成网点 */ const lift = ez(q.t / CRAM), p = q.p, big = q.n > 2 ? 1 : q.n > 1 ? .55 : 0, k1 = lerp(.92, .3, p ** 1.5), half = [0, .8, 1.35, 2][q.n] * k1; // 越推越小：装作有一截已经进了嘴。贴着嘴唇，不能插进脸里
+  const q = S.stuff, hm = World.seeThru.uHM.value; if (!q) { if (own.st === 'visit' && person.visible) { hv.copy(hand.position).applyMatrix4(cam.matrixWorldInverse); hm.set(hv.x, hv.y, hv.z, 11); } else hm.w = 0; return; } /* 摸你的那只手也不能打成网点 */ const lift = ez(q.t / CRAM), p = q.p, big = q.n > 2 ? 1 : q.n > 1 ? .55 : 0, k1 = q.nut ? lerp(1, .6, p) : lerp(.92, .3, p ** 1.5), half = (q.half || [0, .8, 1.35, 2][q.n]) * k1; // 越推越小：装作有一截已经进了嘴。贴着嘴唇，不能插进脸里。核桃到最后也有半个露在外面
   Hamster.mouth(grip, half * lerp(1.25, .35, p * p) + .1 - .4 * p * p, .05 - .3 * half); eyeAt.set(0, lerp(-1.75 - big * .5, -2.7, p), lerp(-4.4 - big * 1.2, -3.1, p)).applyMatrix4(cam.matrixWorld); grip.lerp(eyeAt, 1 - k);
-  q.m.position.copy(q.from).lerp(grip, lift); q.m.position.y += Math.sin(lift * Math.PI) * .8; q.m.scale.setScalar(q.s0 * lerp(1, k1, lift)); q.m.quaternion.copy(q.q0); if (PENS.includes(q.kind)) { q.m.scale.setScalar(q.s0); q.m.position.x += Math.cos(P.by) * (1 - p) * 5 * lift; q.m.position.z -= Math.sin(P.by) * (1 - p) * 5 * lift; q.m.quaternion.slerp(stQ.setFromEuler(stE.set(0, P.by, (calm ? 0 : Math.sin(q.t * 23) * .05), 'YXZ')), lift); q.m.visible = true; hm.w = 0; return; } /* 从一边往里推，推到两头一样长 */ q.m.rotateY(q.t * .5 + (calm ? 0 : Math.sin(q.t * 23) * .05 * lift)); q.m.rotateX(.35 * lift); q.m.visible = p < .985; hv.copy(q.m.position).applyMatrix4(cam.matrixWorldInverse); hm.set(hv.x, hv.y, hv.z, 1.6 + q.n * .8);
+  q.m.position.copy(q.from).lerp(grip, lift); q.m.position.y += Math.sin(lift * Math.PI) * .8; if (q.nut) q.m.position.y = Math.max(q.m.position.y, P.f + q.half * lerp(1, k1, lift)); /* 比嘴还高的东西，别陷进地板 */ q.m.scale.setScalar(q.s0 * lerp(1, k1, lift)); q.m.quaternion.copy(q.q0); if (PENS.includes(q.kind)) { q.m.scale.setScalar(q.s0); q.m.position.x += Math.cos(P.by) * (1 - p) * 5 * lift; q.m.position.z -= Math.sin(P.by) * (1 - p) * 5 * lift; q.m.quaternion.slerp(stQ.setFromEuler(stE.set(0, P.by, (calm ? 0 : Math.sin(q.t * 23) * .05), 'YXZ')), lift); q.m.visible = true; hm.w = 0; return; } /* 从一边往里推，推到两头一样长 */ q.m.rotateY(q.t * .5 + (calm ? 0 : Math.sin(q.t * 23) * .05 * lift)); q.m.rotateX(.35 * lift); q.m.visible = p < .985; hv.copy(q.m.position).applyMatrix4(cam.matrixWorldInverse); hm.set(hv.x, hv.y, hv.z, 1.6 + q.n * .8);
 }
 /* 横着塞的笔：不会进腮帮子里不见，两头一直戳在脸外面。走路跟着头晃；鼠眼里横在画面底下。 */
 const bite = {};
@@ -1572,7 +1595,7 @@ function dropped(q, h) { // 从高处掉下来，硬的会响。夜里她听得�
 function loose(dt) {
   const on = S.zone === 'room' && !BUSY.includes(own.st), vx = (P.x - lsX) / dt, vz = (P.z - lsZ) / dt, mv = Math.hypot(vx, vz) < 90; lsX = P.x; lsZ = P.z; if (S.tow && (!on || S.climb || S.hang || S.den || P.f - S.tow.q.y > 6)) { letGo(); eLock = true; }
   if (S.tow) { const r = Loose.tow(S.tow.q, S.tow.s, P, -Math.sin(F()), -Math.cos(F()), dt); if (r.moved > .02 && !S.tow.q.cloth && (towT -= dt) < 0) { towT = .2; A.drag(true); } if (r.off > 6) { letGo(); eLock = true; } } // 卡在东西后面了：松口
-  Loose.tick(dt, on && !S.den && !S.climb && !S.hang ? P : null, mv ? vx : 0, mv ? vz : 0, S.tow?.q, { bump: (q, k) => { q.cloth ? A.step('cloth') : A.tap(k * .35); if (q.roll) once('roll', '会滚。……再碰一下。', 3.5); }, land: dropped });
+  Loose.tick(dt, on && !S.den && !S.climb && !S.hang ? P : null, mv ? vx : 0, mv ? vz : 0, S.tow?.q, { bump: (q, k) => { q.cloth ? A.step('cloth') : A.tap(k * .35); if (q.roll) once('roll', '会滚。……再碰一下。', 3.5); }, knock: (p, q, k) => p.cloth || q.cloth ? A.step('cloth') : A.tap(k * .4), land: dropped });
 }
 function interact(dt) {
   const e = key.KeyE || key.act; if (!e) { eLock = false; hold = 0; if (S.drag) { S.drag = null; A.bonk(); } if (S.tow) letGo(); } cur = find();
@@ -1939,8 +1962,8 @@ function pushPins(q, base, gap, ph) {
     if (f) { const s = out ? 40 - RIM - .2 : 1.5 + l * .5, top = { s, y: lidY(out ? RIM : u + s) - .15, a: 2.5 }, rim = { s: RIM - u, y: TOPY + .15, a: .35 }, hi = { s: 2.6 + l * .4, y: lidY(u + 2.8) - .15, a: 2.5 }; return { x: 1.35, w: P.pu, ...mix(mix(top, rim, k2), hi, k3) }; }
     const kick = Math.max(0, Math.sin(ph + l * Math.PI)), foot = { s: out ? -1 : -.5, y: base, a: 0 }, wall = { s: 35.5 - u, y: Math.min(40.6, yc - 3.4) + kick * .7, a: Math.PI / 2 }, on = { s: RIM - u + .1, y: TOPY + .1, a: 0 }; return { x: 1.55, w: P.pu, ...mix(mix(foot, wall, side), on, k3) }; };
 }
-function slopePins(tilt) { // 走陡坡：四只爪子都踩在坡面上，步子迈大
-  const p = P.sl, c = Math.cos(tilt), L = 7 * DUTY, sx = Math.sin(P.by), sz = Math.cos(P.by); return (d, f) => { const g = gait(p + legAt(d, f)), r = ((f ? 2.7 : -1.7) + g.r * L) * c, x = f ? 1.25 : 1.8, line = P.f + Math.tan(tilt) * r, y = ground(P.x - sx * r + sz * d * x * -1, P.z - sz * r + sx * d * x, line + .5); return { s: r, y: clamp(y, line - 1.1, line + 1.1) + g.up * .8, x, a: tilt, w: P.sw }; };
+function slopePins(tilt, bk, h0) { // 走陡坡：四只爪子都踩在坡面上，步子迈大。bk、h0：身子往后让了多少、那里的地有多高
+  const p = P.sl, c = Math.cos(tilt), L = 7 * DUTY, sx = Math.sin(P.by), sz = Math.cos(P.by); return (d, f) => { const g = gait(p + legAt(d, f)), q = ((f ? 2.7 : -1.7) + g.r * L) * c, r = q + bk, x = f ? 1.25 : 1.8, line = h0 + Math.tan(tilt) * q, y = ground(P.x - sx * r + sz * d * x * -1, P.z - sz * r + sx * d * x, line + .5); return { s: r, y: clamp(y, line - 1.1, line + 1.1) + g.up * .8, x, a: tilt, w: P.sw }; };
 }
 /* 坐在手里：身子落到手心真正的高度，四只爪子踩在手心的坡面上。
    以前脚底高度和手心高度是两个写死的数，中间总差一两厘米；手一晃，差得更多。现在每帧都去问手（person.palmY），手怎么动它都贴着。 */
@@ -1959,7 +1982,7 @@ function puppet(dt, k) {
   World.face.value.set(Math.sin(P.by), Math.cos(P.by)); World.tread.value.set(P.x, P.z, P.f + P.lift < 3 ? 1 : 0); World.press.value.set(P.x, P.z, S.zone === 'cage' && P.f + P.lift < 19 ? 1 : 0, P.f + P.lift - .05);
   Hamster.mode(k > .3 ? 'full' : S.mode === 'play' && own.st !== 'ride' && own.st !== 'sniff' ? 'shadow' : 'none'); P.py = P.warp ? P.f : lerp(P.py, P.f + P.lift, Math.min(1, dt * 11));
   const c = S.climb, h = S.hang, u = c ? clamp(c.u, 0, 1) : 0, yaw = c ? c.yaw : h ? Math.atan2(-h.dx, -h.dz) : P.by, dx = -Math.sin(yaw), dz = -Math.cos(yaw), st = clamp((P.h - EYE) / (EYE_UP - EYE), 0, 1);
-  let tilt = 0, off = 0, y = P.f + P.lift, reach = 0, edge = null, long = 0, sway = 0, nod = 0, grips = null, from = 0, hill = false, crawl = 0; const wall = Math.max(P.scr, P.grip * (S.drag ? .35 : 0)), sq = S.squeeze;
+  let tilt = 0, off = 0, y = P.f + P.lift, reach = 0, edge = null, long = 0, sway = 0, nod = 0, grips = null, from = 0, hill = false, crawl = 0, bk = 0, h0 = P.f; const wall = Math.max(P.scr, P.grip * (S.drag ? .35 : 0)), sq = S.squeeze;
   P.pu = lerp(P.pu || 0, P.pushing ? 1 : 0, Math.min(1, dt * (P.pushing ? 6 : 5))); P.pushing = false; if (P.pu < .01) P.pu = 0;
   if (h) { // 伸得最长的一刻是手刚够到的时候，拽上来以后身子缩回去；哪只手在上，身子就往哪边斜
     const p = P.hp, yc = y + 2.4 * (h.cl || 0), d0 = faceAt(h, yc, 0) ?? 3, d1 = faceAt(h, yc + 2.4, 0) ?? d0, d2 = faceAt(h, yc - 2, 0) ?? d0; tilt = clamp(Math.atan2(4.4, d1 - d2), 1, 1.66); off = d0 - (h.nar < 1 ? .1 : .55); y = yc; long = .66 + .34 * Math.cos(2 * p + .5); sway = Math.cos(p) * .32; nod = -.12 - .1 * Math.cos(2 * p); grips = clothPins(h, yc); crawl = 1; }
@@ -1969,10 +1992,10 @@ function puppet(dt, k) {
   else if (P.pu) { const q = pushAt(y), beat = calm ? 0 : Math.sin(S.t * 11), b0 = y; y = lerp(y, q.yc + beat * .12, P.pu); tilt = lerp(q.out ? 1.05 : 1.42, 1.3, q.k2) * P.pu; off = lerp(q.out ? .8 : .5, 2.7, q.k2) * P.pu + q.k3 * .9; long = P.pu * (.8 + .2 * beat) * (1 - .35 * q.k3); nod = lerp(.1, -.55, q.k2 * (1 - q.k3)) * P.pu; sway = calm ? 0 : Math.sin(S.t * 5.5) * .1 * P.pu; grips = pushPins(q, b0, S.gap, S.t * 5.5); crawl = P.pu; }
   else if (own.st === 'ride') { y += calm ? 0 : Math.sin(own.t * 4.2) * .35; tilt = -.12 * Math.cos(P.by - own.ph); } // 跟着手一起晃，顺着手心的坡度趴
   else if (!S.wheel && !S.den && !P.vy && S.mode === 'play') { // 顺着地面的坡度趴；鼻子快碰到墙就往后缩一点，不插进墙里
-    const g1 = ground(P.x + dx * 2.6, P.z + dz * 2.6, P.f), g2 = ground(P.x - dx * 2.6, P.z - dz * 2.6, P.f), lim = S.zone === 'room' && Room.surface(P.x, P.z, P.f) === 'cloth' ? 4.6 : 2.7 /* 软的坡走得上更陡的 */, a = Math.abs(g1 - P.f) < lim ? g1 : P.f, b = Math.abs(g2 - P.f) < lim ? g2 : P.f; tilt = Math.atan2(a - b, 5.2); hill = true; y = Math.max(y, (a + b) / 2 + P.lift) - (P.warp ? 0 : 0); off = -clamp(4.4 - freeAhead(dx, dz), 0, 2.4) * (1 - st) * .85;
+    /* bk：鼻子快碰到墙时，身子已经往后让了多少。坡度、高度、四只脚都得跟着让：以前只有身子让，脚还钉在原地，后脚就卡到肚子底下，把侧腹的皮拽出一个洞 */ bk = Math.min(0, P.back); const gr = v => ground(P.x + dx * v, P.z + dz * v, P.f), g1 = gr(bk + 2.6), g2 = gr(bk - 2.6), dh = bk ? gr(bk) - gr(0) : 0, lim = S.zone === 'room' && Room.surface(P.x, P.z, P.f) === 'cloth' ? 4.6 : 2.7 /* 软的坡走得上更陡的 */, a = Math.abs(g1 - P.f) < lim ? g1 : P.f, b = Math.abs(g2 - P.f) < lim ? g2 : P.f; tilt = Math.atan2(a - b, 5.2); hill = true; h0 = P.f + (Math.abs(dh) < lim ? dh : 0); y = Math.max(y + h0 - P.f, (a + b) / 2 + P.lift); off = -clamp(4.4 - freeAhead(dx, dz), 0, 2.4) * (1 - st) * .85;
   } const st0 = k > .3 ? seat(y, dt) : null; if (st0) { y = st0.y; tilt = lerp(tilt, st0.tilt, P.hd); grips = st0.pin; }
   P.hill = lerp(P.hill || 0, hill ? tilt : 0, Math.min(1, dt * 10)); P.sl = (P.sl || 0) + P.speed * dt / 7; P.sw = lerp(P.sw || 0, hill && !S.lay && P.dig < .1 ? ez((Math.abs(tilt) - .3) / .2) : 0, Math.min(1, dt * 9));
-  if (hill && P.sw > .01) { grips = slopePins(tilt); long = ez((Math.abs(P.hill) - .3) / .45) * (.6 + .3 * Math.cos(P.sl * TAU * 2) * Math.min(1, P.speed / 6)); sway = Math.cos(P.sl * TAU) * .16 * P.sw * Math.min(1, P.speed / 6); }
+  if (hill && P.sw > .01) { grips = slopePins(tilt, bk, h0); long = ez((Math.abs(P.hill) - .3) / .45) * (.6 + .3 * Math.cos(P.sl * TAU * 2) * Math.min(1, P.speed / 6)) * clamp(1 + bk / 1.5, 0, 1) /* 前面顶着东西就别再拉长，不然鼻子会插进去 */; sway = Math.cos(P.sl * TAU) * .16 * P.sw * Math.min(1, P.speed / 6); }
   { const o = !h && !c && P.speed > 2 && !calm ? over() * Math.min(1, P.speed / 12) : 0; P.wag = lerp(P.wag || 0, o, Math.min(1, dt * 6)); sway += Math.sin(P.step) * .3 * P.wag; } /* 脸太沉：走一步，整只往那边甩一下 */ if (S.sip) off = .2; /* 让水嘴正好碰到嘴唇，鼻子不插进去 */ P.back = lerp(P.back, off, Math.min(1, dt * 12)); if (S.fling && !S.fling.spin) y = B + 1.5; if (S.wheel) y = B + 1.34 * clamp(S.wheelOut ? 1 - S.wheelOut / .3 : S.wheelT / .3, 0, 1); if (P.vy) tilt = P.air ? clamp(P.vy / 43 * .42, -.32, .42) : -.25; const gy = y + P.scr * .4, gs = from + P.back, pin = grips && ((d, f) => { const q = grips(d, f); return { x: d * q.x, y: q.y - gy, z: q.s - gs, a: q.a, w: q.w, soft: q.soft }; });
   const lk = angle(P.yaw - P.by), pat = own.st === 'visit' && own.pat && !own.gave, pq = pat && own.f.pet, dark = S.phase === 'night' && own.st !== 'sleep' && own.st !== 'awake';
   // 情绪都写在脸上：被摸、吃到东西眯眼；白天没人管就犯困；闻到吃的、有人来就好奇；使劲时皱着脸
