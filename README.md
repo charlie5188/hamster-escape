@@ -51,6 +51,7 @@ Then open http://localhost:8000.
 - Her school uniform: 白百合のセーラー by [凹田商店](https://outa04.booth.pm/). It is included only as part of this game. Please don't extract or reuse it. You can get it from the shop.
 - Her walking, standing, kneeling and reaching: motion capture from the [CMU Graphics Lab Motion Capture Database](http://mocap.cs.cmu.edu) (created with funding from NSF EIA-0196217), via [gbionics/cmu-fbx](https://huggingface.co/datasets/gbionics/cmu-fbx). Retargeted and simplified.
 - Her Animal Crossing style babble: 24 syllables from [animalese-js](https://github.com/moeru-ai/animalese-js) by Neko Ayaka, MIT License (`lib/LICENSE-animalese.txt`). Repacked as `tex/voice.dat`. The recordings are AI speech (OpenAI TTS). This project is not affiliated with Nintendo.
+- The hamster's spoken thoughts (`voice/`): AI speech made ahead of time. The models are not part of the game. Chinese and English: [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS) 1.7B VoiceDesign and Base, Apache-2.0, with a voice designed from a text description. Japanese: [Irodori-TTS v5 Small](https://github.com/Aratako/Irodori-TTS), MIT License, also with a designed voice.
 - [three.js](https://threejs.org) r128, MIT License (`lib/LICENSE-three.txt`)
 - Fonts: [ZCOOL KuaiLe](https://github.com/googlefonts/zcool-kuaile), [Huninn](https://github.com/justfont/Huninn) and [Mochiy Pop One](https://github.com/fontdasu/Mochiypop), SIL Open Font License 1.1 (`fonts/OFL.txt`)
 - Some wood and bark textures: [Poly Haven](https://polyhaven.com), CC0

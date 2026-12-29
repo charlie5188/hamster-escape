@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>日语声线试听</title>
+<!-- 原型：只用来给仓鼠选日语声线，游戏不引用它。clips/ 里是事先生成好的录音：声线-台词.mp3 -->
+<style>
+@font-face{font-family:HamZh;src:url(../../fonts/zh.woff2) format("woff2");font-display:swap}
+@font-face{font-family:HamJa;src:url(../../fonts/ja.woff2) format("woff2");font-display:swap}
+@font-face{font-family:HamEn;src:url(../../fonts/en.woff2) format("woff2");font-display:swap}
+:root{color-scheme:dark;--ink:#fff3dc;--dim:#fff3dcb0;--plum:#1d1630;--line:#fff3dc24;--coral:#ff7d61;--seed:#f0c879;--text:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--plum);color:var(--ink);font:16px/1.5 var(--text)}
+main{max-width:680px;margin:0 auto;padding:32px 20px 64px}
+h1{font-size:24px;margin:0 0 12px}
+fieldset{position:sticky;top:0;z-index:1;display:flex;flex-wrap:wrap;gap:4px;margin:0;padding:12px 0;border:0;border-bottom:1px solid var(--line);background:var(--plum)}
+label{position:relative;display:grid;place-items:center;min-height:44px;padding:0 16px;border-radius:12px;cursor:pointer}
+label input{position:absolute;opacity:0}
+label:has(:checked){background:var(--ink);color:var(--plum);font-weight:600}
+label:has(:focus-visible),.say:focus-visible{outline:3px solid var(--seed);outline-offset:2px}
+.row{padding:10px 0;border-bottom:1px solid var(--line)}
+.say{display:flex;gap:12px;align-items:center;width:100%;min-height:64px;padding:10px;border:0;border-radius:14px;background:none;color:inherit;font:18px/1.45 HamZh,var(--text);text-align:left;cursor:pointer}
+.say[lang=ja]{font-family:HamJa,"Hiragino Sans",sans-serif}.say[lang=en]{font-family:HamEn,system-ui,sans-serif}
+.say:hover{background:#fff3dc12}
+.say i{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#fff3dc1f}
+.say i:before{content:"";margin-left:3px;border:7px solid transparent;border-left:11px solid var(--ink);border-right:0}
+.say.on i{background:var(--coral)}.say.on i:before{width:12px;height:12px;margin:0;border:0;border-radius:2px;background:#2a0f14}
+#err{color:var(--seed)}
+@media(max-width:760px){label{padding:0 12px}}
+</style>
+<main>
+  <h1>日语声线试听</h1>
+  <fieldset aria-label="声线"></fieldset>
+  <div id="lines"></div>
+  <p id="err" role="status"></p>
+</main>
+<script>
+const VOICES = [['shy', '怯生生'], ['round', '圆滚滚'], ['deadpan', '嘴硬'], ['clear', '清亮'], ['qwen', '上一版'], ['game', '游戏里现在的']];
+const LINES = { // 照抄 lang.js，和游戏里配音的 7 句一样
+  wake: '目が覚めた。木のにおい。ここは安全。', pat: '……けっこう気持ちいい。', name: '……おもち。もしかして、呼ばれてる？', draw: '描くほど太っていく。……これ、誰？',
+  away: '……こっち見ないで。', lift: '飛んでる——', crate: '……いっしょに連れていくつもりだったの？',
+};
+const au = new Audio(), set = document.querySelector('fieldset'), err = document.getElementById('err'); let cur = null;
+const stop = () => { au.pause(); cur?.classList.remove('on'); cur = null; };
+const play = b => { stop(); cur = b; b.classList.add('on'); err.textContent = ''; const v = set.querySelector(':checked').value; au.src = v === 'game' ? `../../voice/ja-${b.dataset.k}.mp3` : `clips/${v}-${b.dataset.k}.mp3`; au.play().catch(e => { if (e.name !== 'AbortError') { stop(); err.textContent = '这句没放出来，再点一次试试'; } }); };
+au.onended = stop;
+set.innerHTML = VOICES.map(([k, n], i) => `<label><input type="radio" name="v" value="${k}" ${i ? '' : 'checked'}>${n}</label>`).join('');
+set.onchange = () => cur && play(cur); // 正在听的那句换成新声线重念，方便比较
+for (const [k, t] of Object.entries(LINES)) { const r = document.createElement('div'), b = document.createElement('button'); r.className = 'row'; b.className = 'say'; b.lang = 'ja'; b.dataset.k = k; b.append(document.createElement('i'), t); b.onclick = () => cur === b ? stop() : play(b); r.append(b); document.getElementById('lines').append(r); }
+</script>
+</html>

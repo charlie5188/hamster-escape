@@ -168,7 +168,7 @@ const body = (() => {
 
 const tmpP = new T.Vector3();
 
-// ---------- 声音（全部合成） ----------
+// ---------- 声音（除了主人的咿呀声和仓鼠的几句独白，都是现场合成） ----------
 const A = (() => {
   let c, out, far, skin, noise, on = true, dst = null; const bus = {};
   // 每个声源一条线路：左右声道、远近、在背后时闷一点。跟着头实时转，所以转头真的能找到声音
@@ -231,13 +231,22 @@ const A = (() => {
     if (!on) return; if (bx.next < t - .3) bx.next = t + .3;
     while (bx.next < t + .15) { if (!bx.q.length) { bx.q = [...TUNE[Math.random() * TUNE.length | 0]]; bx.next += rnd(2.4, 5.5); break; } pling(bx.next, 523.25 * 2 ** (bx.q.shift() / 12), rnd(.03, .042), bx.g); bx.next += bx.q.length ? [.42, .42, .84][Math.random() * 3 | 0] : .42; }
   }
+  /* 仓鼠心里的话念出声（voice/，事先生成好的录音，见 README）。只给它自己配：主人的话它听不懂，所以她只有咿呀声，别给她配人声。
+     接在 skin 上：声音在它自己脑袋里，不分左右远近，钻进东西里也不会变闷。没有录音、没取到，就只有字幕。 */
+  let th, words = {}, wid = '';
+  function learn(id, keys) { wid = id; words = {}; if (c && VOICED.includes(id)) for (const k of keys) fetch(`voice/${id === 'tw' && !TW.includes(k) ? 'zh' : id}-${k}.mp3`).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => c.decodeAudioData(b)).then(b => { if (wid === id) words[k] = b; }).catch(() => {}); }
+  const VOICED = ['zh', 'tw', 'ja', 'en'], TW = ['name', 'pat']; // 繁体只有这两句说法不同（麻糬、還滿），单独录；其余和简体念法一样，共用
+  function think(k) { // 不写 k：只收声
+    if (!c) return; if (th) { th.g.gain.setTargetAtTime(0, c.currentTime, .02); th.s.stop(c.currentTime + .12); th = null; }
+    if (!on || !words[k]) return; const g = gn(.55, skin), s = c.createBufferSource(), me = { s, g }; s.buffer = words[k]; s.connect(g); s.onended = () => { if (th === me) th = null; }; s.start(); th = me; return words[k].duration;
+  }
   // 雨：一整晚铺在底下，从窗户那边来
   function rain(v) { if (!c || !rn && !v) return; if (!rn) { const l = line('win'), s = c.createBufferSource(), g = gn(0, l.g); s.buffer = noise; s.loop = true; s.connect(flt('highpass', 500, .3, flt('lowpass', 2600, .3, g))); s.start(); rn = g; } rn.gain.cancelScheduledValues(c.currentTime); rn.gain.setTargetAtTime(v * .055, c.currentTime, v ? 1.2 : .3); }
   return {
-    score, box, rain, start() { if (c) return c.resume(); try { c = new (window.AudioContext || webkitAudioContext)(); } catch { return; } out = c.createGain(); out.gain.value = on ? .9 : 0; far = flt('lowpass', 20000, .4, c.destination); out.connect(far); skin = gn(on ? .9 : 0, c.destination); fetch('tex/voice.dat').then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => vox = voices(c, new Uint8Array(b))).catch(() => {}); noise = c.createBuffer(1, c.sampleRate * 2, c.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; },
+    score, box, rain, think, learn(id) { learn(id, Object.values(THINK)); }, start() { if (c) return c.resume(); try { c = new (window.AudioContext || webkitAudioContext)(); } catch { return; } out = c.createGain(); out.gain.value = on ? .9 : 0; far = flt('lowpass', 20000, .4, c.destination); out.connect(far); skin = gn(on ? .9 : 0, c.destination); fetch('tex/voice.dat').then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => vox = voices(c, new Uint8Array(b))).catch(() => {}); learn(Lang.id, Object.values(THINK)); noise = c.createBuffer(1, c.sampleRate * 2, c.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; },
     from(k, fn, soft) { const l = line(k), d = dst; dst = l && l.g; fn(); dst = d; if (mu && !soft && (k === 'him' || k === 'phone')) { const G = mu.duck.gain, t = c.currentTime; G.cancelScheduledValues(t); G.setTargetAtTime(.45, t, .04); G.setTargetAtTime(1, t + .7, .35); } }, hold() { if (!mu) return; const G = mu.duck.gain, t = c.currentTime; G.cancelScheduledValues(t); G.setTargetAtTime(.07, t, .04); G.setTargetAtTime(1, t + 1.6, .5); }, place(k, pan, gain, cut) { const l = bus[k]; if (!l) return; const t = c.currentTime; l.g.gain.setTargetAtTime(gain, t, .06); l.f.frequency.setTargetAtTime(cut, t, .06); l.p?.pan.setTargetAtTime(pan, t, .04); },
     foot() { o(74, 40, .16, .5); n(240, .8, .1, .22, 'lowpass'); }, drip() { o(1300, 620, .07, .09); later(() => o(1700, 900, .05, .035), 70); },
-    toggle() { on = !on; if (out) out.gain.value = skin.gain.value = on ? .9 : 0; return on; },
+    toggle() { on = !on; if (!on) think(); if (out) out.gain.value = skin.gain.value = on ? .9 : 0; return on; },
     /* 舒服的时候，外面的声音像隔了一层棉花；自己的心跳和咕噜声在身体里，不变远（skin 那一路不经过它） */
     dull(k) { if (far) far.frequency.setTargetAtTime(20000 * (.035 ** k), c.currentTime, .35); }, inner(fn) { const d = dst; dst = skin || null; fn(); dst = d; }, pet(v) { n(rnd(620, 820), .7, .5, .05 * v, 'bandpass', .16); },
     step(s) { s === 'wood' ? (n(1900, 3, .05, .1), o(320, 180, .04, .03)) : s === 'rug' ? n(300, 1, .06, .035) : s === 'foil' ? (n(5200, .7, .22, .5), n(2600, 2, .12, .4)) : s === 'keys' ? (n(3200, 3, .035, .3), o(900, 500, .03, .05)) : s === 'paper' ? n(2100, 1, .07, .08) : s === 'plate' ? o(1900, 1850, .12, .05, 'triangle') : s === 'cloth' ? n(420, .8, .08, .06) : n(900, .8, .09, .075); },
@@ -273,7 +282,13 @@ const A = (() => {
 
 // ---------- 文字 ----------
 let sayT = 0;
-function say(t, d = 3.8) { $('thought').textContent = t = tr(t); $('thought').classList.add('on'); sayT = Math.max(d, Lang.read(t)); }
+/* 配了音的几句：简体原文 → voice/ 里的文件名。
+   只挑白天的感想，和最后一晚那句：夜里她睡着的时候要靠听她的呼吸，教操作的提示要反复看，都不配。
+   一局里一句只念一次（记在 S.seen 里，跟着存档走）：天天听同一句会烦。
+   改了 lang.js 里这几句，录音也得重做 */
+const THINK = { '醒了。木屑味，很安全。': 'wake', '……还挺舒服的。': 'pat', '……团子。她是在叫我？': 'name', '越描越胖。……这是我？': 'draw', '……别看我。': 'away', '起飞了——': 'lift', '……她是要带我一起走？': 'crate' };
+const unsay = () => { $('thought').classList.remove('on'); A.think(); }; // 字幕被打断，声音也一起停
+function say(t, d = 3.8) { const k = 'v:' + THINK[t], v = A.think(S.seen.has(k) ? null : THINK[t]) || 0; if (v) S.seen.add(k); $('thought').textContent = t = tr(t); $('thought').classList.add('on'); sayT = Math.max(d, Lang.read(t), v && v + .4); /* 字幕等声音念完 */ }
 const HUSH = new Set(['loud', 'nutLoud', 'chips', 'keys', 'run', 'clawN']); // “轻点”“太响了”这些话：最后一晚吵不醒她，说了反而让人紧张
 function once(k, t, d) { if (S.seen.has(k) || S.last && HUSH.has(k)) return false; S.seen.add(k); say(t, d); return true; }
 const IC = { // 腮帮子里的东西，占几格就画几格宽
@@ -285,7 +300,7 @@ const IC = { // 腮帮子里的东西，占几格就画几格宽
 const total = () => S.bag.reduce((a, k) => a + FOOD[k].s, 0);
 let want = 0; const markSeeds = () => $('seeds').querySelectorAll('i:not(.f)').forEach((q, i) => q.classList.toggle('w', i < want)); // 塞进去要占哪几格，先亮给你看
 function drawSeeds() { S.cheeks = total(); for (const k of OWN) if (![S.hoard, S.bag, S.stuff ? [S.stuff.kind] : []].some(l => l.includes(k)) && !seeds.some(s => s.kind === k)) Loose.home(k); /* 不在嘴里、不在窝里，就是被她捡回去了 */ const on = S.cheeks || S.zone === 'room'; $('seeds').innerHTML = on ? S.bag.map(k => `<i class="f" style="--n:${FOOD[k].s}"><svg viewBox="0 0 20 24">${IC[SAME[k] || k]}</svg></i>`).join('') + '<i></i>'.repeat(Math.max(0, MAXC - S.cheeks)) : ''; $('seeds').setAttribute('aria-label', S.bag.length ? tr('腮帮子里：{0}', names(S.bag)) : tr('腮帮子空着')); markSeeds(); }
-function blink(h, p, cb, ms = 2600) { S.mode = 'cut'; $('cardH').textContent = tr(h); $('cardP').textContent = p = tr(p); if (p) ms = Math.max(ms, 1400 + Lang.read(p) * 1000); document.body.classList.add('shut'); $('thought').classList.remove('on'); setTimeout(cb, 950); setTimeout(() => { document.body.classList.remove('shut'); S.mode = 'play'; }, ms); }
+function blink(h, p, cb, ms = 2600) { S.mode = 'cut'; $('cardH').textContent = tr(h); $('cardP').textContent = p = tr(p); if (p) ms = Math.max(ms, 1400 + Lang.read(p) * 1000); document.body.classList.add('shut'); unsay(); setTimeout(cb, 950); setTimeout(() => { document.body.classList.remove('shut'); S.mode = 'play'; }, ms); }
 
 // 过一会儿再说。卡片还没收起来就先等着：以前长卡片后面的开场白都被吞掉了
 /* 坏事清单：这个游戏最好玩的是一堆小意外（甩飞、发芽、水桶、趁打雷跑……），可玩家不知道自己错过了什么，通关一次就没理由再来。
@@ -582,8 +597,11 @@ function answer(dt) { // 在 owner 的最后、算姿势之前：不管她正演
 }
 function chat() { // 每天摸你的时候说几句
   S.spoke = true; if (S.named) return talk('mid', S.day % 2 ? '「团子，嗡嗡嗡。」' : '「嗡嗡……团子？」'); if (S.day < 3) return talk('hum', '「嗡嗡嗡……嗡嗡？」');
-  S.named = true; talk('mid', '「嗡嗡……团子，嗡嗡。」', 3.2); later(3400, () => S.mode === 'play' && say('……团子。她是在叫我？', 5));
+  S.named = true; talk('mid', '「嗡嗡……团子，嗡嗡。」', 3.2); own.nm = 3.1; // 紧接着她那句字幕，中间不留空档，免得别的提示插进来闪一下
 }
+/* 第一次听懂自己的名字：一局只有这一回，不能被抢断。从她开口，到“……团子。她是在叫我？”念完，她不会自己停手，别的话也往后排。
+   你自己往后退的话照样马上停，只是话等一等。own.nm：> 0 是还有几秒才说，-1 是正在说 */
+const naming = () => own.nm > 0 || own.nm < 0 && (sayT > 0 || (own.nm = 0, false)), afterName = f => naming() ? later(200, () => afterName(f)) : f();
 /* 你夜里偷走什么，第二天早上就演什么：捣乱好玩，是因为人会有反应，而且每样东西的反应不一样，才想再偷一样试试。
    - 发圈（bun）：把头发拢起来，一摸手腕是空的，最后拿铅笔盘上。这一整天都是这个发型；
    - 橡皮（rub）：正照着你画像，画错了没得擦，越描越胖；
@@ -816,7 +834,7 @@ function lookUp(dt, x, z) { if (performance.now() - (own.look || 0) < 900 || Mat
 function petting(dt) {
   const o = own.f.of, tp = third(), q = own.f.pet ||= { t: 0, mode: 'back', d: angle(P.by - P.yaw) >= 0 ? 1 : -1, s: 1, k: 0, ret: 1, n: 0, w: 0, hop: 1, idle: 0, off: 0, hold: 0, rest: 0, E: 0, purr: 0, beat: .5, lag: new T.Vector3(), lagW: 0, end: false }; if (q.end) return; q.t += dt; o.k = 1;
   let [f, r] = steer(); const m = Math.hypot(f, r); q.idle = m > .3 ? 0 : q.idle + dt; q.off = f < -.5 && Math.abs(r) < .5 ? q.off + dt : 0;
-  if (m > .3 && f > -.5 && q.t > .9) { const side = Math.abs(r) > .38, md = !side ? 'back' : f > .3 ? 'ear' : 'cheek', d = side ? -Math.sign(r) : q.d; q.hold = md !== q.mode || d !== q.d ? q.hold + dt : 0; if (q.hold > .1) { q.mode = md; q.d = d; q.k = q.hold = q.rest = 0; q.ret = 1; q.hop = 1; if (md !== 'back') once('nuz', '蹭哪边，她就摸哪边。', 4); } }
+  if (m > .3 && f > -.5 && q.t > .9) { const side = Math.abs(r) > .38, md = !side ? 'back' : f > .3 ? 'ear' : 'cheek', d = side ? -Math.sign(r) : q.d; q.hold = md !== q.mode || d !== q.d ? q.hold + dt : 0; if (q.hold > .1) { q.mode = md; q.d = d; q.k = q.hold = q.rest = 0; q.ret = 1; q.hop = 1; if (md !== 'back' && !naming()) once('nuz', '蹭哪边，她就摸哪边。', 4); } }
   q.s = tp ? -q.d : q.d; // d：按的是哪边（1 左）。s：碰到的是自己哪边的脸（1 左）。第三人称里它转过来脸朝镜头，画面左边就是它的右脸
   // 一下一下：摸到尾巴尖，抬起来绕回头顶；摸两三下停一停，看看你
   let on = 0; q.hop = Math.max(0, q.hop - dt / .4); if (q.rest > 0) q.rest -= dt; else if (q.mode === 'back') { if (q.ret > 0) { q.ret -= dt / .5; if (q.ret <= 0) { q.ret = 0; q.k = 0; A.pet(1); } } else { q.k += dt / (q.n ? 1 : 1.25); on = q.k > .05 && q.k < .93 ? 1 : 0; if (q.k >= 1) { q.n++; q.ret = 1; q.rest = q.n % 3 === 2 ? .45 : 0; } } } else { q.k += dt; on = q.hop > 0 ? 0 : q.k % 1.5 < 1.2 ? 1 : 0; if (on && !q.was) A.pet(q.mode === 'ear' ? .7 : 1); } q.was = on;
@@ -827,7 +845,7 @@ function petting(dt) {
   const U = Hamster.U; U.uPt.value.set(ptR.x, ptR.y, ptR.z, q.w); U.uPn.value.copy(ptM); if (q.w > .3) { q.lag.lerp(ptR, q.lagW < .05 ? 1 : Math.min(1, dt * 5)); q.lagW = Math.min(1, q.lagW + dt * 5); } else q.lagW = Math.max(0, q.lagW - dt * 2.6); U.uPl.value.set(q.lag.x, q.lag.y, q.lag.z, q.lagW);
   if (tp) P.by += angle(P.yaw + q.d * (q.mode === 'back' ? 2.05 : 2.6) - P.by) * Math.min(1, dt * 4.5); else P.by = P.yaw; // 第三人称：把脸和被摸的那一侧转给镜头，不然只看得见屁股，舒不舒服都看不出来
   if ((q.purr -= dt) < 0) { q.purr = lerp(2.2, .85, q.E); A.inner(A.purr); } if (q.E > .25 && (q.beat -= dt) < 0) { q.beat = lerp(.3, .78, q.E); A.inner(() => A.heart(.3)); } // 心跳从一串突突突，慢成一下一下
-  if (q.off > .25 || q.t > 14 || q.t > 4.4 && q.idle > 2.2 && (q.mode !== 'back' || q.ret > 0)) { q.end = true; q.lagW = 0; }
+  if (q.off > .25 || !naming() && (q.t > 14 || q.t > 4.4 && q.idle > 2.2 && (q.mode !== 'back' || q.ret > 0))) { q.end = true; q.lagW = 0; }
 }
 // 摸的时候往手上凑：转头、歪头、抬头、蹬腿（见 hamster.js 的 nz）
 const nz = { y: 0, r: 0, p: 0, kick: 0 };
@@ -839,7 +857,7 @@ function nuzzle(dt) {
   const d = Math.round(P.pet * 8) / 8; if (d !== P.dull) { P.dull = d; A.dull(d); } const z = !!q && q.E > .22 && !third(); if (z !== P.doze) { P.doze = z; document.body.classList.toggle('doze', z); }
 }
 function owner(dt) {
-  own.t += dt; dtG = dt; doorTick(dt); const t = own.t; World.flash.visible = own.st === 'sweep' || own.st === 'pee' && own.t > .9; person.reach(0, 0);
+  own.t += dt; dtG = dt; if (own.nm > 0 && (own.nm -= dt) <= 0) { say('……团子。她是在叫我？', 5); own.nm = -1; } doorTick(dt); const t = own.t; World.flash.visible = own.st === 'sweep' || own.st === 'pee' && own.t > .9; person.reach(0, 0);
   if (own.st === 'visit') { // 白天喂食：手从活门伸进来，等你蹭
     person.visible = true; person.set(kneelIn(t / 1.2)); person.look(P.x, P.y, P.z); const petted = own.pat && !own.gave, o = offer(dt);
     lid.rotation.z = LID * Math.min(ez((t - .75) / .55), 1 - ez((t - (own.leave || 1e9) - .7) / .5));
@@ -857,9 +875,9 @@ function owner(dt) {
     if (at('see', .7)) { S.stress = Math.min(1, S.stress + .08); once('hand', '那只大手又来了。'); } if (at('tense', ready() + .1) && S.stress > .65) say('太紧张了，这样会咬到她。先去跑两圈，或者打个滚。', 5);
     if (at('drop', 2.75)) feed();
     if (own.pat && !own.gave && third() && performance.now() - (own.look || 0) > 900) { P.gz = .1; P.gl = true; P.gf = own.gf; } // 被摸时镜头要退远，可她就趴在笼子前面，退出去会撞上她扶着笼边的手。留在笼里，退不开就从旁边绕（见 orbit）
-    if (own.pat && !own.gave && own.f.pet.end) { own.gave = true; const again = S.patDay; S.patDay = true; if (!again) { S.petDays++; addSeed(cx + 25, B + 4, cz + 10, 0); S.trust = Math.min(5, S.trust + 1); } /* 一天只涨一次，叫她来多少趟都一样 */ S.stress = Math.max(0, S.stress - .2); if (canWalk()) own.palm = t + 1.2; if (S.guard) { S.guard = false; Room.guard.visible = false; say('她把天窗上那本书拿走了。', 4.5); } else say(S.pats === 1 ? '……还挺舒服的。' : again ? '又让她摸了一次。' : '今天也勉强让她摸了。'); }
-    if (own.palm && at('palm', own.palm + .9)) say('她把手心摊开了。要带我出去？', 5);
-    if (!own.leave && !(own.pat && !own.gave) && (own.palm ? t > own.palm + 14 : own.gave || t > ready() + 20)) own.leave = t + .5;
+    if (own.pat && !own.gave && own.f.pet.end) { own.gave = true; const again = S.patDay; S.patDay = true; if (!again) { S.petDays++; addSeed(cx + 25, B + 4, cz + 10, 0); S.trust = Math.min(5, S.trust + 1); } /* 一天只涨一次，叫她来多少趟都一样 */ S.stress = Math.max(0, S.stress - .2); if (canWalk()) own.palm = t + 1.7; /* 留够“还挺舒服的”念完的时间（日语 2.2 秒） */ if (S.guard) { S.guard = false; Room.guard.visible = false; afterName(() => say('她把天窗上那本书拿走了。', 4.5)); } else { const l = S.pats === 1 ? '……还挺舒服的。' : again ? '又让她摸了一次。' : '今天也勉强让她摸了。'; afterName(() => say(l)); } }
+    if (own.palm && naming()) own.palm = Math.max(own.palm, t + 1.7); /* 摊手心也等名字念完，前后两句才不会挤在一起 */ if (own.palm && at('palm', own.palm + .9)) say('她把手心摊开了。要带我出去？', 5);
+    if (!own.leave && !naming() && !(own.pat && !own.gave) && (own.palm ? t > own.palm + 14 : own.gave || t > ready() + 20)) own.leave = t + .5;
     if (own.leave && t > own.leave + 1.3) { lid.rotation.z = 0; A.snap(); leave(); own.pat = own.gave = own.leave = own.palm = 0; own.pry = null; if (S.day === 1) { S.nestHint = 12; setTimeout(() => S.phase === 'day' && S.mode === 'play' && say('天窗……她每次都不扣。', 5), 900); } }
     if (!S.spoke && !own.leave && (own.f.pet && own.f.pet.t > 1.4 || t > ready() + 6)) chat();
   } else if (own.st === 'life') daily(dt);
@@ -1059,7 +1077,7 @@ function freshBed() {
 // ---------- 昼夜流程 ----------
 const onBack = () => P.f > 22 || P.z > Room.LAP.z + 4 && Math.hypot(P.x - Room.LAP.x, P.z - Room.LAP.z) < 75;
 const DOOR_C = World.doorLight.color.clone();
-function reset() { P.brink = null; Group.shut(); S.snap = null; S.plug = false; Room.phoneDown(S.seen.has('told')); World.doorLight.color.copy(DOOR_C); S.go = S.jam = null; letGo(); A.rain(0); P.gz = P.gk = 0; if (S.stuff?.nut) popped(true); if (S.stuff) { World.scene.remove(S.stuff.m); S.stuff = null; } if (S.gv) { World.scene.remove(S.gv.m); S.gv = null; } Room.gifts(S.gifts); Room.tabs(clamp(S.day - 1, 0, 7)); Room.shot(S.seen.has('shot') ? S.coat : null); noProps(); own.rd = own.wt = 0; Room.nuts.back(); S.den = S.sip = S.daze = S.fling = null; S.rev = S.hot = S.hotN = P.wa = 0; Sense.clear(); own.pat = own.gave = own.leave = 0; S.zone = 'cage'; S.wheel = false; S.jam = S.squeeze = S.drag = S.climb = S.hang = S.ahead = null; S.roll = 0; P.air = false; P.vy = P.buf = 0; S.landed = false; S.cover = S.wake = S.gap = S.bite = S.boom = 0; S.gift = false; own.open = own.pee = false; doorV = 0; World.door(0); torch.position.set(...TORCH0); S.buzz = 99; own.palm = own.gaze = 0; Shell.hide(); S.capN = S.flung = S.dead = 0; own.pry = null; own.back = false; Room.sitter(false); own.bye = own.px = null; person.hide(); Room.screen(false); $('squeeze').style.opacity = 0; P.lift = P.bump = P.vy = P.cg = P.scr = P.cp = P.cr = 0; hold = 0; P.x = cx + 26; P.z = cz - 11; P.f = B; P.y = B + EYE; P.yaw = P.by = Math.PI / 2; P.pitch = 0; P.warp = true; P.py = P.f; S.lay = false; P.flat = 0; beam.visible = false; torch.intensity = 0; lid.rotation.z = 0; World.setLamp(0); World.doorLight.position.set(122, 7, 150); cam.fov = FOV(); cam.updateProjectionMatrix(); body.g.visible = true; }
+function reset() { own.nm = 0; P.brink = null; Group.shut(); S.snap = null; S.plug = false; Room.phoneDown(S.seen.has('told')); World.doorLight.color.copy(DOOR_C); S.go = S.jam = null; letGo(); A.rain(0); P.gz = P.gk = 0; if (S.stuff?.nut) popped(true); if (S.stuff) { World.scene.remove(S.stuff.m); S.stuff = null; } if (S.gv) { World.scene.remove(S.gv.m); S.gv = null; } Room.gifts(S.gifts); Room.tabs(clamp(S.day - 1, 0, 7)); Room.shot(S.seen.has('shot') ? S.coat : null); noProps(); own.rd = own.wt = 0; Room.nuts.back(); S.den = S.sip = S.daze = S.fling = null; S.rev = S.hot = S.hotN = P.wa = 0; Sense.clear(); own.pat = own.gave = own.leave = 0; S.zone = 'cage'; S.wheel = false; S.jam = S.squeeze = S.drag = S.climb = S.hang = S.ahead = null; S.roll = 0; P.air = false; P.vy = P.buf = 0; S.landed = false; S.cover = S.wake = S.gap = S.bite = S.boom = 0; S.gift = false; own.open = own.pee = false; doorV = 0; World.door(0); torch.position.set(...TORCH0); S.buzz = 99; own.palm = own.gaze = 0; Shell.hide(); S.capN = S.flung = S.dead = 0; own.pry = null; own.back = false; Room.sitter(false); own.bye = own.px = null; person.hide(); Room.screen(false); $('squeeze').style.opacity = 0; P.lift = P.bump = P.vy = P.cg = P.scr = P.cp = P.cr = 0; hold = 0; P.x = cx + 26; P.z = cz - 11; P.f = B; P.y = B + EYE; P.yaw = P.by = Math.PI / 2; P.pitch = 0; P.warp = true; P.py = P.f; S.lay = false; P.flat = 0; beam.visible = false; torch.intensity = 0; lid.rotation.z = 0; World.setLamp(0); World.doorLight.position.set(122, 7, 150); cam.fov = FOV(); cam.updateProjectionMatrix(); body.g.visible = true; }
 /* 第 1 天木桩和拱门已经挨在一起，只差把花盆拖进拱门和木屋中间：先让人看见房间，尝到甜头，再考搭台阶。
    第 4 天换垫料，全部打散（回到 world.js 里的位置），这时才要自己从头搭一遍。前三天被抓，花盆放回的也是这里的位置。 */
 const START = [[-7.5, -1.3], [-7.5, -11.5], [6.6, 11] /* 正对着那个空位：直着推就到，从旁边绕会被木屋卡住 */], LOOSE = ITEMS.map(t => [t.x0, t.z0]);
@@ -1125,7 +1143,7 @@ function watched(dt) {
 }
 // 夜里结束、出字之前，先放她手机里那段监控（见 petcam.js）。没拍到什么就直接出字
 function replay(then) {
-  S.mode = 'reel'; $('cardH').textContent = $('cardP').textContent = ''; document.body.classList.add('shut'); $('thought').classList.remove('on'); setTimeout(() => { if (S.mode !== 'reel') return; if (Reel.play(then)) S.seen.add('reel'); else then(); }, 700);
+  S.mode = 'reel'; $('cardH').textContent = $('cardP').textContent = ''; document.body.classList.add('shut'); unsay(); setTimeout(() => { if (S.mode !== 'reel') return; if (Reel.play(then)) S.seen.add('reel'); else then(); }, 700);
 }
 function endNight() { // 平安过完一天。不出笼也算
   if (S.stuff) gulp(true); if (S.bag.length) store(); if (worth(S.stash) >= GOAL && S.day >= OPEN - 1) return S.day >= OPEN ? 0 : dusk();
@@ -1211,7 +1229,7 @@ function full(how = 'nest') { // 没走。她第二天出发，把你一起带�
    - 卡在袋子里、被寄去机场 → 直接第二天，嘴里的照被抓的规矩没收。窝里的不动，没收的摆在她床头，下一晚还能去拿，所以第二天有事可做。不扣好感：她在笑。
    S.gag 每帧管镜头、仓鼠、她和道具，见 view 里 S.gag 那几行。run(t)：摆位置；after(t)：仓鼠的姿势算完以后再压扁、吹圆；cam：镜头；off：收摊；end：几秒演完。then 里要有 blink：黑屏以后才能 unGag */
 function skit(k, set, then) {
-  if (S.mode !== 'play') return; if (S.stuff) gulp(true); later(0, () => found(k)); S.mode = 'gag'; A.rain(0); $('cardH').textContent = $('cardP').textContent = ''; document.body.classList.add('shut'); $('thought').classList.remove('on');
+  if (S.mode !== 'play') return; if (S.stuff) gulp(true); later(0, () => found(k)); S.mode = 'gag'; A.rain(0); $('cardH').textContent = $('cardP').textContent = ''; document.body.classList.add('shut'); unsay();
   setTimeout(() => {
     $('hud').hidden = true; document.body.classList.add('gag'); S.wheel = S.plug = false; body.g.visible = false; person.hide(); torch.intensity = 0; beam.visible = false; World.setLamp(0); $('fear').style.opacity = 0; sleeper.visible = false; Room.nuts.back(); Room.sitter(false); S.stage = { x: 0, y: 1, z: 0, yaw: Math.PI, cheeks: .1, busy: 1 };
     const q = S.gag = { t: 0, then, ...set(innerWidth > innerHeight) }; q.did = {}; q.at = (n, t) => q.t >= t && !q.did[n] && (q.did[n] = true); document.body.classList.remove('shut');
@@ -2226,7 +2244,7 @@ document.querySelectorAll('.logB').forEach(b => b.onclick = () => openLog(b)); $
 const looks = document.querySelectorAll('.look button'); looks.forEach(b => b.onclick = () => { S.grade = b.dataset.g === '' ? null : +b.dataset.g; kept = false; was = 0; slow = 16; grade(S.grade ?? 0); showOpts(); keepOpts(); }); // 换回自动就从最高档重新来，跟不上再降
 document.querySelectorAll('.sw').forEach(b => b.onclick = () => { S.dich = !S.dich; showOpts(); keepOpts(); });
 function showOpts() { document.body.classList.toggle('tp', S.tp); eyes.forEach(b => b.setAttribute('aria-pressed', !!+b.dataset.tp === S.tp)); $('bView').setAttribute('aria-pressed', S.tp); spds.forEach(b => b.setAttribute('aria-pressed', +b.dataset.k === S.sens)); looks.forEach(b => b.setAttribute('aria-pressed', b.dataset.g === String(S.grade ?? ''))); document.querySelectorAll('.sw').forEach(x => x.setAttribute('aria-checked', !!S.dich)); }
-function pause() { S.mode = 'pause'; A.score(0, 'off'); A.rain(0); $('hud').hidden = true; $('pause').hidden = false; for (const k in key) key[k] = false; for (const k in touches) delete touches[k]; unstick(); /* 手指还按着摇杆就暂停的话，回来不能自己接着走 */ }
+function pause() { S.mode = 'pause'; A.think(); A.score(0, 'off'); A.rain(0); $('hud').hidden = true; $('pause').hidden = false; for (const k in key) key[k] = false; for (const k in touches) delete touches[k]; unstick(); /* 手指还按着摇杆就暂停的话，回来不能自己接着走 */ }
 $('resume').onclick = () => { $('pause').hidden = true; $('hud').hidden = false; S.mode = 'play'; cv.focus(); lock(); A.start(); if (S.phase === 'night' && S.ev === 'storm') A.rain(1); };
 function mute() { const on = A.toggle(); $('waves').style.display = on ? '' : 'none'; $('mute').setAttribute('aria-pressed', !on); }
 $('mute').onclick = () => { mute(); if (S.mode === 'play') cv.focus(); };
@@ -2269,7 +2287,7 @@ function jump(k) {
 
 // 首页的主按钮。有存档就是「继续」，旁边再给一个从头来的小按钮
 function label() { if ($('play').disabled) return; $('play').textContent = S.day > 1 ? tr('继续第 {0} 天', S.day) : tr('住进笼子'); $('fresh').hidden = S.day < 2; }
-Lang.on(() => { dress(S.coat); label(); deeds(); drawSeeds(); shown = ''; $('thought').classList.remove('on'); if (S.mode === 'end' && S.ending) ending(); });
+Lang.on(() => { A.learn(Lang.id); dress(S.coat); label(); deeds(); drawSeeds(); shown = ''; unsay(); if (S.mode === 'end' && S.ending) ending(); });
 
 addEventListener('resize', size);
 function restore0(saved) { // 存档可能是旧版本留下的，也可能坏了：只认得的才收，读不通就当没有
