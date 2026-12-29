@@ -34,6 +34,12 @@ const Lang = (() => {
     ['用小车把吃的运到家门口', '用小車把吃的運到家門口', '車で食べものを家の前まで運ぶ', 'Truck food all the way home'],
     ['那辆小车后面有个斗。……能装不少吃的吧？', '那輛小車後面有個斗。……能裝不少吃的吧？', 'あの車、うしろに荷台がある。……食べもの、たくさん積めそう。', 'That toy truck has a bed in the back. …Bet it holds a lot of food.'],
     ['她往小车里看了一眼，笑了。……没拿走。', '她往小車裡看了一眼，笑了。……沒拿走。', 'あの人が車をのぞいて、笑った。……持っていかなかった。', 'She peeked into the truck and smiled. …She left it all there.'],
+    ['跳上车', '跳上車', 'とび乗る', 'Hop on'], ['跳下车', '跳下車', 'とび降りる', 'Jump off'],
+    ['抓紧——！', '抓緊——！', 'つかまって——！', 'Hold on—!'],
+    ['……它没有刹车。', '……它沒有煞車。', '……ブレーキ、ないんだ。', '…It doesn’t have brakes.'],
+    ['坐车回家。……脚都没沾地。', '坐車回家。……腳都沒沾地。', '車で帰ってきた。……一歩も歩いてない。', 'I rode home. …My feet never touched the floor.'],
+    ['坐着小车一路冲到家门口', '坐著小車一路衝到家門口', '車に乗って家の前まで突っ走る', 'Ride the truck all the way home'],
+    ['检测到无证驾驶', '偵測到無照駕駛', '無免許運転を検知しました', 'Unlicensed driver detected'],
     ['{0}在运粮？', '{0}在運糧？', '{0}が食べものを運んでいます？', 'Is the {0} hauling food?'],
     // ---- 泡面杯 ----
     ['泡面杯', '泡麵杯', 'カップ麺の容器', 'noodle cup'], ['钻进泡面杯', '鑽進泡麵杯', 'カップにもぐりこむ', 'Crawl under the cup'], ['钻出来', '鑽出來', '外に出る', 'Crawl out'],

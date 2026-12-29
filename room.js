@@ -283,8 +283,8 @@ if(gl_FrontFacing)diffuseColor.rgb=vec3(.42,.44,.46);float bd=length((vB-vec3(-1
         for (const turn of l > 5 ? [1] : [n % 2, 1 - n % 2]) { const a = Math.min(NX, Math.ceil((turn ? l : w) * .86 / C)), c = Math.min(NZ, Math.ceil((turn ? w : l) * .86 / C)); for (let i = NX - a; i >= 0; i--) for (let j = 0; j <= NZ - c; j++) { let y = 0; for (let e = 0; e < a; e++) for (let f = 0; f < c; f++) y = Math.max(y, H[(i + e) * NZ + j + f]); if (!b || y < b.y - .05) b = { y, i, j, a, c, turn }; } }
         for (let e = 0; e < b.a; e++) for (let f = 0; f < b.c; f++) H[(b.i + e) * NZ + b.j + f] = b.y + h * .8; // 压实一点：真堆起来会互相嵌进去
         m.position.set(long ? .6 - l / 2 : X0 + (b.i + b.a / 2) * C, -.3 + b.y + rest(k), Z0 + (b.j + b.c / 2) * C); if (!Loose.of(k)) m.rotation.y = b.turn * Math.PI / 2 + Math.sin(n * 7.3) * .16; at.push([m, m.position.y]); });
-      api.key = list.join(); }
-    const api = { key: '', show, drop() { t = 0; }, tick(dt, v) { t += dt; at.forEach(([m, y], i) => { m.position.y = y + (i === at.length - 1 && t < .2 ? 3 * (1 - (t / .2) ** 2) : 0) + Math.abs(Math.sin(t * 31 + i * 2.1)) * Math.min(.28, v / 500); }); } }; return api;
+      api.key = list.join(); api.top = H.reduce((a, y) => Math.max(a, y), 0); /* 货堆多高：仓鼠坐在上面 */ }
+    const api = { key: '', top: 0, show, drop() { t = 0; }, tick(dt, v) { t += dt; at.forEach(([m, y], i) => { m.position.y = y + (i === at.length - 1 && t < .2 ? 3 * (1 - (t / .2) ** 2) : 0) + Math.abs(Math.sin(t * 31 + i * 2.1)) * Math.min(.28, v / 500); }); } }; return api;
   })();
 
   /* 泡面杯：她晚上吃完，倒扣在地上（白天没有，早上她收走了）。就是个完整的杯子，不开洞：开了洞一看就是玩具房子，她也不会信。

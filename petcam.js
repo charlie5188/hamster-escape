@@ -24,8 +24,8 @@ const Reel = (() => {
   // 每 0.1 秒记一笔。a：那一帧仓鼠的全部姿势；v：这一刻有多好看
   function rec(dt, a, live) {
     top = Math.max(top, S.cheeks); if (!live) { acc = 0; return; } if ((acc += dt) < 1 / HZ) return; acc %= 1 / HZ;
-    const w = S.fly?.q || S.cup?.q || S.tow?.q || S.wind?.q || Loose.list.find(q => q.car && q.live) /* 自己跑着的小车也要拍到 */, room = S.zone === 'room', mv = P.speed > 2 || S.climb || S.hang;
-    log.push({ t: S.night, a: { ...a, warp: false, eye: 0 }, m: !!S.memo /* 背上贴着便利贴 */, w, wp: w && [w.x, w.y, w.z, w.a, w.up, w.bank || 0], c: w && w.car ? S.cargo.filter(k => !Loose.of(k)).join() : '' /* 车斗里装着什么 */, p: [a.x, a.y, a.z], v: (w ? 4 : 0) + (S.jam || S.squeeze ? 4 : 0) + (S.climb || S.hang ? 1.6 : 0) + (S.stuff ? 1.5 : 0) + (S.wheel ? .5 : 0) + (room ? mv ? 1.2 : .5 : 0) + (room ? Math.min(2, S.cheeks / 5) : 0) });
+    const w = S.fly?.q || S.ride?.q || S.cup?.q || S.tow?.q || S.wind?.q || Loose.list.find(q => q.car && q.live) /* 自己跑着的小车也要拍到 */, room = S.zone === 'room', mv = P.speed > 2 || S.climb || S.hang;
+    log.push({ t: S.night, a: { ...a, warp: false, eye: 0 }, m: !!S.memo /* 背上贴着便利贴 */, r: !!S.ride /* 坐在小车上 */, w, wp: w && [w.x, w.y, w.z, w.a, w.up, w.bank || 0], c: w && w.car ? S.cargo.filter(k => !Loose.of(k)).join() : '' /* 车斗里装着什么 */, p: [a.x, a.y, a.z], v: (w ? 4 : 0) + (S.jam || S.squeeze ? 4 : 0) + (S.climb || S.hang ? 1.6 : 0) + (S.stuff ? 1.5 : 0) + (S.wheel ? .5 : 0) + (room ? mv ? 1.2 : .5 : 0) + (room ? Math.min(2, S.cheeks / 5) : 0) });
   }
   // 摄像头看得见 p 吗：别朝着床，别太近太远，中间没东西挡着
   function sees(p, bed) { // bed：连床那边也算。镜头可以转过去看，但那边拍到的不进录像
@@ -58,7 +58,7 @@ open(); A.click(); return true;
   function view(dt) { // 代替游戏平时那套镜头
     if (q.tape) return tapeView(dt); q.t += dt; const t = q.t, L = q.len, f = t - L - .5, tor = World.torch; let a, s; const wide = innerWidth > innerHeight;
     if (f < 0) {
-      [a, s] = pose(Math.max(0, t - .5) * HZ); a.warp = at('w', 0); q.name = s.w && Math.hypot(s.wp[0] - a.x, s.wp[2] - a.z) < 22 /* 小车冲出画面了就别再念它的名字 */ ? s.w.name : null; q.load = !!s.c; q.m = s.m; const h = new T.Vector3(a.x, a.y + 2.5, a.z), d = h.distanceTo(q.pos); q.aim.lerp(h, q.t < .1 ? 1 : 1 - Math.exp(-dt * 2.2)); // 跟得慢半拍，像真的自动跟踪
+      [a, s] = pose(Math.max(0, t - .5) * HZ); a.warp = at('w', 0); q.name = s.w && Math.hypot(s.wp[0] - a.x, s.wp[2] - a.z) < 22 /* 小车冲出画面了就别再念它的名字 */ ? s.w.name : null; q.load = !!s.c; q.drive = s.r; q.m = s.m; const h = new T.Vector3(a.x, a.y + 2.5, a.z), d = h.distanceTo(q.pos); q.aim.lerp(h, q.t < .1 ? 1 : 1 - Math.exp(-dt * 2.2)); // 跟得慢半拍，像真的自动跟踪
       const fv = cl(2 * Math.atan(11.5 / d) * 180 / Math.PI, 12, 62); q.fov = q.t < .1 ? fv : mix(q.fov, fv, 1 - Math.exp(-dt * .9)); cam.position.copy(q.pos); cam.fov = q.fov * (wide ? 1 : 1.35); cam.lookAt(q.aim); q.last = a;
     } else { // 补拍：镜头放平，脸从纸箱边上冒上来，左右嗅嗅，贴上来
       const dir = q.dir ||= new T.Vector3(q.aim.x - q.pos.x, 0, q.aim.z - q.pos.z).normalize(), up = ez(f / .55), near = ez((f - 1.5) / .3), D = mix(12.4, 9.2, near), big = Math.max(.5, face(q.big)) + (q.big > 6 ? .12 : 0), sn = calm ? 0 : Math.sin(f * 2.6) * .55 * (1 - near); if (at('f', L + .5)) A.squeak(.5, .4); if (at('b', L + 2.2)) { A.knock(); Hamster.bump(4); } if (at('n1', L + 1) || at('n2', L + 1.6)) A.sniff?.();
@@ -106,7 +106,7 @@ open(); A.click(); return true;
   // 识别框：跟着仓鼠走。识别的字是一本正经地认错
   function box(w, h, u, f) {
     if (q.t < .9 || f > 0 && f < .75) return; const v = new T.Vector3(q.a.x, q.a.y + (f > 0 ? 4.9 : 2.6), q.a.z), d = v.distanceTo(cam.position); v.project(cam); const r = (f > 0 ? 4 : 5.4) / d / Math.tan(cam.fov * Math.PI / 360) * h / 2, x = cl((v.x + 1) / 2 * w, r * .4, w - r * .4), y = (1 - v.y) / 2 * h, a = r * .34, X = r * (f > 0 ? 1.1 + .3 * face(q.big) : 1.15);
-    frame(w, h, u, x, y, X, r, f > 0 ? q.big > 6 ? tr('脸太大，无法识别') : tr('识别到人脸 97%') : q.name ? tr(q.load ? '{0}在运粮？' : '{0}自己在动？', tr(q.name)) : tr('检测到移动'));
+    frame(w, h, u, x, y, X, r, f > 0 ? q.big > 6 ? tr('脸太大，无法识别') : tr('识别到人脸 97%') : q.name && q.drive ? tr('检测到无证驾驶') : q.name ? tr(q.load ? '{0}在运粮？' : '{0}自己在动？', tr(q.name)) : tr('检测到移动'));
   }
   function frame(w, h, u, x, y, X, r, l) {
     const a = r * .34; g.strokeStyle = '#d6ff6a'; g.lineWidth = 2.6 * u; g.beginPath(); for (const [i, j] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { g.moveTo(x + i * X, y + j * (r - a)); g.lineTo(x + i * X, y + j * r); g.lineTo(x + i * (X - a), y + j * r); } g.stroke(); lab(w, u, x, Math.max(y - r - 16 * u, (q.tape ? 22 : 92) * u), l);
