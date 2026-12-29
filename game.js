@@ -179,6 +179,20 @@ const A = (() => {
   const o = (f1, f2, d, v, type = 'sine', a) => { if (!c) return; const s = c.createOscillator(), g = c.createGain(); s.type = type; s.frequency.setValueAtTime(f1, c.currentTime); s.frequency.exponentialRampToValueAtTime(f2, c.currentTime + d); env(g, v, d, a); s.connect(g).connect(dst || out); s.start(); s.stop(c.currentTime + d + .05); };
   // 一口气：起来、撑住、落下。呼吸盖得住你多久，听起来就得响多久（doze 里的 snL），不然玩家跟不准
   const huh = (at, d, f1, f2, v, type = 'bandpass', q = .6) => later(() => { if (!c) return; const t = c.currentTime, s = c.createBufferSource(), b = c.createBiquadFilter(), g = c.createGain(); s.buffer = noise; s.loop = true; b.type = type; b.Q.value = q; b.frequency.setValueAtTime(f1, t); b.frequency.linearRampToValueAtTime(f2, t + d); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + d * .3); g.gain.setValueAtTime(v, t + d * .75); g.gain.linearRampToValueAtTime(0, t + d); s.connect(b).connect(g).connect(dst || out); s.start(0, Math.random()); s.stop(t + d + .02); }, at);
+  /* 她说话：《动物之森》那种，听不出字，只有语调。音节是真的录音（tex/voice.dat，来自 animalese-js，见 README），音高事先都拉平在 VREF；
+     放的时候改快慢，把每个音节对到五声音阶上，一秒八九个。自己从零合成的试过三版，都有电子味。四种语言共用这一套：仓鼠本来就听不懂。
+     名字的音节和调子永远不变（先扬后落），别的话每次随机，所以还没听懂之前，耳朵就先认得它了。
+     l 里每一项：[几秒开始, 多长, 起音, 收音, 固定念哪个音节（不写就随机念一串）]。录音没取到就不出声，字幕照常 */
+  const SYL = 'n to zu a ra e na mo ni ta ko mu ne ho ka yo te wa shi nu so ma ki re'.split(' '), VLEN = 6240, VRATE = 24000, VREF = 174.61, PENTA = [0, 2, 4, 7, 9]; let vox;
+  const near5 = f => { const m = 12 * Math.log2(f / 261.63); let b = 99; for (let o = -1; o < 3; o++) for (const p of PENTA) if (Math.abs(p + 12 * o - m) < Math.abs(b - m)) b = p + 12 * o; return 261.63 * 2 ** (b / 12); };
+  const voices = (c, u) => SYL.map((_, k) => { const b = c.createBuffer(1, VLEN, VRATE), d = b.getChannelData(0); for (let i = 0; i < VLEN; i++) { const y = u[k * VLEN + i] / 127.5 - 1; d[i] = Math.abs(y) < .005 ? 0 : Math.sign(y) * (256 ** Math.abs(y) - 1) / 255; } return b; });
+  const sing = (c, to, vox, l, v, t0) => {
+    const one = (t, d, a, b, y, v) => { const s = c.createBufferSource(), g = c.createGain(); s.buffer = vox[SYL.indexOf(y)]; s.playbackRate.setValueAtTime(a / VREF, t); s.playbackRate.exponentialRampToValueAtTime(b / VREF, t + d); g.gain.setValueAtTime(v, t); g.gain.setValueAtTime(v, t + d - .014); g.gain.linearRampToValueAtTime(0, t + d); s.connect(g).connect(to); s.start(t); s.stop(t + d + .01); };
+    let last = '', w = 0; for (const [at, d, a, b, y] of l) {
+      if (y) { const p = near5(a * 2.2), q = near5(b * 2.2); one(t0 + at, d, p, p === q ? p * .935 : q, y, v); continue; } // 每个音节末尾微微往下掉一点，录音里量出来就是这样
+      const k = Math.max(1, Math.round(d / .112)); for (let i = 0; i < k; i++) { let q; do q = SYL[2 + Math.random() * (SYL.length - 2) | 0]; while (q === last || q === 'zu'); last = q; w = Math.max(-2, Math.min(2, w + (Math.random() < .7 ? Math.random() < .5 - w * .2 ? 1 : -1 : 0))); const f = near5((a + (b - a) * i / k) * 2.2 * 2 ** (w * 2.4 / 12)); one(t0 + at + d * i / k, d / k * (i === k - 1 ? 1.5 : .94), f, f * .935, q, v * (.85 + .15 * Math.random())); }
+    }
+  };
   /* 夜里的配乐：跟着主人快醒的程度走。
      睡得沉，只有零星几下拨弦；越吵，音越密、越快，底下的嗡声和高处的弦越不和谐；快睁眼时一路往上推。
      睁眼那一下全部收掉——最吓人的是突然安静，这时只剩心跳和她的脚步。等她睡回去，过一会儿才慢慢回来。
@@ -220,7 +234,7 @@ const A = (() => {
   // 雨：一整晚铺在底下，从窗户那边来
   function rain(v) { if (!c || !rn && !v) return; if (!rn) { const l = line('win'), s = c.createBufferSource(), g = gn(0, l.g); s.buffer = noise; s.loop = true; s.connect(flt('highpass', 500, .3, flt('lowpass', 2600, .3, g))); s.start(); rn = g; } rn.gain.cancelScheduledValues(c.currentTime); rn.gain.setTargetAtTime(v * .055, c.currentTime, v ? 1.2 : .3); }
   return {
-    score, box, rain, start() { if (c) return c.resume(); try { c = new (window.AudioContext || webkitAudioContext)(); } catch { return; } out = c.createGain(); out.gain.value = on ? .9 : 0; far = flt('lowpass', 20000, .4, c.destination); out.connect(far); skin = gn(on ? .9 : 0, c.destination); noise = c.createBuffer(1, c.sampleRate * 2, c.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; },
+    score, box, rain, start() { if (c) return c.resume(); try { c = new (window.AudioContext || webkitAudioContext)(); } catch { return; } out = c.createGain(); out.gain.value = on ? .9 : 0; far = flt('lowpass', 20000, .4, c.destination); out.connect(far); skin = gn(on ? .9 : 0, c.destination); fetch('tex/voice.dat').then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => vox = voices(c, new Uint8Array(b))).catch(() => {}); noise = c.createBuffer(1, c.sampleRate * 2, c.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; },
     from(k, fn, soft) { const l = line(k), d = dst; dst = l && l.g; fn(); dst = d; if (mu && !soft && (k === 'him' || k === 'phone')) { const G = mu.duck.gain, t = c.currentTime; G.cancelScheduledValues(t); G.setTargetAtTime(.45, t, .04); G.setTargetAtTime(1, t + .7, .35); } }, hold() { if (!mu) return; const G = mu.duck.gain, t = c.currentTime; G.cancelScheduledValues(t); G.setTargetAtTime(.07, t, .04); G.setTargetAtTime(1, t + 1.6, .5); }, place(k, pan, gain, cut) { const l = bus[k]; if (!l) return; const t = c.currentTime; l.g.gain.setTargetAtTime(gain, t, .06); l.f.frequency.setTargetAtTime(cut, t, .06); l.p?.pan.setTargetAtTime(pan, t, .04); },
     foot() { o(74, 40, .16, .5); n(240, .8, .1, .22, 'lowpass'); }, drip() { o(1300, 620, .07, .09); later(() => o(1700, 900, .05, .035), 70); },
     toggle() { on = !on; if (out) out.gain.value = skin.gain.value = on ? .9 : 0; return on; },
@@ -232,17 +246,17 @@ const A = (() => {
     /* 自己叫的一声“吱”。嘴里塞得越满，越像含着东西：低一点、闷一点 */ chirp(k) { const q = 1 - .42 * k, v = .11 * (1 - .35 * k); o(2050 * q, 3150 * q, .075, v, 'triangle', .012); later(() => o(3000 * q, 2250 * q, .1, v * .8, 'triangle', .012), 78); },
     snap() { n(3000, 3, .06, .4); o(700, 420, .12, .12, 'triangle'); }, ring(d) { o(3500, 3380, d + .7, .03, 'sine', .06); o(5250, 5100, d + .3, .012, 'sine', .1); }, thud(v) { o(150, 48, .2, .75 * v); n(500, .8, .12, .4 * v); }, soft() { n(420, .6, .32, .42, 'bandpass', .02); n(2600, .7, .28, .14, 'bandpass', .03); }, bonk() { o(240, 170, .07, .1); }, tap(v) { n(2700, 3, .035, .4 * v); o(1500, 1150, .035, .12 * v, 'triangle'); }, squeak(v, k = 0) { o(1250 * (1 + k * .45), 1700 * (1 + k * .6), .09, .035 * v * (1 + k * .8), 'triangle', .02); }, claw() { n(rnd(2900, 4300), 1.6, .07, .2, 'bandpass', .01); n(rnd(700, 1000), 3, .05, .12); }, rung(v) { n(520, 2, .05, .12 * v); },
     /* 她说话：听不清字，只有高低起伏，像隔着一层东西。名字永远是同一个调子（先扬后落），所以还没听懂之前，耳朵就先认得它了 */
-    voice(l, v = .16) { l.forEach(([at, d, f1, f2]) => later(() => { if (!c) return; const t = c.currentTime, s = c.createOscillator(), g = gn(0, dst || out), f = flt('lowpass', 860, 1.1, g); s.type = 'sawtooth'; s.frequency.setValueAtTime(f1 * 1.62, t); s.frequency.linearRampToValueAtTime(f2 * 1.62, t + d); s.connect(f); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .035); g.gain.setValueAtTime(v, t + d * .6); g.gain.linearRampToValueAtTime(0, t + d); s.start(t); s.stop(t + d + .03); }, at * 1000)); },
+    voice(l, v = .16) { if (c && vox) sing(c, dst || out, vox, l, v * 2.9, c.currentTime + .02); },
     // 把脸埋进毛里：长长地吸一口，再短短地补一口；whew 是满足地呼出来
     huff(k) { huh(0, k ? .8 : 1.5, 520, 1500, k ? .075 : .1, 'bandpass', .5); huh(60, k ? .7 : 1.35, 2500, 4300, .028, 'bandpass', .5); }, whew() { huh(0, 1.35, 1150, 400, .1, 'bandpass', .6); },
-    // 打哈欠：吸得又深又长，再带一点点声音呼出来
-    yawn() { huh(0, 1.15, 480, 1350, .1); huh(1180, 1.4, 1150, 380, .13); later(() => o(330, 205, 1.05, .022, 'triangle', .25), 1200); },
+    // 打哈欠：吸得又深又长，再慢慢呼出来
+    yawn() { huh(0, 1.15, 480, 1350, .1); huh(1180, 1.4, 1150, 380, .13); },
     sigh() { huh(0, .5, 950, 1450, .035, 'bandpass', .7); huh(620, 1.5, 1750, 720, .105, 'bandpass', .6); }, slurp() { n(2300, 1.4, .5, .07, 'bandpass', .12); later(() => n(3100, 1.8, .22, .06, 'bandpass', .05), 380); },
     // 睡熟的一口气：轻轻吸进来，再慢慢呼出去。低频和颤音都不要，一有就成了呼噜。整间屋最要紧的提示音，所以轻归轻，夜里要听得清
     breathe() { huh(0, 1.3, 640, 1180, .13); huh(1330, 1.27, 1050, 480, .16); },
-    // 她睡觉的几档：抽一口气 / 又浅又快的呼吸 / 翻身带一声嘟囔 / 咂咂嘴又睡沉 / 快醒时又轻又快的鼻息
+    // 她睡觉的几档：抽一口气 / 又浅又快的呼吸 / 翻身带一口鼻息 / 咂咂嘴又睡沉 / 快醒时又轻又快的鼻息
     gasp() { huh(0, .34, 900, 2100, .2); huh(520, .8, 1200, 560, .11); }, shallow() { huh(0, .5, 820, 1350, .11); huh(500, .5, 1200, 700, .1); huh(1000, .5, 820, 1350, .11); huh(1500, .5, 1200, 700, .1); },
-    turn() { n(620, .5, .8, .36, 'bandpass', .1); o(340, 235, .3, .035, 'sawtooth', .05); later(() => n(430, .5, .7, .28, 'bandpass', .12), 380); later(() => { o(262, 196, .36, .13, 'triangle', .06); o(524, 392, .32, .035, 'triangle', .06); }, 760); }, smack() { n(1800, 2, .04, .14); later(() => n(1500, 2, .05, .12), 170); later(() => n(500, .7, .9, .1, 'bandpass', .3), 430); }, sniff() { n(1400, .8, .38, .035, 'bandpass', .12); },
+    turn() { n(620, .5, .8, .36, 'bandpass', .1); later(() => n(430, .5, .7, .28, 'bandpass', .12), 380); huh(760, .6, 900, 480, .13); }, smack() { n(1800, 2, .04, .14); later(() => n(1500, 2, .05, .12), 170); later(() => n(500, .7, .9, .1, 'bandpass', .3), 430); }, sniff() { n(1400, .8, .38, .035, 'bandpass', .12); },
     rattle(k = 5) { for (let i = 0; i < k; i++) later(() => n(rnd(2300, 4300), 2.6, .035, rnd(.1, .2), 'bandpass', .002), i * 46 + rnd(0, 24)); }, trolley() { n(130, .7, 1.7, .5, 'lowpass', .25); n(420, .8, 1.6, .1, 'bandpass', .25); for (let i = 0; i < 9; i++) later(() => n(rnd(240, 330), 3, .05, .3, 'bandpass', .01), 160 * i + rnd(0, 30)); },
     rustle() { n(700, .5, .7, .28, 'bandpass', .12); later(() => n(500, .5, .6, .2, 'bandpass', .1), 330); }, buzz() { [0, 420].forEach(d => later(() => o(165, 160, .3, .22, 'square', .02), d)); },
     heart(v = 1) { o(74, 44, .075, .34 * v, 'sine', .004); }, click() { n(3000, 4, .04, .4); }, crunch() { n(2600, 1.2, .07, .35); later(() => n(1900, 1.2, .07, .28), 90); }, pop() { o(300, 760, .1, .2); },
@@ -539,9 +553,9 @@ const bagUp = () => { const q = person.J.palm[0], w = hand.w; Room.nuts.show(q.x
 /* 名字。仓鼠听不懂人话：她的话一开始只是嗡嗡声。
    第三天起能从里面听出一个词，因为她每次对着你说的都是它。之后她拿手电找你、把你抱起来的时候，叫的也是它。
    最后一晚她什么都没说，只叫了这一声。名字的调子从第一天起就没变过。 */
-const NAME = [[0, .17, 165, 198], [.2, .32, 178, 126]], HUM = [[0, .13, 128, 136], [.17, .11, 142, 131], [.31, .2, 129, 119]], after = (l, d) => l.map(q => [q[0] + d, ...q.slice(1)]);
+const NAME = [[0, .108, 178, 178, 'to'], [.112, .108, 238, 238, 'n'], [.224, .2, 150, 150, 'zu']], HUM = [[0, .56, 178, 160]], after = (l, d) => l.map(q => [q[0] + d, ...q.slice(1)]);
 function talk(kind, text, sec = 3.5) { // name：只叫名字；mid：一串话里夹着名字；hum：全是嗡嗡声（名字的调子其实已经在里面了）
-  const l = kind === 'name' ? NAME : [...HUM, ...after(NAME, .72), ...after(HUM, 1.42)], p = head.getWorldPosition(gzP), e = l[l.length - 1]; hear('he', .45, () => A.voice(l), [p.x, p.y, p.z]); head.say(e[0] + e[1]); if (text) say(text, sec);
+  const l = kind === 'name' ? NAME : [...HUM, ...after(NAME, .72), ...after(HUM, 1.3)], p = head.getWorldPosition(gzP), e = l[l.length - 1]; hear('he', .45, () => A.voice(l), [p.x, p.y, p.z]); head.say(e[0] + e[1]); if (text) say(text, sec);
 }
 /* “吱”：随时能叫一声。没有奖励，规则也不解释，只有她的反应：
    - 她在跟前：抬头看你，应一声。一天应三次，再叫就只是笑，不出声：不能变成刷好感的按钮；
@@ -560,7 +574,7 @@ function squeak() {
   if (!person.visible || st === 'life' && (S.life === 'pack' || S.life === 'doze' && own.t < 10)) { if (S.life === 'doze') once('sqD', '她睡得好沉，没听见。', 3.5); return; }
   S.sqN = (S.sqN || 0) + 1; own.an = { t: 0, n: S.sqN };
 }
-const HMM = [[0, .27, 142, 212]]; // 嗯？
+const HMM = [[0, .22, 150, 205, 'n']]; // 嗯？
 function answer(dt) { // 在 owner 的最后、算姿势之前：不管她正演到哪，头先转过来看你一眼，再接着做她的事
   const q = own.an; if (!q || !person.visible) return; q.t += dt; if (q.st && q.st !== own.st || q.t > 2.3) return void (own.an = null); q.st = own.st;
   if (q.t > .22) { person.look(P.x, P.y, P.z); if (!own.pat) head.mood(q.n > 3 ? 'smirk' : q.t < 1.1 ? 'surprise' : 'smirk'); }
@@ -655,7 +669,7 @@ function daily(dt) {
     const pn = rub ? pr.nib : pr.brow; pn.visible = up < .25 && (rub || t > 3.3); if (pn.visible) { if (hold > .01 && dr < .01) { pn.position.set(R1[0] - 2, R1[1] + 1.6, R1[2] - 1.6); pn.lookAt(R1[0] - 6, R1[1] + 14, R1[2] - 4); } else { pn.position.set(lerp(a[0], h[0], .72), lerp(a[1], h[1], .72), lerp(a[2], h[2], .72)); pn.lookAt(...a); } }
     person.look(...see ? me : feel > .4 ? [flr[0] * 1.25 - x * .25, rub ? 13 : 17, flr[2] - (rub ? 14 : 22)] /* 不看正下方：头埋太低，长发会横着飘起来 */ : hold > .3 ? [R1[0] - 4, R1[1] + 4, R1[2]] : [a[0], a[1], a[2]]); head.mood(rub ? t > sh ? 'smirk' : t > 3.8 && t < 7.4 ? 'surprise' : t > 7.4 && t < 8.6 ? 'worry' : 'calm' : t > 12.9 ? 'smirk' : t > sh ? 'worry' : feel > .3 ? 'surprise' : 'calm');
     const tk = Math.floor(T1 * (wild ? 3.2 : 2.2)); if (dr > .6 && tk !== own.f.tk) { own.f.tk = tk; hear('he', .12, () => A.scrib(wild), [px, y, z]); } const pt = Math.floor(T1 * 5 / Math.PI); if (feel > .6 && pt !== own.f.pt) { own.f.pt = pt; hear('he', .35, () => A.tap(.5), flr); } if (at('fl', d3 + .3)) hear('he', .3, A.rustle, [px, y, z]);
-    if (rub) { if (at('k0', 1.4)) say('她在画什么？……老是抬头看我。', 2.4); if (at('k1', 3.9)) { head.say(.22); hear('he', .35, () => A.voice([[0, .2, 190, 150]]), [x, 44, cz + 50]); } if (at('k2', 5.4)) say('画错了。……她在地上摸什么？', 3); if (at('k3', 8.7)) say('擦不掉，她干脆接着画。', 3); if (at('k4', sh + .7)) say('越描越胖。……这是我？', 4); }
+    if (rub) { if (at('k0', 1.4)) say('她在画什么？……老是抬头看我。', 2.4); if (at('k1', 3.9)) { head.say(.22); hear('he', .35, () => A.voice([[0, .108, 238, 238, 'a'], [.112, .2, 178, 178, 'ra']]), [x, 44, cz + 50]); } if (at('k2', 5.4)) say('画错了。……她在地上摸什么？', 3); if (at('k3', 8.7)) say('擦不掉，她干脆接着画。', 3); if (at('k4', sh + .7)) say('越描越胖。……这是我？', 4); }
     else { if (at('k1', 1.4)) say('她在地上摸来摸去。笔不见了。', 3); if (at('k2', 4.4)) say('……那支是画眉毛的。', 3); if (at('t1', 11.6) || at('t2', 12.05)) hear('he', .35, A.click, [px, y, z]); if (at('k3', sh + .5)) say('她画了一支笔，还有个问号。……来问我？', 3.4); if (at('k4', 13.4)) say('……没见过。', 3); }
   } else if (k === 'seek') { // 东西不见了：趴在地上一路找过来，忽然停住，看向你
     const go = ez((t - .8) / 1.5) * .5 + ez((t - 3) / 1.4) * .5, on = ez((t - 5.4) / .5), px = lerp(cx - 26, cx + 14, go), tilt = span(t, 7.4, 10.4, .6); end = 11.6; person.set({ ...bowAt(px), p0: 1.06, p1: 1.42 - .06 * on + br, rl: .2 * tilt });

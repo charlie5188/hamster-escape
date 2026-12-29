@@ -50,6 +50,7 @@ Then open http://localhost:8000.
 - The owner: [DreamGirl](https://hub.vroid.com/characters/7231652080122377750/models/6598580773731604209) by lain, from VRoid Hub
 - Her school uniform: 白百合のセーラー by [凹田商店](https://outa04.booth.pm/). It is included only as part of this game. Please don't extract or reuse it. You can get it from the shop.
 - Her walking, standing, kneeling and reaching: motion capture from the [CMU Graphics Lab Motion Capture Database](http://mocap.cs.cmu.edu) (created with funding from NSF EIA-0196217), via [gbionics/cmu-fbx](https://huggingface.co/datasets/gbionics/cmu-fbx). Retargeted and simplified.
+- Her Animal Crossing style babble: 24 syllables from [animalese-js](https://github.com/moeru-ai/animalese-js) by Neko Ayaka, MIT License (`lib/LICENSE-animalese.txt`). Repacked as `tex/voice.dat`. The recordings are AI speech (OpenAI TTS). This project is not affiliated with Nintendo.
 - [three.js](https://threejs.org) r128, MIT License (`lib/LICENSE-three.txt`)
 - Fonts: [ZCOOL KuaiLe](https://github.com/googlefonts/zcool-kuaile), [Huninn](https://github.com/justfont/Huninn) and [Mochiy Pop One](https://github.com/fontdasu/Mochiypop), SIL Open Font License 1.1 (`fonts/OFL.txt`)
 - Some wood and bark textures: [Poly Haven](https://polyhaven.com), CC0
