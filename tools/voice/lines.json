@@ -66,5 +66,1085 @@
     "zh": ["她的头顶！……这里最高。她一动也不敢动。", "她的头顶！这里最高。她一动也不敢动。"],
     "ja": ["頭のてっぺん！……ここがいちばん高い。あの人、ぴくりとも動けないでいる。", "[excited]あたまのてっぺん！ここがいちばん高い。あのひと、ぴくりとも動けないでいる。"],
     "en": ["The top of her head! …Highest spot there is. She doesn’t dare move.", "The top of her head! …Highest spot there is. She doesn’t dare move."]
+  },
+  "seeds": {
+    "key": "瓜子！塞进腮帮子带走。",
+    "zh": ["瓜子！塞进腮帮子带走。", "瓜子！塞进腮帮子带走。"],
+    "tw": ["葵瓜子！塞進臉頰帶走。", "葵瓜子！塞进脸颊带走。"],
+    "ja": ["ヒマワリの種だ！ ほお袋に詰めて持っていこう。", "[excited]ヒマワリの種だ！ほお袋に詰めて持っていこう。"],
+    "en": ["A sunflower seed! Stuff it in my cheeks and go.", "A sunflower seed! Stuff it in my cheeks and go."]
+  },
+  "blur": {
+    "key": "鼻子跟前才看得清。远的，靠听、靠闻。",
+    "zh": ["鼻子跟前才看得清。远的，靠听、靠闻。", "鼻子跟前才看得清。远的，靠听、靠闻。"],
+    "tw": ["鼻子前面才看得清楚。遠的，靠聽、靠聞。", "鼻子前面才看得清楚。远的，靠听、靠闻。"],
+    "ja": ["はっきり見えるのは鼻先だけ。遠くは耳と鼻が頼り。", "[calm, soft]はっきり見えるのは鼻先だけ。遠くは耳と鼻が頼り。"],
+    "en": ["I can only see what’s right in front of my nose. For the rest, I listen and sniff.", "I can only see what’s right in front of my nose. For the rest, I listen and sniff."]
+  },
+  "bowl": {
+    "key": "好吃的就这一颗。想要更多，得出去找。",
+    "zh": ["好吃的就这一颗。想要更多，得出去找。", "好吃的就这一颗。想要更多，得出去找。"],
+    "ja": ["おいしいのは、この一個だけ。もっとほしいなら、外で探さないと。", "[small sigh]おいしいのは、この一個だけ。もっとほしいなら、外で探さないと。"],
+    "en": ["Just the one good seed. If I want more, I’ll have to go out and find it.", "Just the one good seed. If I want more, I’ll have to go out and find it."]
+  },
+  "smell": {
+    "key": "这底下有瓜子味。",
+    "zh": ["这底下有瓜子味。", "这底下有瓜子味。"],
+    "tw": ["這底下有葵瓜子的味道。", "这底下有葵瓜子的味道。"],
+    "ja": ["この下から、ヒマワリの種のにおいがする。", "[curious]この下から、ヒマワリの種のにおいがする。"],
+    "en": ["I smell a seed under here.", "I smell a seed under here."]
+  },
+  "drink": {
+    "key": "咕噜。铁味的水。",
+    "zh": ["咕噜。铁味的水。", "咕噜。铁味的水。"],
+    "ja": ["ごくり。鉄の味がする水。", "[plain, sleepy]ごくり。鉄の味がする水。"],
+    "en": ["Gulp. It tastes like metal.", "Gulp. It tastes like metal."]
+  },
+  "bath": {
+    "key": "沙子从毛里漏下去。舒服多了。",
+    "zh": ["沙子从毛里漏下去。舒服多了。", "沙子从毛里漏下去。舒服多了。"],
+    "ja": ["砂が毛のあいだをさらさら落ちていく。すっきりした。", "[relieved, happy]砂が毛のあいだをさらさら落ちていく。すっきりした。"],
+    "en": ["Sand trickles out of my fur. Much better.", "Sand trickles out of my fur. Much better."]
+  },
+  "wheel": {
+    "key": "吱嘎吱嘎。跑起来，心就不慌了。",
+    "zh": ["吱嘎吱嘎。跑起来，心就不慌了。", "吱嘎吱嘎。跑起来，心就不慌了。"],
+    "tw": ["嘰嘎嘰嘎。跑起來，心就不慌了。", "叽嘎叽嘎。跑起来，心就不慌了。"],
+    "ja": ["キコキコ。走ってると、気持ちが落ち着く。", "[cheerful]キコキコ。走ってると、気持ちが落ち着く。"],
+    "en": ["Squeak, squeak. Running calms me down.", "Squeak, squeak. Running calms me down."]
+  },
+  "fling": {
+    "key": "……谁把地转起来了。",
+    "zh": ["……谁把地转起来了。", "谁把地转起来了。"],
+    "tw": ["……誰在轉地板。", "谁在转地板。"],
+    "ja": ["……だれ、地面を回したの。", "[dizzy]だれ、地面を回したの。"],
+    "en": ["…Who made the floor spin?", "Who made the floor spin?"]
+  },
+  "mute": {
+    "key": "唔。……嘴里塞着东西，叫不出来。",
+    "zh": ["唔。……嘴里塞着东西，叫不出来。", "唔。嘴里塞着东西，叫不出来。"],
+    "ja": ["むぐ。……口がいっぱいで、声が出ない。", "[muffled, embarrassed]むぐ。[pause]口がいっぱいで、声が出ない。"],
+    "en": ["Mmf. …My mouth’s too full to squeak.", "Mmf. …My mouth’s too full to squeak."]
+  },
+  "low": {
+    "key": "她把手放得很低，从旁边慢慢过来的。",
+    "zh": ["她把手放得很低，从旁边慢慢过来的。", "她把手放得很低，从旁边慢慢过来的。"],
+    "ja": ["今度は、低いところからそーっと来た。", "[surprised, soft]今度は、低いところからそーっと来た。"],
+    "en": ["This time her hand came in low, slowly, from the side.", "This time her hand came in low, slowly, from the side."]
+  },
+  "above": {
+    "key": "从头顶下来的，都没好事。",
+    "zh": ["从头顶下来的，都没好事。", "从头顶下来的，都没好事。"],
+    "ja": ["上から来るものに、ろくなものはない。", "[deadpan]上から来るものに、ろくなものはない。"],
+    "en": ["Nothing good ever comes from above.", "Nothing good ever comes from above."]
+  },
+  "snap": {
+    "key": "咔嚓咔嚓咔嚓。……她要拍多少张？",
+    "zh": ["咔嚓咔嚓咔嚓。……她要拍多少张？", "咔嚓咔嚓咔嚓。她要拍多少张？"],
+    "tw": ["喀嚓喀嚓喀嚓。……她要拍幾張？", "咔嚓咔嚓咔嚓。她要拍几张？"],
+    "ja": ["カシャカシャカシャ。……何枚撮るんだろう。", "[puzzled]カシャカシャカシャ。[pause]何枚撮るんだろう。"],
+    "en": ["Click, click, click. …How many is she going to take?", "Click, click, click. …How many is she going to take?"]
+  },
+  "butt": {
+    "key": "她拍了好多张。全是我的屁股。",
+    "zh": ["她拍了好多张。全是我的屁股。", "她拍了好多张。全是我的屁股。"],
+    "ja": ["いっぱい撮ってた。ぜんぶおしりだけど。", "[deadpan]いっぱい撮ってた。ぜんぶおしりだけど。"],
+    "en": ["She took so many photos. They’re all of my butt.", "She took so many photos. They’re all of my butt."]
+  },
+  "hatch": {
+    "key": "天窗……她每次都不扣。",
+    "zh": ["天窗……她每次都不扣。", "天窗，她每次都不扣。"],
+    "ja": ["天窓……あの人、いつも留め具をかけない。", "[curious]天窓[pause]あの人、いつも留め具をかけない。"],
+    "en": ["The hatch… She never latches it.", "The hatch… She never latches it."]
+  },
+  "bite": {
+    "key": "没忍住，咬了她一口。她把手缩回去了。",
+    "zh": ["没忍住，咬了她一口。她把手缩回去了。", "没忍住，咬了她一口。她把手缩回去了。"],
+    "ja": ["がまんできなくて、かんじゃった。手を引っこめられた。", "[sorry, small voice]がまんできなくて、かんじゃった。手を引っこめられた。"],
+    "en": ["I couldn’t help it. I bit her. She pulled her hand away.", "I couldn’t help it. I bit her. She pulled her hand away."]
+  },
+  "play": {
+    "key": "呼……装睡成功。",
+    "zh": ["呼……装睡成功。", "呼，装睡成功。"],
+    "ja": ["ふう……寝たふり成功。", "[relieved]ふう[pause]寝たふり成功。"],
+    "en": ["Phew… Pretending to sleep worked.", "Phew… Pretending to sleep worked."]
+  },
+  "innocent": {
+    "key": "我什么也没干。",
+    "zh": ["我什么也没干。", "我什么也没干。"],
+    "tw": ["我什麼也沒做。", "我什么也没做。"],
+    "ja": ["なんにもしてないよ。", "[innocent]なんにもしてないよ。"],
+    "en": ["I didn’t do anything.", "I didn’t do anything."]
+  },
+  "box1": {
+    "key": "笼子外面多了个大箱子。空的。",
+    "zh": ["笼子外面多了个大箱子。空的。", "笼子外面多了个大箱子。空的。"],
+    "ja": ["ケージの外に大きな箱がある。からっぽだ。", "[curious]ケージの外に大きな箱がある。からっぽだ。"],
+    "en": ["There’s a big case outside the cage. It’s empty.", "There’s a big case outside the cage. It’s empty."]
+  },
+  "box2": {
+    "key": "箱子里全是她的衣服。……她要走了？",
+    "zh": ["箱子里全是她的衣服。……她要走了？", "箱子里全是她的衣服。她要走了？"],
+    "ja": ["箱の中、服でいっぱいだ。……どこかへ行っちゃうの？", "[worried, soft]箱の中、服でいっぱいだ。[pause]どこかへ行っちゃうの？"],
+    "en": ["The case is full of her clothes. …Is she leaving?", "The case is full of her clothes. …Is she leaving?"]
+  },
+  "feed": {
+    "key": "那以后，谁来喂我？……得快点攒。",
+    "zh": ["那以后，谁来喂我？……得快点攒。", "那以后，谁来喂我？得快点攒。"],
+    "tw": ["那以後，誰來餵我？……得快點存糧。", "那以后，谁来喂我？得快点存粮。"],
+    "ja": ["じゃあ、誰がごはんをくれるの？……急いでためなきゃ。", "[worried]じゃあ、誰がごはんをくれるの？[pause]急いでためなきゃ。"],
+    "en": ["Then who’s going to feed me? …I’d better stock up fast.", "Then who’s going to feed me? …I’d better stock up fast."]
+  },
+  "box3": {
+    "key": "大箱子合上了。……没几天了。",
+    "zh": ["大箱子合上了。……没几天了。", "大箱子合上了。没几天了。"],
+    "ja": ["大きな箱が閉まってる。……もう日がない。", "[uneasy]大きな箱が閉まってる。[pause]もう日がない。"],
+    "en": ["The big case is shut. …Not many days left.", "The big case is shut. …Not many days left."]
+  },
+  "sack": {
+    "key": "我的粮袋。……快空了。",
+    "zh": ["我的粮袋。……快空了。", "我的粮袋。快空了。"],
+    "ja": ["ごはんの袋だ。……もう、ほとんど空っぽ。", "[curious]ごはんの袋だ。[pause]もう、ほとんど空っぽ。"],
+    "en": ["My food bag. …It’s almost empty.", "My food bag. …It’s almost empty."]
+  },
+  "sack2": {
+    "key": "……她没放进去。",
+    "zh": ["……她没放进去。", "她没放进去。"],
+    "ja": ["……入れなかった。", "[sad, soft]入れなかった。"],
+    "en": ["…She didn’t pack it.", "She didn’t pack it."]
+  },
+  "pencil": {
+    "key": "铅笔。……头发还能这么绑？",
+    "zh": ["铅笔。……头发还能这么绑？", "铅笔。头发还能这么绑？"],
+    "tw": ["鉛筆。……頭髮還能這樣綁？", "铅笔。头发还能这样绑？"],
+    "ja": ["鉛筆。……髪って、それで留まるの？", "[puzzled]鉛筆。[pause]髪って、それで留まるの？"],
+    "en": ["A pencil. …You can tie hair up with that?", "A pencil. …You can tie hair up with that?"]
+  },
+  "snow": {
+    "key": "雪地里那只仓鼠，被打了个叉。……不许玩雪？",
+    "zh": ["雪地里那只仓鼠，被打了个叉。……不许玩雪？", "雪地里那只仓鼠，被打了个叉。不许玩雪？"],
+    "tw": ["雪地裡那隻倉鼠，被打了個叉。……不准玩雪？", "雪地里那只仓鼠，被打了个叉。不准玩雪？"],
+    "ja": ["雪の中のハムスターに、ばつ印。……雪あそび禁止？", "[puzzled]雪の中のハムスターに、ばつ印。[pause]雪あそび禁止？"],
+    "en": ["A hamster in the snow, crossed out. …No playing in the snow?", "A hamster in the snow, crossed out. …No playing in the snow?"]
+  },
+  "sprout": {
+    "key": "湿木屑里冒了棵苗。……是我忘了吃的那颗瓜子。",
+    "zh": ["湿木屑里冒了棵苗。……是我忘了吃的那颗瓜子。", "湿木屑里冒了棵苗。是我忘了吃的那颗瓜子。"],
+    "tw": ["濕木屑裡冒出一棵苗。……是我忘了吃的那顆葵瓜子。", "湿木屑里冒出一棵苗。是我忘了吃的那颗葵瓜子。"],
+    "ja": ["湿った床材から芽が出てる。……食べ忘れたヒマワリの種だ。", "[surprised, happy]湿った床材から芽が出てる。[pause]食べ忘れたヒマワリの種だ。"],
+    "en": ["There’s a sprout in the damp bedding. …It’s the seed I forgot to eat.", "There’s a sprout in the damp bedding. …It’s the seed I forgot to eat."]
+  },
+  "roof": {
+    "key": "屋顶……飞走了。",
+    "zh": ["屋顶……飞走了。", "屋顶，飞走了。"],
+    "ja": ["屋根が……飛んでった。", "[stunned]屋根が[pause]飛んでった。"],
+    "en": ["The roof… flew away.", "The roof… flew away."]
+  },
+  "fresh": {
+    "key": "全是新木屑味。这是……谁家？",
+    "zh": ["全是新木屑味。这是……谁家？", "全是新木屑味。这是，谁家？"],
+    "tw": ["全是新木屑的味道。這是……誰家？", "全是新木屑的味道。这是，谁家？"],
+    "ja": ["新しい床材のにおいばっかり。ここ……だれのおうち？", "[confused]新しい床材のにおいばっかり。ここ[pause]だれのおうち？"],
+    "en": ["It all smells like fresh shavings. Whose… house is this?", "It all smells like fresh shavings. Whose… house is this?"]
+  },
+  "face": {
+    "key": "我的脸，比我还宽了。",
+    "zh": ["我的脸，比我还宽了。", "我的脸，比我还宽了。"],
+    "ja": ["顔が、体より大きくなった。", "[proud]顔が、体より大きくなった。"],
+    "en": ["My face is wider than I am.", "My face is wider than I am."]
+  },
+  "over": {
+    "key": "还塞得下！……走路有点晃。",
+    "zh": ["还塞得下！……走路有点晃。", "还塞得下！走路有点晃。"],
+    "ja": ["まだ入る！……ちょっとふらつく。", "[excited]まだ入る！[pause]ちょっとふらつく。"],
+    "en": ["Still room! …I’m wobbling a bit.", "Still room! …I’m wobbling a bit."]
+  },
+  "full": {
+    "key": "满了。够吃一个冬天。……可以走了。",
+    "zh": ["满了。够吃一个冬天。……可以走了。", "满了。够吃一个冬天。可以走了。"],
+    "ja": ["いっぱいになった。これで冬を越せる。……もう、出ていける。", "[satisfied]いっぱいになった。これで冬を越せる。[pause]もう、出ていける。"],
+    "en": ["It’s full. Enough for the whole winter. …I can go now.", "It’s full. Enough for the whole winter. …I can go now."]
+  },
+  "ready": {
+    "key": "粮够了。……今晚就走。",
+    "zh": ["粮够了。……今晚就走。", "粮够了。今晚就走。"],
+    "ja": ["食べものはそろった。……今夜、出ていく。", "[determined, soft]食べものはそろった。[pause]今夜、出ていく。"],
+    "en": ["I have enough food. …I’m leaving tonight.", "I have enough food. …I’m leaving tonight."]
+  },
+  "stare": {
+    "key": "她在看我的粮。",
+    "zh": ["她在看我的粮。", "她在看我的粮。"],
+    "ja": ["こっちのたくわえを見てる。", "[wary]こっちのたくわえを見てる。"],
+    "en": ["She’s looking at my food.", "She’s looking at my food."]
+  },
+  "stare2": {
+    "key": "……看了好久。",
+    "zh": ["……看了好久。", "看了好久。"],
+    "ja": ["……ずっと見てる。", "[uneasy]ずっと見てる。"],
+    "en": ["…She’s been looking for a while.", "She’s been looking for a while."]
+  },
+  "stare3": {
+    "key": "……不给。",
+    "zh": ["……不给。", "不给。"],
+    "ja": ["……あげない。", "[sulky]あげない。"],
+    "en": ["…You can’t have it.", "You can’t have it."]
+  },
+  "relief": {
+    "key": "她松了一口气。……她以为我丢了。",
+    "zh": ["她松了一口气。……她以为我丢了。", "她松了一口气。她以为我丢了。"],
+    "tw": ["她鬆了一口氣。……她以為我不見了。", "她松了一口气。她以为我不见了。"],
+    "ja": ["ほっとした顔をしてる。……いなくなったと思ったんだ。", "[soft, tender]ほっとした顔をしてる。[pause]いなくなったと思ったんだ。"],
+    "en": ["She let out a long breath. …She thought she’d lost me.", "She let out a long breath. …She thought she’d lost me."]
+  },
+  "pail": {
+    "key": "滑进来了。……壁好滑，爬不上去。",
+    "zh": ["滑进来了。……壁好滑，爬不上去。", "滑进来了。壁好滑，爬不上去。"],
+    "ja": ["落っこちた。……壁がつるつるで登れない。", "[flustered]落っこちた。[pause]壁がつるつるで登れない。"],
+    "en": ["I slid in. …The sides are too slippery to climb.", "I slid in. …The sides are too slippery to climb."]
+  },
+  "pail2": {
+    "key": "明知道是圈套。可是真的很香。",
+    "zh": ["明知道是圈套。可是真的很香。", "明知道是圈套。可是真的很香。"],
+    "tw": ["明知道是陷阱。可是真的很香。", "明知道是陷阱。可是真的很香。"],
+    "ja": ["わなだって分かってた。でも、すごくいいにおいだったんだ。", "[regretful]わなだって分かってた。でも、すごくいいにおいだったんだ。"],
+    "en": ["I knew it was a trap. But it smelled so good.", "I knew it was a trap. But it smelled so good."]
+  },
+  "open": {
+    "key": "天窗……她今晚没关。是给我留的？",
+    "zh": ["天窗……她今晚没关。是给我留的？", "天窗，她今晚没关。是给我留的？"],
+    "tw": ["天窗……她今晚沒關。是留給我的？", "天窗，她今晚没关。是留给我的？"],
+    "ja": ["天窓が……今夜は開いてる。わざと？", "[curious, soft]天窓が[pause]今夜は開いてる。わざと？"],
+    "en": ["The hatch… She left it open tonight. For me?", "The hatch… She left it open tonight. For me?"]
+  },
+  "snack": {
+    "key": "她睡前在笼子外面放了块饼干。给我的？",
+    "zh": ["她睡前在笼子外面放了块饼干。给我的？", "她睡前在笼子外面放了块饼干。给我的？"],
+    "ja": ["寝る前に、ケージの外にウエハースを置いていった。くれるの？", "[curious, happy]寝る前に、ケージの外にウエハースを置いていった。くれるの？"],
+    "en": ["She left a wafer outside the cage before bed. For me?", "She left a wafer outside the cage before bed. For me?"]
+  },
+  "under": {
+    "key": "床底下。谁也看不见我。",
+    "zh": ["床底下。谁也看不见我。", "床底下。谁也看不见我。"],
+    "ja": ["ベッドの下。だれにも見つからない。", "[relieved, whispering]ベッドの下。だれにも見つからない。"],
+    "en": ["Under the bed. Nobody can see me.", "Under the bed. Nobody can see me."]
+  },
+  "den": {
+    "key": "又黑又暖。光照不进来，还能往里走。",
+    "zh": ["又黑又暖。光照不进来，还能往里走。", "又黑又暖。光照不进来，还能往里走。"],
+    "tw": ["又黑又暖。光照不進來，還能往裡面走。", "又黑又暖。光照不进来，还能往里面走。"],
+    "ja": ["暗くて、あったかい。光も届かないし、奥にも進める。", "[relaxed, whispering]暗くて、あったかい。光も届かないし、奥にも進める。"],
+    "en": ["It’s dark and warm. No light gets in, and I can go deeper.", "It’s dark and warm. No light gets in, and I can go deeper."]
+  },
+  "slip": {
+    "key": "躲在仓鼠拖鞋里。她分不清哪只是真的。",
+    "zh": ["躲在仓鼠拖鞋里。她分不清哪只是真的。", "躲在仓鼠拖鞋里。她分不清哪只是真的。"],
+    "ja": ["ハムスターのスリッパに隠れた。どれが本物か、分からないはず。", "[proud, whispering]ハムスターのスリッパに隠れた。どれが本物か、分からないはず。"],
+    "en": ["I’m hiding in a hamster slipper. She can’t tell which one is real.", "I’m hiding in a hamster slipper. She can’t tell which one is real."]
+  },
+  "sock": {
+    "key": "刚好装得下一个我。",
+    "zh": ["刚好装得下一个我。", "刚好装得下一个我。"],
+    "ja": ["ぴったりサイズ。", "[satisfied, whispering]ぴったりサイズ。"],
+    "en": ["It’s just my size.", "It’s just my size."]
+  },
+  "phone": {
+    "key": "亮了！……好多字在跳。",
+    "zh": ["亮了！……好多字在跳。", "亮了！好多字在跳。"],
+    "ja": ["光った！……字がいっぱい動いてる。", "[surprised, whispering]光った！[pause]字がいっぱい動いてる。"],
+    "en": ["It lit up! …Lots of letters are jumping around.", "It lit up! …Lots of letters are jumping around."]
+  },
+  "case": {
+    "key": "软的。全是她的味道。……好困。",
+    "zh": ["软的。全是她的味道。……好困。", "软的。全是她的味道。好困。"],
+    "ja": ["ふかふか。あの人のにおい。……ねむい。", "[sleepy]ふかふか。あの人のにおい。[pause]ねむい。"],
+    "en": ["Soft. It all smells like her. …So sleepy.", "Soft. It all smells like her. …So sleepy."]
+  },
+  "own": {
+    "key": "有她的味道。……带回去。",
+    "zh": ["有她的味道。……带回去。", "有她的味道。带回去。"],
+    "ja": ["あの人のにおい。……持って帰ろう。", "[soft, pleased]あの人のにおい。[pause]持って帰ろう。"],
+    "en": ["Smells like her. …Taking it home.", "Smells like her. …Taking it home."]
+  },
+  "pen": {
+    "key": "横着。……进门怎么办？",
+    "zh": ["横着。……进门怎么办？", "横着。进门怎么办？"],
+    "ja": ["横向き。……巣の入口、通れるかな？", "[puzzled]横向き。[pause]巣の入口、通れるかな？"],
+    "en": ["Sideways. …How do I get through the door?", "Sideways. …How do I get through the door?"]
+  },
+  "cup": {
+    "key": "……一股泡面味。能顶着走。",
+    "zh": ["……一股泡面味。能顶着走。", "一股泡面味。能顶着走。"],
+    "ja": ["……ラーメンのにおい。このまま歩ける。", "[muffled, puzzled]ラーメンのにおい。このまま歩ける。"],
+    "en": ["…Smells like noodles. I can walk with it on.", "Smells like noodles. I can walk with it on."]
+  },
+  "cup2": {
+    "key": "光走了。……我只是个杯子。",
+    "zh": ["光走了。……我只是个杯子。", "光走了。我只是个杯子。"],
+    "ja": ["光が行った。……ただのカップだよ。", "[deadpan, relieved]光が行った。[pause]ただのカップだよ。"],
+    "en": ["The light’s gone. …Just a cup.", "The light’s gone. …Just a cup."]
+  },
+  "memo": {
+    "key": "……粘住了。甩不掉。",
+    "zh": ["……粘住了。甩不掉。", "粘住了。甩不掉。"],
+    "ja": ["……くっついた。とれない。", "[troubled]くっついた。とれない。"],
+    "en": ["…It’s stuck to me. Won’t shake off.", "It’s stuck to me. Won’t shake off."]
+  },
+  "memo2": {
+    "key": "光停了一下，又走了。……我是一张便利贴。",
+    "zh": ["光停了一下，又走了。……我是一张便利贴。", "光停了一下，又走了。我是一张便利贴。"],
+    "ja": ["光が止まって、また行った。……ふせんのふり、成功。", "[relieved, proud]光が止まって、また行った。[pause]ふせんのふり、成功。"],
+    "en": ["The light stopped, then moved on. …I’m a sticky note.", "The light stopped, then moved on. …I’m a sticky note."]
+  },
+  "fool": {
+    "key": "光从背上扫过去了。她以为是团毛。",
+    "zh": ["光从背上扫过去了。她以为是团毛。", "光从背上扫过去了。她以为是团毛。"],
+    "tw": ["光從背上掃過去了。她以為是一團毛。", "光从背上扫过去了。她以为是一团毛。"],
+    "ja": ["光が背中を通りすぎた。毛玉だと思ったみたい。", "[relieved, whispering]光が背中を通りすぎた。毛玉だと思ったみたい。"],
+    "en": ["The light passed right over me. She thinks I’m a ball of fluff.", "The light passed right over me. She thinks I’m a ball of fluff."]
+  },
+  "eye": {
+    "key": "箱子上有只黑眼睛。……它跟着我转。",
+    "zh": ["箱子上有只黑眼睛。……它跟着我转。", "箱子上有只黑眼睛。它跟着我转。"],
+    "ja": ["箱の上に黒い目玉。……ずっとこっちを向いてる。", "[uneasy, whispering]箱の上に黒い目玉。[pause]ずっとこっちを向いてる。"],
+    "en": ["There’s a black eye on top of the box. …It keeps turning to face me.", "There’s a black eye on top of the box. …It keeps turning to face me."]
+  },
+  "row1": {
+    "key": "我给她的那颗。……她没吃。",
+    "zh": ["我给她的那颗。……她没吃。", "我给她的那颗。她没吃。"],
+    "ja": ["あげたやつだ。……食べてない。", "[soft, puzzled]あげたやつだ。[pause]食べてない。"],
+    "en": ["That’s the one I gave her. …She didn’t eat it.", "That’s the one I gave her. …She didn’t eat it."]
+  },
+  "row3": {
+    "key": "都摆在这儿。……她一颗也没吃。",
+    "zh": ["都摆在这儿。……她一颗也没吃。", "都摆在这儿。她一颗也没吃。"],
+    "ja": ["全部ここに並べてある。……ひとつも食べてない。", "[tender, soft]全部ここに並べてある。[pause]ひとつも食べてない。"],
+    "en": ["They’re all lined up here. …She hasn’t eaten a single one.", "They’re all lined up here. …She hasn’t eaten a single one."]
+  },
+  "gone": {
+    "key": "她出去了。……现在怎么吵都行！",
+    "zh": ["她出去了。……现在怎么吵都行！", "她出去了。现在怎么吵都行！"],
+    "ja": ["出ていった。……今なら、いくら騒いでも平気！", "[excited]出ていった。[pause]今なら、いくら騒いでも平気！"],
+    "en": ["She’s out. Make all the noise you want!", "She’s out. Make all the noise you want!"]
+  },
+  "nuts": {
+    "key": "哗啦——！……好多。",
+    "zh": ["哗啦——！……好多。", "哗啦！好多。"],
+    "ja": ["ザザーッ！ ……いっぱい。", "[amazed]いっぱい。"],
+    "en": ["Whoosh! …So many.", "Whoosh! …So many."]
+  },
+  "jam": {
+    "key": "脸卡住了！……使劲！",
+    "zh": ["脸卡住了！……使劲！", "脸卡住了！使劲！"],
+    "ja": ["顔がつかえた！……ふんばれ！", "[struggling]顔がつかえた！[pause]ふんばれ！"],
+    "en": ["My face is stuck! …Push!", "My face is stuck! …Push!"]
+  },
+  "boing": {
+    "key": "……弹起来了。再高点！",
+    "zh": ["……弹起来了。再高点！", "弹起来了。再高点！"],
+    "tw": ["……彈起來了。再高一點！", "弹起来了。再高一点！"],
+    "ja": ["……はねた。もっと高く！", "[excited]はねた。もっと高く！"],
+    "en": ["…It’s bouncy. Higher!", "It’s bouncy. Higher!"]
+  },
+  "flyhome": {
+    "key": "直接到家。……以后都这么走。",
+    "zh": ["直接到家。……以后都这么走。", "直接到家。以后都这么走。"],
+    "ja": ["おうちに直行。……これからは毎回これで。", "[satisfied]おうちに直行。[pause]これからは毎回これで。"],
+    "en": ["Straight home. …This is how I travel now.", "Straight home. …This is how I travel now."]
+  },
+  "car": {
+    "key": "跑得比我还快。",
+    "zh": ["跑得比我还快。", "跑得比我还快。"],
+    "ja": ["こっちより速いじゃん。", "[amazed]こっちより速いじゃん。"],
+    "en": ["It’s faster than me.", "It’s faster than me."]
+  },
+  "ride": {
+    "key": "坐车回家。……脚都没沾地。",
+    "zh": ["坐车回家。……脚都没沾地。", "坐车回家。脚都没沾地。"],
+    "ja": ["車で帰ってきた。……一歩も歩いてない。", "[proud]車で帰ってきた。[pause]一歩も歩いてない。"],
+    "en": ["I rode home. …My feet never touched the floor.", "I rode home. …My feet never touched the floor."]
+  },
+  "alarm": {
+    "key": "嘀。……明天她起不来了。",
+    "zh": ["嘀。……明天她起不来了。", "嘀。明天她起不来了。"],
+    "tw": ["嗶。……明天她起不來了。", "哔。明天她起不来了。"],
+    "ja": ["ピッ。……あしたは寝坊だね。", "[mischievous]ぴっ。[pause]あしたは寝坊だね。"],
+    "en": ["Beep. …She’s sleeping in tomorrow.", "Beep. …She’s sleeping in tomorrow."]
+  },
+  "still": {
+    "key": "她还醒着。……今晚好安静。",
+    "zh": ["她还醒着。……今晚好安静。", "她还醒着。今晚好安静。"],
+    "ja": ["まだ起きてる。……今夜はやけに静かだ。", "[quiet, soft]まだ起きてる。[pause]今夜はやけに静かだ。"],
+    "en": ["She’s still awake. …It’s so quiet tonight.", "She’s still awake. …It’s so quiet tonight."]
+  },
+  "run": {
+    "key": "我一跑，她就困了。",
+    "zh": ["我一跑，她就困了。", "我一跑，她就困了。"],
+    "ja": ["こっちが走ると、あの人は眠くなる。", "[soft, pleased]こっちが走ると、あの人は眠くなる。"],
+    "en": ["When I run, she gets sleepy.", "When I run, she gets sleepy."]
+  },
+  "deep": {
+    "key": "她睡着了。……今晚睡得好沉。",
+    "zh": ["她睡着了。……今晚睡得好沉。", "她睡着了。今晚睡得好沉。"],
+    "ja": ["寝た。……今夜はぐっすりだ。", "[tender, whispering]寝た。[pause]今夜はぐっすりだ。"],
+    "en": ["She’s asleep. …Really fast asleep tonight.", "She’s asleep. …Really fast asleep tonight."]
+  },
+  "door": {
+    "key": "天窗开着。……门也开着。",
+    "zh": ["天窗开着。……门也开着。", "天窗开着。门也开着。"],
+    "ja": ["天窓が開いてる。……ドアも開いてる。", "[quiet, soft]天窓が開いてる。[pause]ドアも開いてる。"],
+    "en": ["The hatch is open… So is the door.", "The hatch is open… So is the door."]
+  },
+  "crate1": {
+    "key": "小笼子。……里面铺的是我的木屑。",
+    "zh": ["小笼子。……里面铺的是我的木屑。", "小笼子。里面铺的是我的木屑。"],
+    "ja": ["小さなケージ。……敷いてあるの、うちの木くずだ。", "[curious, soft]小さなケージ。[pause]敷いてあるの、うちの木くずだ。"],
+    "en": ["A little carrier. …That’s my bedding in there.", "A little carrier. …That’s my bedding in there."]
+  },
+  "bag": {
+    "key": "旁边是我的粮袋。……新的，满满一袋。",
+    "zh": ["旁边是我的粮袋。……新的，满满一袋。", "旁边是我的粮袋。新的，满满一袋。"],
+    "ja": ["隣に、ごはんの袋。……新しくて、いっぱい入ってる。", "[surprised, soft]隣に、ごはんの袋。[pause]新しくて、いっぱい入ってる。"],
+    "en": ["My food bag’s beside it. …A new one. It’s full.", "My food bag’s beside it. …A new one. It’s full."]
+  },
+  "awake": {
+    "key": "……她醒了。",
+    "zh": ["……她醒了。", "她醒了。"],
+    "ja": ["……起きたみたい。", "[nervous, whispering]起きたみたい。"],
+    "en": ["…She’s awake.", "She’s awake."]
+  },
+  "palm": {
+    "key": "她没有抓我。只是把手摊在地上。",
+    "zh": ["她没有抓我。只是把手摊在地上。", "她没有抓我。只是把手摊在地上。"],
+    "ja": ["つかまえてこない。手を床に広げて、待ってる。", "[soft, surprised]つかまえてこない。手を床に広げて、待ってる。"],
+    "en": ["She didn’t grab me. She just laid her hands on the floor.", "She didn’t grab me. She just laid her hands on the floor."]
+  },
+  "big": {
+    "key": "外面好大。……她的手也好大。",
+    "zh": ["外面好大。……她的手也好大。", "外面好大。她的手也好大。"],
+    "ja": ["外、広いな。……あの人の手も、大きいな。", "[quiet, soft]外、広いな。[pause]あの人の手も、大きいな。"],
+    "en": ["It’s so big out there… Her hands are big, too.", "It’s so big out there… Her hands are big, too."]
+  },
+  "shake": {
+    "key": "她的手在抖。",
+    "zh": ["她的手在抖。", "她的手在抖。"],
+    "ja": ["手が、ふるえてる。", "[tender, whispering]手が、ふるえてる。"],
+    "en": ["Her hands are shaking.", "Her hands are shaking."]
+  },
+  "warm": {
+    "key": "还是这么暖。",
+    "zh": ["还是这么暖。", "还是这么暖。"],
+    "ja": ["やっぱり、あったかい。", "[tender, relieved]やっぱり、あったかい。"],
+    "en": ["Still so warm.", "Still so warm."]
+  },
+  "nuzzle": {
+    "key": "她又把脸埋进来了。",
+    "zh": ["她又把脸埋进来了。", "她又把脸埋进来了。"],
+    "ja": ["また、顔をうずめてきた。", "[shy, happy]また、顔をうずめてきた。"],
+    "en": ["She buried her face in my fur again.", "She buried her face in my fur again."]
+  },
+  "leave": {
+    "key": "门开着。粮也够了。……走吗？",
+    "zh": ["门开着。粮也够了。……走吗？", "门开着。粮也够了。走吗？"],
+    "ja": ["ドアが開いてる。食べものも足りる。……行く？", "[quiet, hesitant]ドアが開いてる。食べものも足りる。[pause]行く？"],
+    "en": ["The door’s open. I have enough food. …Do I go?", "The door’s open. I have enough food. …Do I go?"]
+  },
+  "asleep": {
+    "key": "……她还在睡。",
+    "zh": ["……她还在睡。", "她还在睡。"],
+    "ja": ["……まだ寝てる。", "[whispering]まだ寝てる。"],
+    "en": ["…She’s still asleep.", "She’s still asleep."]
+  },
+  "reach": {
+    "key": "她没有追过来。……手还伸着。",
+    "zh": ["她没有追过来。……手还伸着。", "她没有追过来。手还伸着。"],
+    "ja": ["追いかけてこない。……手は、のばしたまま。", "[sad, soft]追いかけてこない。[pause]手は、のばしたまま。"],
+    "en": ["She isn’t coming after me. …Her hands are still out.", "She isn’t coming after me. …Her hands are still out."]
+  },
+  "butt2": {
+    "key": "屁股还在屋里。……现在回头，还来得及。",
+    "zh": ["屁股还在屋里。……现在回头，还来得及。", "屁股还在屋里。现在回头，还来得及。"],
+    "ja": ["おしりはまだ部屋の中。……いまなら、まだ戻れる。", "[hesitant]おしりはまだ部屋の中。[pause]いまなら、まだ戻れる。"],
+    "en": ["My butt’s still inside. …I can still turn back.", "My butt’s still inside. …I can still turn back."]
+  },
+  "wait": {
+    "key": "是家里的味道。……就在这儿等她。",
+    "zh": ["是家里的味道。……就在这儿等她。", "是家里的味道。就在这儿等她。"],
+    "tw": ["是家裡的味道。……就在這裡等她。", "是家里的味道。就在这里等她。"],
+    "ja": ["おうちのにおいがする。……ここで待ってよう。", "[relaxed, tender]おうちのにおいがする。[pause]ここで待ってよう。"],
+    "en": ["It smells like home. …I’ll wait for her here.", "It smells like home. …I’ll wait for her here."]
+  },
+  "stay": {
+    "key": "外面有风。……还是这儿暖和。",
+    "zh": ["外面有风。……还是这儿暖和。", "外面有风。还是这儿暖和。"],
+    "tw": ["外面有風。……還是這裡暖和。", "外面有风。还是这里暖和。"],
+    "ja": ["外は風がある。……ここのほうが、あったかい。", "[relaxed, sleepy]外は風がある。[pause]ここのほうが、あったかい。"],
+    "en": ["It’s windy out there. …It’s warmer here.", "It’s windy out there. …It’s warmer here."]
+  },
+  "nap": {
+    "key": "就睡一小会儿……",
+    "zh": ["就睡一小会儿……", "就睡一小会儿。"],
+    "tw": ["就睡一下下……", "就睡一下下。"],
+    "ja": ["ちょっとだけ、寝る……", "[very sleepy]ちょっとだけ、寝る。"],
+    "en": ["Just a short nap…", "Just a short nap…"]
+  },
+  "dawn": {
+    "key": "天亮了。……我还在这儿。",
+    "zh": ["天亮了。……我还在这儿。", "天亮了。我还在这儿。"],
+    "tw": ["天亮了。……我還在這裡。", "天亮了。我还在这里。"],
+    "ja": ["朝になった。……まだ、ここにいる。", "[soft, tender]朝になった。[pause]まだ、ここにいる。"],
+    "en": ["It’s morning. …I’m still here.", "It’s morning. …I’m still here."]
+  },
+  "think": {
+    "key": "……再想想。",
+    "zh": ["……再想想。", "再想想。"],
+    "ja": ["……やっぱり、まだ。", "[hesitant]やっぱり、まだ。"],
+    "en": ["…Let me think.", "Let me think."]
+  },
+  "gap": {
+    "key": "门缝。外面好冷。……粮还没攒够。",
+    "zh": ["门缝。外面好冷。……粮还没攒够。", "门缝。外面好冷。粮还没攒够。"],
+    "tw": ["門縫。外面好冷。……糧還沒存夠。", "门缝。外面好冷。粮还没存够。"],
+    "ja": ["ドアのすき間。外は寒い。……食べものがまだ足りない。", "[cold, small voice]ドアのすき間。外は寒い。[pause]食べものがまだ足りない。"],
+    "en": ["A gap under the door. It’s cold out there. …I don’t have enough food yet.", "A gap under the door. It’s cold out there. …I don’t have enough food yet."]
+  },
+  "rustle": {
+    "key": "塑料袋哗啦哗啦的……她拎着什么过来了。",
+    "zh": ["塑料袋哗啦哗啦的……她拎着什么过来了。", "塑料袋哗啦哗啦的，她拎着什么过来了。"],
+    "tw": ["塑膠袋沙沙作響……她提著什麼過來了。", "塑胶袋沙沙作响，她提着什么过来了。"],
+    "ja": ["袋がガサガサいってる……何か持ってきた。", "[curious]袋がガサガサいってる[pause]何か持ってきた。"],
+    "en": ["A plastic bag is rustling… She’s bringing something.", "A plastic bag is rustling… She’s bringing something."]
+  },
+  "house": {
+    "key": "她把我的房子端走了。",
+    "zh": ["她把我的房子端走了。", "她把我的房子端走了。"],
+    "ja": ["おうちを持っていかれた。", "[stunned, sad]おうちを持っていかれた。"],
+    "en": ["She took my house away.", "She took my house away."]
+  },
+  "early": {
+    "key": "她在那儿。……今天起得真早。",
+    "zh": ["她在那儿。……今天起得真早。", "她在那儿。今天起得真早。"],
+    "ja": ["あ、いる。……今日は早起きだ。", "[surprised, soft]あ、いる。[pause]今日は早起きだ。"],
+    "en": ["She’s right there. …Up early today.", "She’s right there. …Up early today."]
+  },
+  "good": {
+    "key": "新的一天。继续装乖。",
+    "zh": ["新的一天。继续装乖。", "新的一天。继续装乖。"],
+    "ja": ["新しい一日。今日もいい子のふり。", "[cheerful, soft]新しい一日。今日もいい子のふり。"],
+    "en": ["A new day. Keep acting innocent.", "A new day. Keep acting innocent."]
+  },
+  "numb": {
+    "key": "脸还麻着。……早知道，就吐一颗了。",
+    "zh": ["脸还麻着。……早知道，就吐一颗了。", "脸还麻着。早知道，就吐一颗了。"],
+    "ja": ["まだ顔がしびれてる。……1個くらい、出せばよかった。", "[regretful]まだ顔がしびれてる。[pause]1個くらい、出せばよかった。"],
+    "en": ["My face is still numb. …I should have spat one out.", "My face is still numb. …I should have spat one out."]
+  },
+  "wrist": {
+    "key": "她摸了摸手腕。……空的。",
+    "zh": ["她摸了摸手腕。……空的。", "她摸了摸手腕。空的。"],
+    "ja": ["手首をさわってる。……何もない。", "[curious, soft]手首をさわってる。[pause]何もない。"],
+    "en": ["She felt her wrist. …Nothing there.", "She felt her wrist. …Nothing there."]
+  },
+  "sketch": {
+    "key": "她在画什么？……老是抬头看我。",
+    "zh": ["她在画什么？……老是抬头看我。", "她在画什么？老是抬头看我。"],
+    "ja": ["何を描いてるんだろう。……ちらちらこっちを見てくる。", "[curious]何を描いてるんだろう。[pause]ちらちらこっちを見てくる。", 1.05],
+    "en": ["What’s she drawing? …She keeps looking up at me.", "What’s she drawing? …She keeps looking up at me."]
+  },
+  "oops": {
+    "key": "画错了。……她在地上摸什么？",
+    "zh": ["画错了。……她在地上摸什么？", "画错了。她在地上摸什么？"],
+    "ja": ["描きまちがえた。……床で何か探してる？", "[puzzled]描きまちがえた。[pause]床で何か探してる？", 1.18],
+    "en": ["She messed up a line. …What’s she feeling around for?", "She messed up a line. …What’s she feeling around for?"]
+  },
+  "keepon": {
+    "key": "擦不掉，她干脆接着画。",
+    "zh": ["擦不掉，她干脆接着画。", "擦不掉，她干脆接着画。"],
+    "tw": ["擦不掉，她乾脆繼續畫。", "擦不掉，她干脆继续画。"],
+    "ja": ["消せないから、そのまま描きつづけてる。", "[deadpan]消せないから、そのまま描きつづけてる。", 1.1],
+    "en": ["She can’t erase it, so she just keeps going.", "She can’t erase it, so she just keeps going."]
+  },
+  "penlost": {
+    "key": "她在地上摸来摸去。笔不见了。",
+    "zh": ["她在地上摸来摸去。笔不见了。", "她在地上摸来摸去。笔不见了。"],
+    "ja": ["床をあちこちさわってる。ペンがないらしい。", "[curious]床をあちこちさわってる。ペンがないらしい。", 1.08],
+    "en": ["She’s patting all over the floor. Her pen is gone.", "She’s patting all over the floor. Her pen is gone."]
+  },
+  "brow": {
+    "key": "……那支是画眉毛的。",
+    "zh": ["……那支是画眉毛的。", "那支是画眉毛的。"],
+    "ja": ["……それ、まゆげを描くやつ。", "[deadpan]それ、まゆげを描くやつ。"],
+    "en": ["…That one’s for eyebrows.", "That one’s for eyebrows."]
+  },
+  "ask": {
+    "key": "她画了一支笔，还有个问号。……来问我？",
+    "zh": ["她画了一支笔，还有个问号。……来问我？", "她画了一支笔，还有个问号。来问我？"],
+    "ja": ["ペンの絵と、はてなマーク。……まさか、聞かれてる？", "[puzzled]ペンの絵と、はてなマーク。[pause]まさか、聞かれてる？", 1.1],
+    "en": ["She drew a pen and a question mark. …She’s asking me?", "She drew a pen and a question mark. …She’s asking me?"]
+  },
+  "never": {
+    "key": "……没见过。",
+    "zh": ["……没见过。", "没见过。"],
+    "tw": ["……沒看過。", "没看过。"],
+    "ja": ["……見てない。", "[innocent]見てない。"],
+    "en": ["…Never seen it.", "Never seen it."]
+  },
+  "glance": {
+    "key": "她看过来了。",
+    "zh": ["她看过来了。", "她看过来了。"],
+    "ja": ["こっちを見た。", "[nervous]こっちを見た。"],
+    "en": ["She’s looking at me.", "She’s looking at me."]
+  },
+  "notme": {
+    "key": "……不是我。",
+    "zh": ["……不是我。", "不是我。"],
+    "ja": ["……知らないよ。", "[innocent, small voice]知らないよ。"],
+    "en": ["…Wasn’t me.", "Wasn’t me."]
+  },
+  "laugh": {
+    "key": "……她在笑。",
+    "zh": ["……她在笑。", "她在笑。"],
+    "ja": ["……笑ってる。", "[puzzled, soft]笑ってる。"],
+    "en": ["…She’s laughing.", "She’s laughing."]
+  },
+  "nutbag": {
+    "key": "她举着咬破的坚果袋，又看看我。",
+    "zh": ["她举着咬破的坚果袋，又看看我。", "她举着咬破的坚果袋，又看看我。"],
+    "tw": ["她拿著咬破的堅果袋，又看看我。", "她拿着咬破的坚果袋，又看看我。"],
+    "ja": ["かじられたナッツの袋を持って、こっちを見てる。", "[nervous]かじられたナッツの袋を持って、こっちを見てる。"],
+    "en": ["She’s holding up the chewed nut bag. Now she’s looking at me.", "She’s holding up the chewed nut bag. Now she’s looking at me."]
+  },
+  "hand": {
+    "key": "她把手心摊开了。要带我出去？",
+    "zh": ["她把手心摊开了。要带我出去？", "她把手心摊开了。要带我出去？"],
+    "ja": ["手のひらを広げてる。外に連れていってくれるの？", "[curious, hopeful]手のひらを広げてる。外に連れていってくれるの？"],
+    "en": ["She opened her hand. Is she taking me out?", "She opened her hand. Is she taking me out?"]
+  },
+  "walk": {
+    "key": "她让我自己走走。看好路，晚上再来。",
+    "zh": ["她让我自己走走。看好路，晚上再来。", "她让我自己走走。看好路，晚上再来。"],
+    "tw": ["她讓我自己走走。記好路，晚上再來。", "她让我自己走走。记好路，晚上再来。"],
+    "ja": ["好きに歩いていいみたい。道を覚えて、夜にまた来よう。", "[happy, soft]好きに歩いていいみたい。道を覚えて、夜にまた来よう。"],
+    "en": ["She’s letting me explore. I’ll learn the way and come back tonight.", "She’s letting me explore. I’ll learn the way and come back tonight."]
+  },
+  "yawn": {
+    "key": "她打了个哈欠。快该回去了。",
+    "zh": ["她打了个哈欠。快该回去了。", "她打了个哈欠。快该回去了。"],
+    "tw": ["她打了個哈欠。差不多該回去了。", "她打了个哈欠。差不多该回去了。"],
+    "ja": ["あくびをした。そろそろ帰る時間かも。", "[soft]あくびをした。そろそろ帰る時間かも。"],
+    "en": ["She yawned. It’s almost time to go back.", "She yawned. It’s almost time to go back."]
+  },
+  "creak": {
+    "key": "床响了一下。",
+    "zh": ["床响了一下。", "床响了一下。"],
+    "ja": ["ベッドがきしんだ。", "[whispering, nervous]ベッドがきしんだ。"],
+    "en": ["The bed creaked.", "The bed creaked."]
+  },
+  "wind": {
+    "key": "有风。从门那边吹来的。",
+    "zh": ["有风。从门那边吹来的。", "有风。从门那边吹来的。"],
+    "ja": ["風だ。ドアのほうから吹いてくる。", "[curious, whispering]風だ。ドアのほうから吹いてくる。"],
+    "en": ["A breeze. It’s coming from the door.", "A breeze. It’s coming from the door."]
+  },
+  "morning": {
+    "key": "天亮了。",
+    "zh": ["天亮了。", "天亮了。"],
+    "ja": ["朝だ。", "[soft]朝だ。"],
+    "en": ["It’s morning.", "It’s morning."]
+  },
+  "out": {
+    "key": "出来了！那条毛巾一直垂下去，勾得住。回来也走这儿。",
+    "zh": ["出来了！那条毛巾一直垂下去，勾得住。回来也走这儿。", "出来了！那条毛巾一直垂下去，勾得住。回来也走这儿。"],
+    "tw": ["出來了！那條毛巾一直垂到下面，勾得住。回來也走這裡。", "出来了！那条毛巾一直垂到下面，勾得住。回来也走这里。"],
+    "ja": ["出られた！ あのタオルは下まで垂れてて、爪も引っかかる。帰りもここを通ろう。", "[excited]出られた！あのタオルは下まで垂れてて、爪も引っかかる。帰りもここを通ろう。"],
+    "en": ["I’m out! That towel hangs all the way down, and I can grip it. I’ll come back this way, too.", "I’m out! That towel hangs all the way down, and I can grip it. I’ll come back this way, too."]
+  },
+  "heard": {
+    "key": "出来了！……她听见了。",
+    "zh": ["出来了！……她听见了。", "出来了！她听见了。"],
+    "ja": ["出られた！ ……でも、聞かれた。", "[nervous]出られた！[pause]でも、聞かれた。"],
+    "en": ["I’m out! …And she heard me.", "I’m out! …And she heard me."]
+  },
+  "breath": {
+    "key": "她把脸埋进来，吸了好大一口气。",
+    "zh": ["她把脸埋进来，吸了好大一口气。", "她把脸埋进来，吸了好大一口气。"],
+    "ja": ["顔をうずめて、思いきり吸いこんでる。", "[shy, surprised]顔をうずめて、思いきり吸いこんでる。"],
+    "en": ["She buried her face in my fur and took a deep, deep breath.", "She buried her face in my fur and took a deep, deep breath."]
+  },
+  "huff": {
+    "key": "她把脸埋进来了……！",
+    "zh": ["她把脸埋进来了……！", "她把脸埋进来了！"],
+    "ja": ["顔をうずめてきた……！", "[surprised, shy]顔をうずめてきた！"],
+    "en": ["She buried her face in my fur…!", "She buried her face in my fur…!"]
+  },
+  "huff2": {
+    "key": "又来了。……我也闻闻她。嗯，泡面味。",
+    "zh": ["又来了。……我也闻闻她。嗯，泡面味。", "又来了。我也闻闻她。嗯，泡面味。"],
+    "ja": ["まただ。……こっちもかいでみよう。うん、カップ麺のにおい。", "[curious, pleased]まただ。[pause]こっちもかいでみよう。うん、カップ麺のにおい。"],
+    "en": ["Again. …Fine, I’ll sniff her back. Yep. Instant noodles.", "Again. …Fine, I’ll sniff her back. Yep. Instant noodles."]
+  },
+  "fooled": {
+    "key": "她没想到，我已经回家了。",
+    "zh": ["她没想到，我已经回家了。", "她没想到，我已经回家了。"],
+    "ja": ["まさか、もう帰ってるとは思ってない。", "[proud]まさか、もう帰ってるとは思ってない。"],
+    "en": ["She has no idea I’m already home.", "She has no idea I’m already home."]
+  },
+  "safe": {
+    "key": "……没找到。她回去睡了。",
+    "zh": ["……没找到。她回去睡了。", "没找到。她回去睡了。"],
+    "ja": ["……見つからなかった。寝に戻ってった。", "[relieved, whispering]見つからなかった。寝に戻ってった。"],
+    "en": ["…She didn’t find me. She’s gone back to bed.", "She didn’t find me. She’s gone back to bed."]
+  },
+  "office": {
+    "key": "她从办公室回来了。……盯着我看。",
+    "zh": ["她从办公室回来了。……盯着我看。", "她从办公室回来了。盯着我看。"],
+    "ja": ["職員室から帰ってきた。……こっちをじっと見てる。", "[nervous]職員室から帰ってきた。[pause]こっちをじっと見てる。"],
+    "en": ["She’s back from the teacher’s office. …She’s staring at me.", "She’s back from the teacher’s office. …She’s staring at me."]
+  },
+  "letters": {
+    "key": "踩到什么了？……字自己跑出去了。",
+    "zh": ["踩到什么了？……字自己跑出去了。", "踩到什么了？字自己跑出去了。"],
+    "ja": ["なんか踏んだ？ ……字が勝手に飛んでった。", "[puzzled]なんか踏んだ？[pause]字が勝手に飛んでった。"],
+    "en": ["Did I step on something? …The letters flew off by themselves.", "Did I step on something? …The letters flew off by themselves."]
+  },
+  "first": {
+    "key": "她睡了。出去找吃的，天亮前回窝。得先垫高，够到天窗。",
+    "zh": ["她睡了。出去找吃的，天亮前回窝。得先垫高，够到天窗。", "她睡了。出去找吃的，天亮前回窝。得先垫高，够到天窗。"],
+    "tw": ["她睡了。出去找吃的，天亮前回窩。得先墊高，才搆得到天窗。", "她睡了。出去找吃的，天亮前回窝。得先垫高，才够得到天窗。"],
+    "ja": ["寝たみたい。夜明け前に、食べものを巣へ持ち帰ろう。まずは足場を積んで、天窓へ。", "[determined, whispering]寝たみたい。夜明け前に、食べものを巣へ持ち帰ろう。まずは足場を積んで、天窓へ。"],
+    "en": ["She’s asleep. Bring food home before dawn. First, stack something to reach the hatch.", "She’s asleep. Bring food home before dawn. First, stack something to reach the hatch."]
+  },
+  "flick": {
+    "key": "她拨了一下跑轮。……又看看我。",
+    "zh": ["她拨了一下跑轮。……又看看我。", "她拨了一下跑轮。又看看我。"],
+    "tw": ["她撥了一下滾輪。……又看看我。", "她拨了一下滚轮。又看看我。"],
+    "ja": ["指で回し車をちょんと回した。……で、こっちを見てる。", "[puzzled, soft]指で回し車をちょんと回した。[pause]で、こっちを見てる。"],
+    "en": ["She gave the wheel a flick. …Now she’s looking at me.", "She gave the wheel a flick. …Now she’s looking at me."]
+  },
+  "listen": {
+    "key": "……她想听我跑？",
+    "zh": ["……她想听我跑？", "她想听我跑？"],
+    "ja": ["……走る音が聞きたいの？", "[curious, soft]走る音が聞きたいの？"],
+    "en": ["…Does she want to hear me run?", "Does she want to hear me run?"]
+  },
+  "stopped": {
+    "key": "一停，她又睁眼了。",
+    "zh": ["一停，她又睁眼了。", "一停，她又睁眼了。"],
+    "ja": ["止まると、また目が開いた。", "[surprised, soft]止まると、また目が開いた。"],
+    "en": ["I stopped, and her eyes opened again.", "I stopped, and her eyes opened again."]
+  },
+  "alone": {
+    "key": "她自己回去睡了。",
+    "zh": ["她自己回去睡了。", "她自己回去睡了。"],
+    "ja": ["自分で寝に戻っていった。", "[soft]自分で寝に戻っていった。"],
+    "en": ["She went back to bed on her own.", "She went back to bed on her own."]
+  },
+  "circle": {
+    "key": "墙上那张纸。她用红笔圈了一个日子。",
+    "zh": ["墙上那张纸。她用红笔圈了一个日子。", "墙上那张纸。她用红笔圈了一个日子。"],
+    "ja": ["壁の紙。赤ペンで、ひとつの日に丸がついてる。", "[curious]壁の紙。赤ペンで、ひとつの日に丸がついてる。"],
+    "en": ["The paper on the wall. She circled a day in red.", "The paper on the wall. She circled a day in red."]
+  },
+  "circle2": {
+    "key": "她把红圈往后挪了一天。……还来得及。",
+    "zh": ["她把红圈往后挪了一天。……还来得及。", "她把红圈往后挪了一天。还来得及。"],
+    "ja": ["赤い丸が、一日うしろにずれた。……まだ間に合う。", "[relieved, soft]赤い丸が、一日うしろにずれた。[pause]まだ間に合う。"],
+    "en": ["She moved the red circle back a day. …There’s still time.", "She moved the red circle back a day. …There’s still time."]
+  },
+  "feed2": {
+    "key": "那以后，谁来喂我？",
+    "zh": ["那以后，谁来喂我？", "那以后，谁来喂我？"],
+    "ja": ["じゃあ、誰がごはんをくれるの？", "[worried]じゃあ、誰がごはんをくれるの？"],
+    "en": ["Then who’s going to feed me?", "Then who’s going to feed me?"]
+  },
+  "enough": {
+    "key": "够吃一个冬天了。……得等门打开。",
+    "zh": ["够吃一个冬天了。……得等门打开。", "够吃一个冬天了。得等门打开。"],
+    "ja": ["ひと冬ぶん、そろった。……ドアが開くのを待とう。", "[satisfied, soft]ひと冬ぶん、そろった。[pause]ドアが開くのを待とう。"],
+    "en": ["That’s enough for winter. …Now I wait for the door to open.", "That’s enough for winter. …Now I wait for the door to open."]
+  },
+  "sleepy": {
+    "key": "困了。回木屋里睡一觉，等天黑。",
+    "zh": ["困了。回木屋里睡一觉，等天黑。", "困了。回木屋里睡一觉，等天黑。"],
+    "ja": ["眠くなってきた。木のおうちで、夜までひと眠りしよう。", "[sleepy]眠くなってきた。木のおうちで、夜までひと眠りしよう。"],
+    "en": ["I’m sleepy. I’ll nap in my wooden house until dark.", "I’m sleepy. I’ll nap in my wooden house until dark."]
+  },
+  "takeback": {
+    "key": "昨晚被收走的，还在她床头。……去拿回来。",
+    "zh": ["昨晚被收走的，还在她床头。……去拿回来。", "昨晚被收走的，还在她床头。去拿回来。"],
+    "ja": ["取られたごはん、まだベッドの横にある。……取り返そう。", "[determined]取られたごはん、まだベッドの横にある。[pause]取り返そう。"],
+    "en": ["The food she took is still by her bed. …I’m getting it back.", "The food she took is still by her bed. …I’m getting it back."]
+  },
+  "steps": {
+    "key": "笼子前面多了一段台阶。有花生味，好浓。",
+    "zh": ["笼子前面多了一段台阶。有花生味，好浓。", "笼子前面多了一段台阶。有花生味，好浓。"],
+    "ja": ["ケージの前に階段ができてる。ピーナッツのにおいがすごい。", "[curious]ケージの前に階段ができてる。ピーナッツのにおいがすごい。"],
+    "en": ["There are new steps in front of the cage. And a strong smell of peanuts.", "There are new steps in front of the cage. And a strong smell of peanuts."]
+  },
+  "bigbag": {
+    "key": "地上那个大袋子……全是坚果的味道！",
+    "zh": ["地上那个大袋子……全是坚果的味道！", "地上那个大袋子，全是坚果的味道！"],
+    "ja": ["床の大きな袋……ナッツのにおいでいっぱい！", "[excited]床の大きな袋[pause]ナッツのにおいでいっぱい！"],
+    "en": ["That big bag on the floor… It smells like nuts!", "That big bag on the floor… It smells like nuts!"]
+  },
+  "nobook": {
+    "key": "她把天窗上那本书拿走了。",
+    "zh": ["她把天窗上那本书拿走了。", "她把天窗上那本书拿走了。"],
+    "ja": ["天窓の本をどけてくれた。", "[happy, surprised]天窓の本をどけてくれた。"],
+    "en": ["She took the book off the hatch.", "She took the book off the hatch."]
+  },
+  "book": {
+    "key": "她在天窗上压了本书。沉多了。",
+    "zh": ["她在天窗上压了本书。沉多了。", "她在天窗上压了本书。沉多了。"],
+    "tw": ["她在天窗上壓了本書。重多了。", "她在天窗上压了本书。重多了。"],
+    "ja": ["天窓に本がのってる。ずっと重い。", "[troubled]天窓に本がのってる。ずっと重い。"],
+    "en": ["She put a book on the hatch. It’s much heavier.", "She put a book on the hatch. It’s much heavier."]
+  },
+  "truck": {
+    "key": "她往小车里看了一眼，笑了。……没拿走。",
+    "zh": ["她往小车里看了一眼，笑了。……没拿走。", "她往小车里看了一眼，笑了。没拿走。"],
+    "ja": ["あの人が車をのぞいて、笑った。……持っていかなかった。", "[surprised, tender]あの人が車をのぞいて、笑った。[pause]持っていかなかった。"],
+    "en": ["She peeked into the truck and smiled. …She left it all there.", "She peeked into the truck and smiled. …She left it all there."]
+  },
+  "overslept": {
+    "key": "闹钟没响，她睡过头了。……不是我。",
+    "zh": ["闹钟没响，她睡过头了。……不是我。", "闹钟没响，她睡过头了。不是我。"],
+    "ja": ["目覚ましが鳴らなくて、寝坊したらしい。……知らないよ。", "[innocent]目覚ましが鳴らなくて、寝坊したらしい。[pause]知らないよ。"],
+    "en": ["Her alarm didn’t go off, so she overslept. …Wasn’t me.", "Her alarm didn’t go off, so she overslept. …Wasn’t me."]
+  },
+  "seek": {
+    "key": "她趴在地上。……在找什么？",
+    "zh": ["她趴在地上。……在找什么？", "她趴在地上。在找什么？"],
+    "ja": ["床にはいつくばってる。……何か探してる？", "[curious]床にはいつくばってる。[pause]何か探してる？"],
+    "en": ["She’s down on the floor. …Looking for something?", "She’s down on the floor. …Looking for something?"]
+  },
+  "bighand": {
+    "key": "那只大手又来了。",
+    "zh": ["那只大手又来了。", "那只大手又来了。"],
+    "ja": ["また、あの大きな手が来た。", "[nervous]また、あの大きな手が来た。"],
+    "en": ["Here comes that big hand again.", "Here comes that big hand again."]
+  },
+  "flush": {
+    "key": "冲水声停了。她要回来了！",
+    "zh": ["冲水声停了。她要回来了！", "冲水声停了。她要回来了！"],
+    "ja": ["水の音が止まった。戻ってくる！", "[panicked, whispering]水の音が止まった。戻ってくる！"],
+    "en": ["The flushing stopped. She’s coming back!", "The flushing stopped. She’s coming back!"]
+  },
+  "woke": {
+    "key": "吵醒她了！快躲起来！",
+    "zh": ["吵醒她了！快躲起来！", "吵醒她了！快躲起来！"],
+    "ja": ["起こしちゃった！ 隠れなきゃ！", "[panicked]起こしちゃった！隠れなきゃ！"],
+    "en": ["I woke her up! Hide!", "I woke her up! Hide!"]
+  },
+  "rang": {
+    "key": "手机响了……她醒了！快躲起来！",
+    "zh": ["手机响了……她醒了！快躲起来！", "手机响了，她醒了！快躲起来！"],
+    "ja": ["スマホが鳴った……起きた！ 隠れなきゃ！", "[panicked]スマホが鳴った[pause]起きた！隠れなきゃ！"],
+    "en": ["Her phone rang… She’s awake! Hide!", "Her phone rang… She’s awake! Hide!"]
+  },
+  "peeup": {
+    "key": "她掀开被子了……要起夜！快躲起来！",
+    "zh": ["她掀开被子了……要起夜！快躲起来！", "她掀开被子了，要起夜！快躲起来！"],
+    "tw": ["她掀開被子了……要起來上廁所！快躲起來！", "她掀开被子了，要起来上厕所！快躲起来！"],
+    "ja": ["布団をめくった……トイレだ！隠れろ！", "[panicked]布団をめくった[pause]トイレだ！隠れろ！"],
+    "en": ["She’s throwing off the covers… Bathroom trip! Hide!", "She’s throwing off the covers… Bathroom trip! Hide!"]
+  },
+  "stir": {
+    "key": "她要醒了！别动！",
+    "zh": ["她要醒了！别动！", "她要醒了！别动！"],
+    "ja": ["起きそう！ 動いちゃだめ！", "[panicked, whispering]起きそう！動いちゃだめ！"],
+    "en": ["She’s waking up! Don’t move!", "She’s waking up! Don’t move!"]
+  },
+  "stir2": {
+    "key": "她要醒了！快下去装乖！",
+    "zh": ["她要醒了！快下去装乖！", "她要醒了！快下去装乖！"],
+    "ja": ["起きそう！ 早く降りて、いい子のふり！", "[panicked]起きそう！早く降りて、いい子のふり！"],
+    "en": ["She’s waking up! Get down and act innocent!", "She’s waking up! Get down and act innocent!"]
+  },
+  "coming": {
+    "key": "她过来了！",
+    "zh": ["她过来了！", "她过来了！"],
+    "ja": ["こっちに来る！", "[panicked]こっちに来る！"],
+    "en": ["She’s coming!", "She’s coming!"]
+  },
+  "caught": {
+    "key": "啊。",
+    "zh": ["啊。", "啊！"],
+    "ja": ["あ。", "[startled, small voice]あ。"],
+    "en": ["Oh.", "Oh."]
+  },
+  "dawned": {
+    "key": "天亮了——",
+    "zh": ["天亮了——", "天亮了！"],
+    "ja": ["朝になっちゃった——", "[startled]朝になっちゃった。"],
+    "en": ["It’s morning—", "It’s morning."]
+  },
+  "clap": {
+    "key": "啪。……什么？！",
+    "zh": ["啪。……什么？！", "什么？！"],
+    "ja": ["ぱかっ。……なに？！", "[startled]なに？！"],
+    "en": ["Clack. …What?!", "What?!"]
+  },
+  "one": {
+    "key": "一下。",
+    "zh": ["一下。", "一下。"],
+    "ja": ["1回。", "[nervous]いっかい。"],
+    "en": ["One.", "One."]
+  },
+  "two": {
+    "key": "两下。",
+    "zh": ["两下。", "两下。"],
+    "ja": ["2回。", "[nervous]二回。"],
+    "en": ["Two.", "Two."]
+  },
+  "three": {
+    "key": "三下……",
+    "zh": ["三下……", "三下。"],
+    "ja": ["3回……", "[very nervous]さんかい。"],
+    "en": ["Three…", "Three…"]
+  },
+  "pop": {
+    "key": "啵——！快跑！躲起来！",
+    "zh": ["啵——！快跑！躲起来！", "啵！快跑！躲起来！"],
+    "ja": ["すぽーん！ 走れ！ 隠れろ！", "[excited, panicked]すぽーん！走れ！隠れろ！"],
+    "en": ["Pop! Run! Hide!", "Pop! Run! Hide!"]
+  },
+  "search": {
+    "key": "她在找了……",
+    "zh": ["她在找了……", "她在找了。"],
+    "ja": ["探してる……", "[whispering, nervous]探してる。"],
+    "en": ["She’s looking…", "She’s looking…"]
+  },
+  "again": {
+    "key": "……又睡着了。",
+    "zh": ["……又睡着了。", "又睡着了。"],
+    "ja": ["……また寝た。", "[relieved, whispering]また寝た。"],
+    "en": ["…She’s asleep again.", "She’s asleep again."]
+  },
+  "home": {
+    "key": "到家了。",
+    "zh": ["到家了。", "到家了。"],
+    "ja": ["ただいま。", "[relieved, happy]ただいま。"],
+    "en": ["Home.", "Home."]
+  },
+  "late": {
+    "key": "天快亮了。该往回走了。",
+    "zh": ["天快亮了。该往回走了。", "天快亮了。该往回走了。"],
+    "ja": ["もうすぐ朝だ。そろそろ帰ろう。", "[worried]もうすぐ朝だ。そろそろ帰ろう。"],
+    "en": ["It’s almost morning. Time to head back.", "It’s almost morning. Time to head back."]
+  },
+  "late2": {
+    "key": "天快亮了。该回窝了。",
+    "zh": ["天快亮了。该回窝了。", "天快亮了。该回窝了。"],
+    "ja": ["もうすぐ朝だ。巣に戻って寝よう。", "[worried]もうすぐ朝だ。巣に戻って寝よう。"],
+    "en": ["It’s almost morning. Back to the nest.", "It’s almost morning. Back to the nest."]
+  },
+  "knock": {
+    "key": "咚咚咚！又在敲玻璃。",
+    "zh": ["咚咚咚！又在敲玻璃。", "咚咚咚！又在敲玻璃。"],
+    "tw": ["叩叩叩！又在敲玻璃。", "叩叩叩！又在敲玻璃。"],
+    "ja": ["コンコンコン！ またガラスをたたいてる。", "[startled]コンコンコン！またガラスをたたいてる。"],
+    "en": ["Tap tap tap! The glass again.", "Tap tap tap! The glass again."]
+  },
+  "flash": {
+    "key": "闪光灯！",
+    "zh": ["闪光灯！", "闪光灯！"],
+    "ja": ["フラッシュだ！", "[startled]フラッシュだ！"],
+    "en": ["A camera flash!", "A camera flash!"]
+  },
+  "rain": {
+    "key": "下雨了。雨天她睡得浅，一点动静就会醒。",
+    "zh": ["下雨了。雨天她睡得浅，一点动静就会醒。", "下雨了。雨天她睡得浅，一点动静就会醒。"],
+    "ja": ["雨だ。雨の夜は眠りが浅くて、ちょっとの音でも起きる。", "[uneasy, whispering]雨だ。雨の夜は眠りが浅くて、ちょっとの音でも起きる。"],
+    "en": ["Rain. She sleeps lightly on rainy nights. Any little noise could wake her.", "Rain. She sleeps lightly on rainy nights. Any little noise could wake her."]
+  },
+  "call1": {
+    "key": "「嗯？」\\n我叫了一声，她抬头了。",
+    "zh": ["「嗯？」\\n我叫了一声，她抬头了。", "我叫了一声，她抬头了。"],
+    "ja": ["「ん？」\\n鳴いてみたら、顔を上げた。", "[surprised, happy]鳴いてみたら、顔を上げた。"],
+    "en": ["“Hm?”\\nI squeaked, and she looked up.", "I squeaked, and she looked up."]
+  },
+  "call2": {
+    "key": "「团子？」\\n我叫她，她也叫我。",
+    "zh": ["「团子？」\\n我叫她，她也叫我。", "我叫她，她也叫我。"],
+    "ja": ["「おもち？」\\n呼んだら、呼び返された。", "[happy, tender]呼んだら、呼び返された。"],
+    "en": ["“Mochi?”\\nI called her, so she called me back.", "I called her, so she called me back."]
+  },
+  "fresh2": {
+    "key": "全是新木屑味。只有旧纸巾，还是自己的味道。",
+    "zh": ["全是新木屑味。只有旧纸巾，还是自己的味道。", "全是新木屑味。只有旧纸巾，还是自己的味道。"],
+    "tw": ["全是新木屑的味道。只有舊面紙，還是自己的味道。", "全是新木屑的味道。只有旧面纸，还是自己的味道。"],
+    "ja": ["新しい床材のにおいばっかり。古いティッシュだけ、自分のにおいがする。", "[soft, a little sad]新しい床材のにおいばっかり。古いティッシュだけ、自分のにおいがする。"],
+    "en": ["It all smells like fresh shavings. Only the old tissue still smells like me.", "It all smells like fresh shavings. Only the old tissue still smells like me."]
+  },
+  "iToilet": {
+    "key": "她睡前喝了好大一杯水。……夜里会起来吧？",
+    "zh": ["她睡前喝了好大一杯水。……夜里会起来吧？", "她睡前喝了好大一杯水。夜里会起来吧？"],
+    "tw": ["她睡前喝了好大一杯水。……半夜會起來吧？", "她睡前喝了好大一杯水。半夜会起来吧？"],
+    "ja": ["寝る前に水をたっぷり飲んでた。……夜中に起きてくるかな。", "[whispering, curious]寝る前に水をたっぷり飲んでた。[pause]夜中に起きてくるかな。"],
+    "en": ["She drank a huge glass of water before bed. …She’ll be up in the night, won’t she?", "She drank a huge glass of water before bed. …She’ll be up in the night, won’t she?"]
+  },
+  "iSteal": {
+    "key": "她的发圈掉在地上，毛茸茸的。……好想要。",
+    "zh": ["她的发圈掉在地上，毛茸茸的。……好想要。", "她的发圈掉在地上，毛茸茸的。好想要。"],
+    "ja": ["床にシュシュが落ちてる。もこもこ。……ほしい。", "[whispering, longing]床にシュシュが落ちてる。もこもこ。[pause]ほしい。"],
+    "en": ["Her scrunchie is on the floor, all fluffy. …I want it.", "Her scrunchie is on the floor, all fluffy. …I want it."]
+  },
+  "iCup": {
+    "key": "她吃完的泡面杯，倒扣在地上。……我钻得进去。",
+    "zh": ["她吃完的泡面杯，倒扣在地上。……我钻得进去。", "她吃完的泡面杯，倒扣在地上。我钻得进去。"],
+    "ja": ["食べおわったカップ麺が、床にふせてある。……入れそう。", "[whispering, curious]食べおわったカップ麺が、床にふせてある。[pause]入れそう。"],
+    "en": ["Her empty noodle cup is upside down on the floor. …I’d fit in there.", "Her empty noodle cup is upside down on the floor. …I’d fit in there."]
+  },
+  "iHaul": {
+    "key": "那辆小车后面有个斗。……能装不少吃的吧？",
+    "zh": ["那辆小车后面有个斗。……能装不少吃的吧？", "那辆小车后面有个斗。能装不少吃的吧？"],
+    "ja": ["あの車、うしろに荷台がある。……食べもの、たくさん積めそう。", "[whispering, curious]あの車、うしろに荷台がある。[pause]食べもの、たくさん積めそう。"],
+    "en": ["That toy truck has a bed in the back. …Bet it holds a lot of food.", "That toy truck has a bed in the back. …Bet it holds a lot of food."]
+  },
+  "iFly": {
+    "key": "她折了只纸飞机，摆在桌角。……正对着我家。",
+    "zh": ["她折了只纸飞机，摆在桌角。……正对着我家。", "她折了只纸飞机，摆在桌角。正对着我家。"],
+    "tw": ["她摺了一架紙飛機，擺在桌角。……正對著我家。", "她折了一架纸飞机，摆在桌角。正对着我家。"],
+    "ja": ["机のかどに紙飛行機がある。……うちのほうを向いてる。", "[whispering, curious]机のかどに紙飛行機がある。[pause]うちのほうを向いてる。"],
+    "en": ["She left a paper plane on the corner of the desk. …It’s pointing right at my house.", "She left a paper plane on the corner of the desk. …It’s pointing right at my house."]
+  },
+  "iLure": {
+    "key": "我叫一声，她的手电会照过来吧。……那我要是已经跑了呢？",
+    "zh": ["我叫一声，她的手电会照过来吧。……那我要是已经跑了呢？", "我叫一声，她的手电会照过来吧。那我要是已经跑了呢？"],
+    "tw": ["我叫一聲，她的手電筒會照過來吧。……那我要是已經跑了呢？", "我叫一声，她的手电筒会照过来吧。那我要是已经跑了呢？"],
+    "ja": ["鳴いたら、ライトがこっちに来るよね。……そのとき、もういなかったら？", "[whispering, mischievous]鳴いたら、ライトがこっちに来るよね。[pause]そのとき、もういなかったら？"],
+    "en": ["If I squeak, her flashlight will come this way. …But what if I’ve already run?", "If I squeak, her flashlight will come this way. …But what if I’ve already run?"]
+  },
+  "iSlip": {
+    "key": "她的拖鞋跟我长得一模一样。……躲进去，她分得出来吗？",
+    "zh": ["她的拖鞋跟我长得一模一样。……躲进去，她分得出来吗？", "她的拖鞋跟我长得一模一样。躲进去，她分得出来吗？"],
+    "ja": ["あの人のスリッパ、まるでハムスター。……中に隠れたら、見分けがつくかな。", "[whispering, curious]あの人のスリッパ、まるでハムスター。[pause]中に隠れたら、見分けがつくかな。"],
+    "en": ["Her slippers look just like me. …If I hid in one, could she tell?", "Her slippers look just like me. …If I hid in one, could she tell?"]
+  },
+  "iDecoy": {
+    "key": "哪儿响，她就往哪儿照。……那我可以挑地方。",
+    "zh": ["哪儿响，她就往哪儿照。……那我可以挑地方。", "哪儿响，她就往哪儿照。那我可以挑地方。"],
+    "tw": ["哪裡響，她就往哪裡照。……那我可以挑地方。", "哪里响，她就往哪里照。那我可以挑地方。"],
+    "ja": ["音がしたほうを照らすんだよね。……じゃあ、場所はこっちで選べる。", "[whispering, mischievous]音がしたほうを照らすんだよね。[pause]じゃあ、場所はこっちで選べる。"],
+    "en": ["She points the light wherever the noise is. …So I get to pick where.", "She points the light wherever the noise is. …So I get to pick where."]
+  },
+  "iGroup": {
+    "key": "她的手机就放在床头。……踩两脚会怎样？",
+    "zh": ["她的手机就放在床头。……踩两脚会怎样？", "她的手机就放在床头。踩两脚会怎样？"],
+    "ja": ["スマホが枕元に置いてある。……ふんでみたら、どうなる？", "[whispering, mischievous]スマホが枕元に置いてある。[pause]ふんでみたら、どうなる？"],
+    "en": ["Her phone is right by her pillow. …What happens if I step on it?", "Her phone is right by her pillow. …What happens if I step on it?"]
+  },
+  "iFace": {
+    "key": "腮帮子到底能塞多少？……还没试过。",
+    "zh": ["腮帮子到底能塞多少？……还没试过。", "腮帮子到底能塞多少？还没试过。"],
+    "tw": ["臉頰到底能塞多少？……還沒試過。", "脸颊到底能塞多少？还没试过。"],
+    "ja": ["ほお袋って、どこまで入るんだろう。……試したことない。", "[whispering, curious]ほお袋って、どこまで入るんだろう。[pause]試したことない。"],
+    "en": ["How much can my cheeks really hold? …I’ve never tried.", "How much can my cheeks really hold? …I’ve never tried."]
+  },
+  "iFuzz": {
+    "key": "趴着不动，我就是一团毛。……她会信吗？",
+    "zh": ["趴着不动，我就是一团毛。……她会信吗？", "趴着不动，我就是一团毛。她会信吗？"],
+    "ja": ["伏せてじっとしてれば、ただの毛玉。……信じるかな。", "[whispering, curious]伏せてじっとしてれば、ただの毛玉。[pause]信じるかな。"],
+    "en": ["If I lie flat and don’t move, I’m just a ball of fluff. …Would she buy it?", "If I lie flat and don’t move, I’m just a ball of fluff. …Would she buy it?"]
   }
 }

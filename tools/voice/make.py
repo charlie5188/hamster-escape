@@ -8,14 +8,14 @@
   uv run tools/voice/make.py takes ja-wake …   每句录几版，放进 takes/，并用语音识别听写出来
   uv run tools/voice/make.py use ja-wake=2 …   选定第几版，处理好音量，写进 voice/
 """
-import json, re, subprocess, sys
+import json, os, re, subprocess, sys
 from pathlib import Path
 
 HERE = Path(__file__).parent
 ROOT = HERE.parent.parent
 TAKES = HERE / 'takes'  # 不进仓库
 LINES = json.loads((HERE / 'lines.json').read_text())
-N = 5
+N, FROM = int(os.environ.get('N', 5)), int(os.environ.get('FROM', 0))  # 每句录几版、从第几版开始编号：前面几版都不行时，FROM=5 接着录新的
 
 # 参考录音念的就是这些字。换参考录音时要一起换
 QWEN = ('mlx-community/Qwen3-TTS-12Hz-1.7B-Base-bf16', HERE / 'ref/qwen.flac',
@@ -70,7 +70,7 @@ def takes(names):
         repo, ref, extra = IRODORI if ja else QWEN
         model = load_model(repo)
         for name, lang, text in todo:
-            for i in range(N):
+            for i in range(FROM, FROM + N):
                 if ja:
                     out = model.generate(text=text, ref_audio=str(ref), style_caption=extra, seed=700 + i)
                 else:
@@ -82,23 +82,28 @@ def takes(names):
         del model
     for name, lang, text in jobs:
         print(f'\n{name}  要念：{text}')
-        for i in range(N):
+        for i in range(FROM, FROM + N):
             a, sr = sf.read(TAKES / f'{name}-{i}.wav', dtype='float32')
             heard = mlx_whisper.transcribe(resample_poly(a, 16000, sr).astype('float32'), language={'tw': 'zh'}.get(lang, lang),
                                            path_or_hf_repo='mlx-community/whisper-large-v3-turbo')['text']
             print(f'  {i}  {len(a) / sr:.1f} 秒  {heard.strip()}')
+            (TAKES / f'{name}-{i}.txt').write_text(f'{len(a) / sr:.1f}\t{heard.strip()}\n')  # 一次录很多句时，回头挑版本用
 
 
 def use(picks):
-    """去掉头尾的空白，平均音量统一到 -19 dB：和 voice/ 里其他录音一样响"""
-    trim = ('silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.06,areverse,'
-            'silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.12,areverse')
+    """去掉头尾的空白；句子中间的停顿最多留 0.65 秒（日语的 [pause] 会停一秒多，拖到下一句）；平均音量统一到 -19 dB：和 voice/ 里其他录音一样响"""
+    cut = ('silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.06,areverse,'
+            'silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.12,areverse,'
+            'silenceremove=stop_periods=-1:stop_duration=0.65:stop_threshold=-42dB')
     for p in picks:
         name, i = p.split('=')
         split(name)
+        lang, key = name.split('-')
+        fast = (LINES[key][lang] + [1])[2]  # 第三项可以省：念快一点，1.15 就是快 15%，音高不变
         src, dst = TAKES / f'{name}-{i}.wav', ROOT / f'voice/{name}.mp3'
         if not src.exists():
             sys.exit(f'没有 {src}，先跑 takes {name}')
+        trim = cut + f',atempo={fast}'
         log = subprocess.run(['ffmpeg', '-hide_banner', '-nostdin', '-i', src, '-af', trim + ',volumedetect', '-f', 'null', '-'],
                              capture_output=True, text=True, check=True).stderr
         gain = -19 - float(re.search(r'mean_volume: (\S+) dB', log)[1])
