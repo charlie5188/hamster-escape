@@ -5,6 +5,8 @@
    - 核桃和玻璃珠是球（ball）：往哪边碰就往哪边滚，不分横竖。核桃沉、表面坑坑洼洼，滚一小段就停，能叼着拖；玻璃珠一碰就跑很远，太滑叼不住（slick），只能推。
      两样都不给粮。核桃看着塞得进腮帮子，其实每次都会弹出来（game.js 的 cram），试过四次才改成拖。
    - 从桌上推下去会响。夜里响一声，她会听见（game.js 的 dropped）。
+   - 发条小车（car，后面带斗，装货见 game.js 的“玩具”）：只肯顺着车头跑，横着推不动；撞上硬东西会弹回来，交给 on.crash 去响。怎么上发条见 game.js 的“玩具”。
+   - 纸飞机（still）：停着的时候谁也推不动它，不然走过去一碰就掉下桌，今晚就没得飞了。只有从它背上跳下来，它才自己飘下去。
    - 东西之间会互相撞开（bang）：只在平面上推开、弹开、打转，不叠、不翻、不立起来。
    - 原型：位置只在这一局里记着，刷新页面就回到原处。 */
 const Loose = (() => {
@@ -17,10 +19,10 @@ const Loose = (() => {
     const g = new T.Group(), spin = new T.Group(); g.add(spin); spin.add(obj); if (obj.geometry?.userData.sz) { const { lo, sz } = obj.geometry.userData; obj.position.set(-lo[0] - sz[0] / 2, -lo[1] - sz[1] / 2, -lo[2] - sz[2] / 2); }
     p.add(g); const q = { g, spin, name, x, y, z, a, obj, home: [x, y, z, a], off: false, vx: 0, vy: 0, vz: 0, w: 0, r: 0, up: 0, air: false, live: false, top: y, snd: 0, ...o }; if (q.ball) g.add(q.dot = under0(q.h));
     // 碰撞的形状：一根线段（半长 seg）外面包一圈，圈的粗细是 h + pad。球和发圈的线段长度是 0
-    q.pad = q.ball || q.roll ? 0 : q.cloth ? q.hl - q.h : Math.max(0, (obj.geometry?.userData.sz?.[2] || 0) / 2 - q.h); q.seg = q.ball || q.cloth ? 0 : Math.max(0, q.hl - q.h - q.pad); q.m ??= 1; q.ox = x; q.oz = z; L.push(q); pose(q); return q;
+    q.pad = q.ball || q.roll ? 0 : q.cloth ? q.hl - q.h : Math.max(0, (q.wide || obj.geometry?.userData.sz?.[2] || 0) / 2 - q.h); q.seg = q.ball || q.cloth ? 0 : Math.max(0, q.hl - q.h - q.pad); q.m ??= 1; q.ox = x; q.oz = z; L.push(q); pose(q); return q;
   }
   const ax = new T.Vector3(), dq = new T.Quaternion(), turn = (q, dx, dz) => { const d = hyp(dx, dz); if (d > 1e-5) q.spin.quaternion.premultiply(dq.setFromAxisAngle(ax.set(dz / d, 0, -dx / d), d / q.h)); }; // 球滚了多远就转多少，方向跟着走的方向
-  function pose(q) { if (q.ball) { q.g.position.set(q.x, q.y + q.h, q.z); q.dot.visible = !q.air; return; } q.g.position.set(q.x, q.y + q.h + Math.abs(Math.sin(q.up)) * q.hl, q.z); q.g.rotation.set(0, q.a, q.up, 'YXZ'); q.spin.rotation.x = q.r; }
+  function pose(q) { if (q.ball) { q.g.position.set(q.x, q.y + q.h, q.z); q.dot.visible = !q.air; return; } if (q.still) { q.g.position.set(q.x, q.y + q.h, q.z); q.g.rotation.set(q.bank || 0, q.a, q.up, 'YXZ'); return; } q.g.position.set(q.x, q.y + q.h + Math.abs(Math.sin(q.up)) * q.hl, q.z); q.g.rotation.set(q.bank || 0 /* 小车拐弯时往外歪一点 */, q.a, q.up, 'YXZ'); q.spin.rotation.x = q.r; }
   const ends = q => q.hl > 3 ? [0, .95, -.95] : [0], rug = (x, z) => hyp(x + 8, z + 14) < 58 ? 1 : 0, under = (x, z, y) => Math.max(rug(x, z), Room.top(x, z, y, 1.1));
   const RIM = [[.8, 0], [-.8, 0], [0, .8], [0, -.8]], bad = (q, u, w) => Math.abs(u) > 184 || Math.abs(w) > 154 || Room.wall(u, w, q.y - 1.3) ? 1 : 0;
   const hits = (q, x, z, a) => q.ball ? RIM.reduce((n, [i, j]) => n + bad(q, x + i * q.h, z + j * q.h), 0) : ends(q).reduce((n, k) => { const u = x + Math.cos(a) * q.hl * k, w = z - Math.sin(a) * q.hl * k; return n + bad(q, u, w); }, 0);
@@ -59,7 +61,10 @@ const Loose = (() => {
      out：交出模型，地上就没有了；home：她捡回来，放回原处 */
   const of = k => L.find(q => q.kind === k);
   const out = k => { const q = of(k); q.off = true; q.live = false; return q; }, home = k => { const q = of(k); if (!q.off) return; q.off = false; q.spin.add(q.obj); q.obj.traverse(m => { if (m.isMesh) m.castShadow = true; }); [q.x, q.y, q.z, q.a] = q.home; q.vx = q.vy = q.vz = q.w = q.up = 0; q.air = false; q.top = q.y; pose(q); };
-  const api = { put: (q, v) => { [q.x, q.y, q.z, q.a, q.up] = v; pose(q); } /* 监控回放时按记下的位置摆 */, of, out, home, list: L, add, nearest, tow, live: false,
+  const back = q => { [q.x, q.y, q.z, q.a] = q.home; q.vx = q.vy = q.vz = q.w = q.up = q.bank = 0; q.air = q.live = false; q.top = q.y; pose(q); };
+  // 上发条的时候小车跟着仓鼠的鼻子转。返回离该在的地方还差多远：被墙卡住了就会差很多
+  const aim = (q, x, z, a, k) => { q.vx = q.vz = q.w = q.vy = 0; q.air = false; q.live = true; q.y = under(q.x, q.z, q.y); q.top = q.y; go(q, (x - q.x) * k, (z - q.z) * k, Math.atan2(Math.sin(a - q.a), Math.cos(a - q.a)) * k); pose(q); return hyp(x - q.x, z - q.z); };
+  const api = { toy: k => L.find(q => q.toy === k), back, aim, put: (q, v) => { [q.x, q.y, q.z, q.a, q.up] = v; q.bank = v[5] || 0; pose(q); } /* 监控回放时按记下的位置摆 */, of, out, home, list: L, add, nearest, tow, live: false,
     find(P, fx, fz) { let b = null, bd = 5.6; for (const q of L) { if (q.off || q.air || q.slick || Math.abs(q.y - P.f) > 1.6) continue; const [k, d, dx, dz] = nearest(q, P.x, P.z); if (d < bd && (d < 2.6 && !q.ball || (dx * fx + dz * fz) / hyp(dx, dz) > .25)) { bd = d; b = { q, s: k < 0 ? -1 : 1 }; } } return b; },
     /* P：仓鼠；mx, mz：它这一帧的速度；held：正叼着的那件不算。on.bump(q, 快慢)、on.land(q, 掉了多高) */
     tick(dt, P, mx, mz, held, on) {
@@ -69,15 +74,15 @@ const Loose = (() => {
     } };
   function step(dt, P, mx, mz, held, hx, hz, on) {
       const ms = hyp(mx, mz);
-      for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const p = L[i], q = L[j]; if (!p.off && !q.off && (p.live || q.live || p === held || q === held)) bang(p, q, held, hx, hz, on); } // 都没在动的不用算
-      for (const q of L) { if (q === held || q.off) continue;
+      for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const p = L[i], q = L[j]; if (!p.off && !q.off && !p.still && !q.still && (p.live || q.live || p === held || q === held)) bang(p, q, held, hx, hz, on); } // 都没在动的不用算
+      for (const q of L) { if (q === held || q.off || q.still && !q.air) continue;
         if (P && !q.air && Math.abs(q.y - P.f) < 2.2) { const [k, d, dx, dz] = nearest(q, P.x, P.z), R = 2.7; if (d < R && ms > 1) { // 碰到了：顺着接触的方向推，碰在一头就会打转
           const l = hyp(dx, dz), nx = d > .2 ? dx / l : mx / ms, nz = d > .2 ? dz / l : mz / ms, vn = mx * nx + mz * nz, cur = q.vx * nx + q.vz * nz; if (vn > 1) { const kick = Math.max(0, vn * 1.15 - cur), e = k / q.hl; q.vx += nx * kick; q.vz += nz * kick; if (!q.ball) q.w += (nx * Math.sin(q.a) + nz * Math.cos(q.a)) * -kick * e * .9 / q.hl; q.live = true; go(q, nx * (R - d) * .6, nz * (R - d) * .6, 0); if (kick > 5 && q.snd <= 0) { q.snd = .22; on.bump(q, Math.min(1, kick / 40)); } } } }
         if (!q.live) continue; api.live = true;
         const c = Math.cos(q.a), s = -Math.sin(q.a); let al = q.vx * c + q.vz * s, ac = -q.vx * s + q.vz * c;
         if (!q.air) { const soft = rug(q.x, q.z) && q.y < 2 || Room.soft(q.x, q.z, q.y - 5, 4) ? 2.6 : 1, dec = (u, f) => Math.sign(u) * Math.max(0, Math.abs(u) - f * soft * dt); if (q.ball) { const sp = hyp(al, ac) || 1, k = dec(sp, q.fr[0]) / sp; al *= k; ac *= k; } else { al = dec(al, q.fr[0]); ac = dec(ac, q.fr[1]); } q.w *= Math.exp(-dt * 5 * soft); if (q.roll && !q.ball) q.r += ac / q.h * dt; }
-        q.vx = al * c - ac * s; q.vz = al * s + ac * c; q.up *= Math.exp(-dt * 9); const x0 = q.x, z0 = q.z, sp0 = hyp(q.vx, q.vz), hit = go(q, q.vx * dt, q.vz * dt, q.w * dt); if (q.ball) { turn(q, q.x - x0, q.z - z0); if (hit && sp0 > 12 && q.snd <= 0) { q.snd = .22; on.bump(q, Math.min(1, sp0 / 60)); } } // 球会自己滚去撞东西，撞上也要响
-        const g = under(q.x, q.z, q.y); if (q.y > g + .5 || q.air) { if (!q.air) { q.air = true; q.top = q.y; q.vy = 0; } q.vy -= 260 * dt; q.y += q.vy * dt; if (!q.ball) { if (q.roll) q.r += dt * 9; q.up = Math.sin(q.r) * .35; } if (q.y <= g) { q.y = g; const h = q.top - g, b = -q.vy * (q.cloth ? 0 : q.bounce || .22); q.top = g; if (h > 3) on.land(q, h); if (b > 9) q.vy = b; else { q.vy = 0; q.air = false; } } } else q.y = g;
+        q.vx = al * c - ac * s; q.vz = al * s + ac * c; q.up *= Math.exp(-dt * 9); const x0 = q.x, z0 = q.z, sp0 = hyp(q.vx, q.vz), hit = go(q, q.vx * dt, q.vz * dt, q.w * dt); if (q.ball) { turn(q, q.x - x0, q.z - z0); if (hit && sp0 > 12 && q.snd <= 0) { q.snd = .22; on.bump(q, Math.min(1, sp0 / 60)); } } else if (q.car) { q.wheels.forEach(m => m.rotation.z -= al * dt / 1.05); q.key.rotation.x += Math.abs(al) * dt * .09; if (hit && sp0 > 16 && q.snd <= 0) { q.snd = .3; on.crash(q, sp0); } } // 球会自己滚去撞东西，撞上也要响
+        const g = under(q.x, q.z, q.y); if (q.y > g + .5 || q.air) { if (!q.air) { q.air = true; q.top = q.y; q.vy = 0; } q.vy -= (q.still ? 50 /* 纸，飘着下来 */ : 260) * dt; q.y += q.vy * dt; if (q.still) { q.r += dt * 3; q.a += dt; q.bank = Math.sin(q.r) * .5; } else if (!q.ball) { if (q.roll) q.r += dt * 9; q.up = Math.sin(q.r) * .35; } if (q.y <= g) { q.y = g; const h = q.top - g, b = -q.vy * (q.cloth ? 0 : q.bounce || .22); q.top = g; if (h > 3) on.land(q, h); if (b > 9) q.vy = b; else { q.vy = 0; q.air = false; if (q.still) { q.vx = q.vz = q.w = q.up = q.bank = 0; q.live = false; } } } } else q.y = g;
         if (q.apart) q.apart = false; /* 还在和别的东西分开，先别停 */ else if (!q.air && hyp(q.vx, q.vz) < .4 && Math.abs(q.w) < .05 && Math.abs(q.up) < .01) { q.vx = q.vz = q.w = q.up = 0; q.live = false; } pose(q); }
   }
   return api;

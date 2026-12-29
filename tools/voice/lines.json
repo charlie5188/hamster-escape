@@ -42,5 +42,29 @@
     "zh": ["……她是要带我一起走？", "她是要带我一起走？"],
     "ja": ["……いっしょに連れていくつもりだったの？", "[quiet, surprised]いっしょに連れていくつもりだったの？"],
     "en": ["…Was she going to take me with her?", "Was she going to take me with her?"]
+  },
+  "sniff": {
+    "key": "她在闻我？……我有那么好闻吗。",
+    "zh": ["她在闻我？……我有那么好闻吗。", "她在闻我？我有那么好闻吗？"],
+    "ja": ["においをかいでる？……そんなにいいにおい？", "[surprised, shy]においをかいでる？そんなにいいにおい？"],
+    "en": ["Is she sniffing me? …Do I smell that good?", "Is she sniffing me? …Do I smell that good?"]
+  },
+  "give": {
+    "key": "给你。……你也要过冬的。",
+    "zh": ["给你。……你也要过冬的。", "给你。你也要过冬的。"],
+    "ja": ["あげる。……冬を越すのは、そっちも同じでしょ。", "[shy, kind]あげる。ふゆをこすのはそっちも同じでしょ。"],
+    "en": ["Here. …You’ve got a winter to get through too.", "Here. …You’ve got a winter to get through too."]
+  },
+  "lap": {
+    "key": "腿上很暖和。她一动也不敢动。",
+    "zh": ["腿上很暖和。她一动也不敢动。", "腿上很暖和。她一动也不敢动。"],
+    "ja": ["ひざの上はあったかい。あの人、固まって動けないでいる。", "[relaxed, pleased]ひざのうえはあったかい。あのひと、かたまって動けないでいる。"],
+    "en": ["Her lap is warm. She doesn’t dare move.", "Her lap is warm. She doesn’t dare move."]
+  },
+  "top": {
+    "key": "她的头顶！……这里最高。她一动也不敢动。",
+    "zh": ["她的头顶！……这里最高。她一动也不敢动。", "她的头顶！这里最高。她一动也不敢动。"],
+    "ja": ["頭のてっぺん！……ここがいちばん高い。あの人、ぴくりとも動けないでいる。", "[excited]あたまのてっぺん！ここがいちばん高い。あのひと、ぴくりとも動けないでいる。"],
+    "en": ["The top of her head! …Highest spot there is. She doesn’t dare move.", "The top of her head! …Highest spot there is. She doesn’t dare move."]
   }
 }

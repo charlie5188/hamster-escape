@@ -54,6 +54,7 @@ Then open http://localhost:8000.
 - Her sleepy walk and her tiptoe walk at night: also generated with Kimodo from text prompts (`bake/pack-walk.py`). The raised heels on tiptoe are added by hand.
 - Her Animal Crossing style babble: 24 syllables from [animalese-js](https://github.com/moeru-ai/animalese-js) by Neko Ayaka, MIT License (`lib/LICENSE-animalese.txt`). Repacked as `tex/voice.dat`. The recordings are AI speech (OpenAI TTS). This project is not affiliated with Nintendo.
 - The hamster's spoken thoughts (`voice/`): AI speech made ahead of time. The models are not part of the game. Chinese and English: [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS) 1.7B VoiceDesign and Base, Apache-2.0, with a voice designed from a text description. Japanese: [Irodori-TTS v5 Small](https://github.com/Aratako/Irodori-TTS), MIT License, also with a designed voice.
+- The instruments in the music (`music/`): recordings from [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) by Versilian Studios, CC0. The music itself was written for this game.
 - [three.js](https://threejs.org) r128, MIT License (`lib/LICENSE-three.txt`)
 - Fonts: [ZCOOL KuaiLe](https://github.com/googlefonts/zcool-kuaile), [Huninn](https://github.com/justfont/Huninn) and [Mochiy Pop One](https://github.com/fontdasu/Mochiypop), SIL Open Font License 1.1 (`fonts/OFL.txt`)
 - Some wood and bark textures: [Poly Haven](https://polyhaven.com), CC0
