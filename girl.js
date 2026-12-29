@@ -291,7 +291,8 @@ reflectedLight.indirectDiffuse*=1.+pow(1.-nv,3.)*.9;}`);
     smirk: { b0: .15, b1: .35, b2: .25, lid: .12, low: .22, w: 1.45, c: .5, k: .3 }, // 忍着笑
     tender: { b0: .6, b1: .3, b2: -.2, lid: .16, low: .16, dr: .12, w: 1.35, c: .42 }, // 舍不得：眉心抬起来，嘴角还是往上的，不能像要哭
     sleepy: { b0: .3, b1: .1, b2: -.4, lid: .46, dr: .16, w: 1, c: .2 }, // 困
-    shut: { b0: .5, b1: .2, b2: -.25, lid: 1, dr: .05, w: 1.1, c: .3 } // 闭着眼：呼一口气，或者睡着了
+    shut: { b0: .5, b1: .2, b2: -.25, lid: 1, dr: .05, w: 1.1, c: .3 }, // 闭着眼：呼一口气，或者睡着了
+    yawn: { b0: .8, b1: .3, b2: -.3, lid: .92, dr: .3, w: .8, c: 0, d: 1.2 } // 打哈欠
   };
   const lashM = std('#38191c', { roughness: .55 }), creaseM = std('#d98a7a', { roughness: .7 }), browM = std('#7d5a4e', { roughness: .9 }), lipM = std('#b4504e', { roughness: .5 });
 

@@ -21,7 +21,7 @@ const Load = (() => {
   let last = 0; // 上一段实际用了多久，用来估这台机器有多快
   async function run(list) {
     const sum = list.reduce((a, f) => a + (COST[f] || .5), 0); let n = 0, slow = 1;
-    try { for (const f of list) { const c = COST[f] || .5; n += c; go(n / sum * .36, c * .11 * slow); await next(); const t = performance.now(); await script(f); if (f === 'vrm.js') await VRM.ready; if (f === 'props.js') await Props.ready; last = performance.now() - t; if (f === 'hamster.js') slow = Math.min(8, Math.max(1, last / 470)); } }
+    try { for (const f of list) { const c = COST[f] || .5; n += c; go(n / sum * .36, c * .11 * slow); await next(); const t = performance.now(); await script(f); if (f === 'vrm.js') await VRM.ready; if (f === 'props.js') await Props.ready; if (f === 'motion.js') await Motion.ready; last = performance.now() - t; if (f === 'hamster.js') slow = Math.min(8, Math.max(1, last / 470)); } }
     catch (e) { fail(e); }
   }
   function fail(e) { console.error(e); say('没加载出来，点这里重试'); go(1); const b = $('play'); b.disabled = false; b.onclick = () => location.reload(); }

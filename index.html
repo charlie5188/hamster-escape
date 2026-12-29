@@ -20,6 +20,8 @@
 <link rel="preload" as="script" href="props.js">
 <link rel="preload" as="script" href="loose.js">
 <link rel="preload" as="fetch" crossorigin href="tex/props.dat">
+<link rel="preload" as="script" href="motion.js">
+<link rel="preload" as="fetch" crossorigin href="tex/moves.json">
 <link rel="preload" as="script" href="body.js">
 <link rel="preload" as="script" href="world.js">
 <link rel="preload" as="script" href="room.js">
@@ -131,6 +133,8 @@ body.tp:not(.touch) #low{bottom:max(3.5%,22px)}body.tp:not(.touch) #acts{positio
 #log{background:#1d1630e0}#deeds{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,auto);gap:12px 40px;font-size:17px}#deeds li{display:flex;align-items:center;gap:12px;color:#fff3dc9c}#deeds li:before{content:"";flex:none;box-sizing:border-box;width:18px;height:18px;border-radius:50%;border:2px dashed #fff3dc66}#deeds li.on{color:var(--ink)}#deeds li.on:before{border:0;background:var(--seed);box-shadow:inset 0 0 0 5px #7a5422}
 #pin{position:absolute;left:max(18px,env(safe-area-inset-left));top:max(18px,env(safe-area-inset-top));padding:8px 14px;border-radius:12px;background:#1d1630d9;color:var(--seed);font-size:15px;max-width:44vw;opacity:0;transition:opacity .35s}#pin.on{opacity:1}
 #endH,#endP,.pre{white-space:pre-line}
+/* “真的走了”分两步：字看完（hold，先不出按钮），再停在空笼子的画面上（bare：只留按钮，late 才浮出来） */
+#end.hold .two{visibility:hidden}#end.bare{background:none;justify-content:flex-end;padding-bottom:max(28px,5vh)}#end.bare>:is(h2,p){display:none}#end.bare~#langs{display:none}#end.bare .two{opacity:0;pointer-events:none}#end.bare.late .two{opacity:1;transition:opacity 1.2s;pointer-events:auto}#end.bare #back,#end.bare .logB{text-shadow:0 1px 6px #000}
 .panel h1,.panel h2{margin:0;font-size:clamp(38px,6.4vw,52px);line-height:1.05;text-shadow:0 3px 18px #0008;max-width:7em}
 .panel p{margin:0;max-width:21em;text-shadow:0 1px 8px #000a}
 .go{padding:13px 30px;border-radius:14px;background:var(--coral);color:#2a0f14;font-weight:700;font-size:18px;box-shadow:0 5px 0 #a63f35}
@@ -247,6 +251,6 @@ body.tp:not(.touch) #low{bottom:max(3.5%,22px)}body.tp:not(.touch) #acts{positio
 <script src="lang.js"></script>
 <script>Lang.page()</script>
 <script src="load.js"></script>
-<script>Load.run(['lib/three.min.js','sculpt.js','wear.js','fluff.js','hamster.js','post.js','skirt.js','vrm.js','girl.js','models.js','props.js','body.js','world.js','loose.js','room.js','sense.js','litter.js','look.js','cast.js','xray.js','petcam.js','shell.js','game.js'])</script>
+<script>Load.run(['lib/three.min.js','sculpt.js','wear.js','fluff.js','hamster.js','post.js','skirt.js','vrm.js','girl.js','models.js','props.js','motion.js','body.js','world.js','loose.js','room.js','sense.js','litter.js','look.js','cast.js','xray.js','petcam.js','shell.js','game.js'])</script>
 </body>
 </html>
