@@ -287,7 +287,7 @@ let sayT = 0;
    只挑白天的感想，和最后一晚那句：夜里她睡着的时候要靠听她的呼吸，教操作的提示要反复看，都不配。
    一局里一句只念一次（记在 S.seen 里，跟着存档走）：天天听同一句会烦。
    改了 lang.js 里这几句，录音也得重做，做法见 tools/voice/README.md */
-const THINK = { '醒了。木屑味，很安全。': 'wake', '……还挺舒服的。': 'pat', '……团子。她是在叫我？': 'name', '越描越胖。……这是我？': 'draw', '……别看我。': 'away', '起飞了——': 'lift', '……她是要带我一起走？': 'crate' };
+const THINK = { '醒了。木屑味，很安全。': 'wake', '……还挺舒服的。': 'pat', '……团子。她是在叫我？': 'name', '越描越胖。……这是我？': 'draw', '……别看我。': 'away', '起飞了——': 'lift', '……她是要带我一起走？': 'crate', '她在闻我？……我有那么好闻吗。': 'sniff', '给你。……你也要过冬的。': 'give', '腿上很暖和。她一动也不敢动。': 'lap', '她的头顶！……这里最高。她一动也不敢动。': 'top' };
 const unsay = () => { $('thought').classList.remove('on'); A.think(); }; // 字幕被打断，声音也一起停
 function say(t, d = 3.8) { const k = 'v:' + THINK[t], v = A.think(S.seen.has(k) ? null : THINK[t]) || 0; if (v) S.seen.add(k); $('thought').textContent = t = tr(t); $('thought').classList.add('on'); sayT = Math.max(d, Lang.read(t), v && v + .4); /* 字幕等声音念完 */ }
 const HUSH = new Set(['loud', 'nutLoud', 'chips', 'keys', 'run', 'clawN']); // “轻点”“太响了”这些话：最后一晚吵不醒她，说了反而让人紧张
@@ -928,12 +928,12 @@ function owner(dt) {
     if (third()) { // 讲东西时从她肩膀边上越过你看过去；不讲的时候在侧前方，看得见你和她的脸
       P.yaw += angle((c ? Math.atan2(P.x - c[1], P.z - c[3]) + (tall ? .1 : .42) : (t < 3 ? 0 : own.ph) + 2.45 /* 她站起来转身的时候镜头不跟着转，不然天旋地转 */) - P.yaw) * e; P.pitch = lerp(P.pitch, c ? (tall ? -.1 : .12) : .34, e);
     } else { const [, gx, gy, gz] = c || g, dx = gx - P.x, dz = gz - P.z; P.yaw += angle(Math.atan2(-dx, -dz) - P.yaw) * e; P.pitch = lerp(P.pitch, clamp(Math.atan2(gy - P.y, Math.hypot(dx, dz)) + (c ? .2 : .38), -.9, .6), e); } // 比目标略抬高一点：正中间那对小指挤在画面底下不好看，让它们出画面
-    if (at('r1', 1.2)) say('起飞了——'); if (at('r2', SAY[0])) { say(tour()[0], 3.6); if (S.day === 4) S.seen.add('pack4'); } if (at('r3', SAY[1])) { say(tour()[1], 3.6); if (luggage()) S.seen.add('pack' + S.day); }
+    if (t > 1.2 && (sayT <= 0 || t > 3.6) && at('r1', 1.2)) say('起飞了——'); /* 等“她在闻我？”念完，别打断它；最晚 3.6 秒，后面还要讲东西 */ if (at('r2', SAY[0])) { say(tour()[0], 3.6); if (S.day === 4) S.seen.add('pack4'); } if (at('r3', SAY[1])) { say(tour()[1], 3.6); if (luggage()) S.seen.add('pack' + S.day); }
     if (tl > 17.2) { S.zone = 'room'; Track.begin(Math.hypot(P.x + 60, P.z + 117, 42)); P.f = 1; lastX = P.x; lastZ = P.z; drawSeeds(); setOwn('sit'); }
   } else if (own.st === 'sit') { // 她盘腿坐着看你。随便逛，只能带一样回去；爬到她腿上会更亲
     const k = ez(t / 1.4); person.visible = true; const bk = onBack(); own.f.bk = bk ? (own.f.bk || 0) + dt : 0; /* 你在她背后或者身上高处时，她朝前坐着，一动不动：她一转头，你就没地方抓了 */ person.set(PO.cross({ ...Room.LAP, p1: bk ? .1 : .1 + .16 * clamp(1.3 - Math.hypot(P.x - Room.LAP.x, P.z - Room.LAP.z) / 60, 0, 1) })); if (bk) person.look(Room.LAP.x, 48, Room.LAP.z - 90); else person.look(P.x, P.y, P.z); if (own.f.bk > .9) Room.climbUp(); if (P.f > 70 && !P.vy && at('crown', 0)) { A.purr(); say('她的头顶！……这里最高。她一动也不敢动。', 4.5); } head.mood(S.walk.bad ? 'smirk' : S.walk.lap ? 'tender' : S.walk.t < 12 ? 'sleepy' : 'calm'); if (t < 1.5) { cup(-8, 3.1, -20, 0, lerp(4.8, 9, k)); person.reach(1 - k, 1 - k); } else person.reach(0, 0); // 把你放下，手收回腿上
     if ((own.f.fit = (own.f.fit ?? 0) - dt) <= 0) { own.f.fit = t < 2.5 ? .3 : 1; Room.settle(); } // 她会往前探身看你，裙子和手跟着动，脚下的地形也跟着重量
-    S.walk.t -= dt; if (at('s1', .8)) say('她让我自己走走。看好路，晚上再来。', 5); if (at('s3', 6.5) && tour()[2]) say(tour()[2], 5); if (S.walk.t < 12 && at('s2', 0)) say('她打了个哈欠。快该回去了。');
+    S.walk.t -= dt; if (at('s1', .8)) say('她让我自己走走。看好路，晚上再来。', 5); if (t > 6.5 && sayT <= 0 && at('s3', 6.5) && tour()[2]) say(tour()[2], 5); if (S.walk.t < 12 && sayT <= 0 && at('s2', 0)) say('她打了个哈欠。快该回去了。');
     if (!S.walk.lap && P.f > 4.5 && Math.hypot(P.x + 8, P.z - 26) < 36) { S.walk.lap = true; S.trust = Math.min(5, S.trust + 1); S.stress = Math.max(0, S.stress - .25); A.purr(); own.gaze = t; found('lap'); say('腿上很暖和。她一动也不敢动。', 4.5); }
     if (own.gaze && t < own.gaze + 2.4 && performance.now() - own.look > 500) { const e = Math.min(1, dt * 2.2); P.yaw += angle(Math.atan2(P.x + 8, P.z - 26) - P.yaw) * e; P.pitch = lerp(P.pitch, .85, e); } // 爬上腿的那一刻，抬头看她一眼
     if (S.walk.t <= 0 || own.back) { own.back = false; leaveDen(true); S.daze = null; setOwn('fetch'); }
