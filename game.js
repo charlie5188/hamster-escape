@@ -145,10 +145,10 @@ const wm = (() => {
   x.putImageData(d, 0, 0); return new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), color: 0xfff6e4, transparent: true, opacity: .6, fog: false, depthWrite: false, side: T.DoubleSide });
 })();
 const body = (() => {
-  const { E, C, mesh } = Sculpt, { group, FC, FD, PK } = World, FU = '#c58f5c', g = group(bs), o = { len: .2, n: LITE ? 1500 : 5000, w: .018, clump: .12, fall: [0, -.35, 1], mine: true };
+  const { E, C, mesh } = Sculpt, { group, FC, FD, PK } = World, FU = '#c58f5c', TO = '#' + new T.Color(FU).lerp(new T.Color(PK), .12).getHexString() /* 毛足：手指手背也长白短毛，皮里只掺一点肉色。和 hamster.js 的脚一个做法 */, g = group(bs), o = { len: .2, n: LITE ? 2400 : 7000, w: .02, clump: .12, fall: [0, -.35, -1] /* 顺着胳膊往指尖倒，手指头才盖得住 */, mine: true };
   const paws = [-1, 1].map(s => {
-    const P1 = [C([s * .5, -.42, 1.5], [s * .06, -.08, .2], .52, .3, FU, { k: .3 }), E([0, -.02, -.12], [.3, .17, .32], PK, { k: .16, ck: .3, fur: 0 })];
-    [-.21, -.07, .08, .21].forEach((x, i) => P1.push(C([x, .02, -.32], [x * 1.55, .03, -.62 + Math.abs(i - 1.5) * .05], .085, .07, PK, { k: .06, fur: 0 }), E([x * 1.6, .05, -.7 + Math.abs(i - 1.5) * .05], [.03, .03, .09], '#fbe9dc', { k: .03, fur: 0 })));
+    const P1 = [C([s * .5, -.42, 1.5], [s * .06, -.08, .2], .52, .3, FU, { k: .3 }), E([0, -.02, -.12], [.3, .17, .32], TO, { k: .16, ck: .3, fur: .6 })];
+    [-.21, -.07, .08, .21].forEach((x, i) => P1.push(C([x, .02, -.32], [x * 1.55, .03, -.62 + Math.abs(i - 1.5) * .05], .09, .078, TO, { k: .06, fur: .42 }), E([x * 1.6, .05, -.7 + Math.abs(i - 1.5) * .05], [.03, .03, .09], '#fbe9dc', { k: .03, fur: 0 })));
     const p = group(g, s * 1.15, -1.75, -2.6); p.add(furred(mesh(P1, { s: .05, k: .12 }), o)); Hamster.limb(p, FU, 'arm'); return p;
   });
   // 鼠眼里不画鼻子和嘴：眼睛长在头两侧，正中间杵着一个鼻子像戴了面具。胡子的根也就不能露出来，不然是断的；几根也别聚到一点，不然像从胳膊肘里长出来。
@@ -1071,9 +1071,9 @@ const unGag = () => { const q = S.gag; if (!q) return; S.gag = null; q.off?.(); 
    第二次甩飞说“下次抓紧点” → “抓住了！” → 整架轮子晃、吱嘎响、木屑往外飞、脚一下一下打滑 → “再不停，要飞出去了” → 飞。松手随时能停。
    要一眼看出它贴在玻璃上，而不是陷进垫料里：
    - 镜头贴着玻璃从外面拍，它占大半个画面；轮子还在后面转。
-   - 四只脚的肉垫按在玻璃上，嘴边一团哈气一收一放；往下滑的时候，每个脚趾拖出一道印子。
+   - 四只毛茸茸的脚掌按在玻璃上（毛足鼠脚底全是短白毛，没有光着的粉色肉垫），嘴边一团哈气一收一放；往下滑的时候，每个脚趾拖出一道印子。
    - 滑到后脚碰着垫料就停，垫料的边露在它下面。 */
-const PADS = [0, 1].map(f => { const c = document.createElement('canvas'); c.width = c.height = 128; const q = c.getContext('2d'), e = (x, y, a, b, r = 0) => { for (const [k, l] of [[1.16, '#8f2f2c55'], [1, '#c4463f'], [.6, '#e58a7c']]) { q.fillStyle = l; q.beginPath(); q.ellipse(x, y, a * k, b * k, r, 0, TAU); q.fill(); } }; e(64, 82, 27, f ? 20 : 27); (f ? [[26, 44, -.5], [50, 26, -.15], [78, 26, .15], [102, 44, .5]] : [[18, 48, -.6], [40, 26, -.25], [64, 19, 0], [88, 26, .25], [110, 48, .6]]).forEach(([x, y, r]) => e(x, y, 9.5, 14, r)); return new T.CanvasTexture(c); });
+const PADS = [0, 1].map(f => { const c = document.createElement('canvas'); c.width = c.height = 128; const q = c.getContext('2d'), e = (x, y, a, b, r = 0) => { for (const [k, l] of [[1.14, '#a58f8155'], [1, '#eadacb'], [.5, '#e9c6b8']]) { q.fillStyle = l; q.beginPath(); q.ellipse(x, y, a * k, b * k, r, 0, TAU); q.fill(); } q.lineWidth = 1.5; for (let i = 0; i < 90; i++) { const t = i * 2.4, k = .2 + .75 * (i * .618 % 1), d = .22 + .14 * Math.sin(i * 7.1), at = m => [x + Math.cos(t + r) * a * m, y + Math.sin(t + r) * b * m]; q.strokeStyle = ['#fffaf2', '#f3e6d8', '#d8c4b4'][i % 3]; q.beginPath(); q.moveTo(...at(k)); q.lineTo(...at(k + d)); q.stroke(); } /* 压扁的短毛，从中间往外散 */ }; e(64, 82, 27, f ? 20 : 27); (f ? [[26, 44, -.5], [50, 26, -.15], [78, 26, .15], [102, 44, .5]] : [[18, 48, -.6], [40, 26, -.25], [64, 19, 0], [88, 26, .25], [110, 48, .6]]).forEach(([x, y, r]) => e(x, y, 9.5, 14, r)); return new T.CanvasTexture(c); });
 const tight = () => S.flung > 1 && (own.st === 'away' || own.st === 'sleep') && !S.last && (S.phase === 'night' || S.visitedDay || S.day > 1 && !bedDay(S.day)); // 她正在跟前就照旧甩飞。第一天和换垫料那天，要等她来过才算
 function rock() { // 整架轮子以底座为支点晃
   const w = World.spinG.parent, k = calm ? 0 : S.hot ** 1.5, a = k * .075 * Math.sin(S.t * 14), b = k * .055 * Math.sin(S.t * 10.3 + 1); w.rotation.set(b, 0, a); w.position.set(-30 - Math.sin(a) * 12.6, B + 12.6 * Math.cos(a), -13 + Math.sin(b) * 12.6);

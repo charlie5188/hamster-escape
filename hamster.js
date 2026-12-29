@@ -10,24 +10,24 @@ const Hamster = (() => {
   /* 嘴。以前是在脸上贴一片红色，嘴线、红色、下巴各算各的，张大了就对不齐。
      现在皮上真的有一道口子：上沿是“ω”（lobe），下沿离上沿 gap(x)，这条窄缝跟着下巴的骨头被拉开；缝里的皮不画（见 hide 里的 discard），露出后面凹进去的口腔。
      嘴线、口腔的边、牙根都从同一个曲面 mS 上取点、挂同样的骨头，所以张多大都是同一条边。 */
-  const MT = 1.66, MW = .34, MG = .26, lobe = x => MT - .15 * Math.sin(Math.min(1, Math.abs(x) / MW) * Math.PI * .78), gap = x => MG * Math.max(0, 1 - (x / MW) ** 2) ** .9, NB0 = MT + .28;
+  const MT = 1.73, MW = .38, MG = .26, lobe = x => MT - .15 * Math.sin(Math.min(1, Math.abs(x) / MW) * Math.PI * .78), gap = x => MG * Math.max(0, 1 - (x / MW) ** 2) ** .9, NB0 = MT + .36;
   /* 离嘴缝多远：鼻子底下那道竖线（人中）加上左右两撇。闭着嘴时没有另外的“嘴线”模型，就是皮上的一道沟，沟里颜色深一点、毛往两边分开。
      以前是贴在脸上的两根细管子，近看像拿软管弯出来的 */
   const seam = (x, y) => { const a = Math.abs(x), v = Math.hypot(a, Math.max(0, y - NB0, MT - y)); let d = 9; for (let i = 0; i <= 12; i++) { const u = i / 12 * MW; d = Math.min(d, Math.hypot(a - u, y - lobe(u))); } return Math.min(v, d); };
   /* 轮廓照着真的三线仓鼠（侏儒仓鼠）量的，它和老鼠、和熊的区别都在比例上：
      - 侧面是一颗放低、拉长的蛋：长大约是高的两倍，从鼻尖到后背一条线顺着上去，最高点在后半身，再圆圆地收到屁股。身子一高一圆，就成了一颗球上插着一张脸；
      - 毛短而顺（FL），轮廓才看得清。毛一长一炸，脸和身子的形状全糊掉；
-     - 头是一整块楔形：从肩膀一路直着收到鼻尖，中间没有坎。别在平脸上另插一截嘴筒，那样从正面看就是熊和老鼠的合体，眼睛再对也丑；
-     - 正脸是个倒三角，从两眼往鼻尖收。比例是对着真仓鼠正脸照量的：两眼的间距约是两耳间距的 .55–.6（改了头宽或耳朵，EX 要跟着调，看的是比例），鼻头在眼睛下面差不多一个眼距。眼睛分得再开、鼻子再高，就成了一张又宽又平的呆脸；
-     - 嘴藏在鼻子底下、往后缩。人从前上方看，只看得见鼻头下面一小道；
+     - 头短，前端圆而钝：从肩膀顺着下来，到嘴边收成一个圆头，中间没有坎。收成尖锥就是老鼠，在平脸上另插一截嘴筒就是熊；
+     - 整张脸最靠前的一点是鼻头，嘴在它下面往后缩。嘴边两瓣肉一鼓到鼻子前面，就成了猫；
+     - 五官要紧凑：两眼的间距约是两耳间距的 .6（对着真仓鼠正脸照量的；改了头宽或耳朵，EX 要跟着调，看的是比例），鼻头在眼睛下面约 .9 个眼距。眼睛分得再开、鼻子再低，就散了，成了一张呆脸；
      - 腮平时是空的，塞了吃的才鼓（uCk）；
      - 眼睛是两颗凸出来的黑珠子，斜斜朝外（见 EF）。完全朝前，侧面看就只剩一道斜缝；
      - 耳朵是竖着的椭圆，薄，离得开，根部收窄；圆片立在头顶是米老鼠，也是熊；
-     - 肚子贴着地，站着时腿藏在毛里，只露出脚。
+     - 肚子贴着地，站着时腿藏在毛里，只露出脚。脚是毛足：脚背、脚趾、脚底全是白毛，只比身上的短而稀，没有光着的粉色肉垫。
      AX、AY、AZ 是耳朵中心，AS 是耳朵大小；上色、蒙皮、挠耳朵都按它们算。TZ 是屁股后面，尾巴从这里长出来 */
-  const AX = 1.36, AY = 3.66, AZ = .9, AS = .74, TZ = -3.48, TY = 1.85;
+  const AX = 1.4, AY = 3.62, AZ = .95, AS = .76, TZ = -3.48, TY = 1.85;
   // EX、EY、EZ：眼睛大概在脸上哪里（真正的位置由脸的曲面算出来，见 EF）；YS 眼睛竖着拉长多少；ES 眼睛整个多大（眼珠半径是 .53 * ES）
-  const EX = .66, EY = 2.82, EZ = 2.6, YS = .94, ES = .62, EIN = -.02; // EIN：眼珠往脸外（正）或往里（负）挪多少。凸太多，斜着看时远的那只像挂在脸外面
+  const EX = .71, EY = 2.72, EZ = 2.95, YS = .97, ES = .7, EIN = -.02; // EIN：眼珠往脸外（正）或往里（负）挪多少。凸太多，斜着看时远的那只像挂在脸外面
   // 骨头的原位。成对的都是先 -x 后 +x
   const REST = { hip: V3(0, 2, -1.5), spine: V3(0, 2.2, -.4), chest: V3(0, 2.2, .5), head: V3(0, 2.3, 1), muz: V3(0, MT + .2, 3.25), jaw: V3(0, MT - .15, 2.4), tail: V3(0, TY - .04, TZ + .1) }, PAR = { spine: 'hip', chest: 'spine', head: 'chest', muz: 'head', jaw: 'head', tail: 'hip' };
   const pair = (n, p, f) => [-1, 1].forEach((s, i) => { REST[n + i] = f(s); if (p) PAR[n + i] = p; });
@@ -65,18 +65,18 @@ const Hamster = (() => {
   const X = '#ffffff', parts = [
     /* 身子、肩、头三大块。第一块最高也最圆，屁股就是它的后半球；肩比两头都矮一点，后颈才有一道浅浅的弯，再矮就成了驼峰。
        背也不能再高：从正面、身后看，背会从两只耳朵中间冒出来，像额头又高又尖 */
-    E([0, 2.1, -1.35], [2.1, 1.96, 2.45], X), E([0, 2.0, .15], [1.62, 1.72, 1.9], X, { k: 1.2 }), E([0, 2.62, 1.45], [1.26, 1.24, 1.45], X, { k: .8 }),
-    /* 脸：一根粗锥子从头顶收到鼻尖，后面两块只是把它的侧面和下巴填平，不能鼓出来自成一坨 */
-    C([0, 2.44, 1.2], [0, MT + .24, 3.86], 1.36, .35, X, { k: .5 }), E([0, 2.2, 2.7], [.84, .78, 1.05], X, { k: .5 }), E([0, MT + .02, 2.75], [.62, .6, 1.1], X, { k: .5 }), E([0, MT - .26, 3.3], [.24, .16, .3], X, { k: .25 }) /* 小下巴：缩在鼻子后面，平视、俯视都不显眼 */,
+    E([0, 2.16, -1.2], [2.12, 2.04, 2.36], X), E([0, 2.04, .2], [1.68, 1.76, 1.9], X, { k: 1.2 }), E([0, 2.5, 1.62], [1.4, 1.27, 1.62], X, { k: .8 }),
+    /* 脸：前两块是圆钝的头前端，互相融得很开，不能鼓出来自成一坨 */
+    E([0, 2.0, 2.84], [1.0, .74, 1.1], X, { k: .4 }) /* 顶面压低：再高就从下面斜着切掉眼睛的内角，平视时一脸委屈 */, E([0, MT + .06, 2.6], [.82, .68, 1.02], X, { k: .5 }), E([0, MT + .46, 3.6], [.4, .34, .5], X, { k: .42 }) /* 鼻尖：整张脸最靠前的就是它。从这里往下直接往后收到下巴，嘴才藏得住 */, E([0, 2.66, 2.66], [.36, .5, .95], X, { k: .34 }) /* 两眼之间的鼻梁：垫高一点，斜着看时远的那只眼才藏得住，不会像挂在脸外面 */, E([0, MT - .22, 3.12], [.3, .2, .34], X, { k: .3 }) /* 小下巴：缩在鼻子后面，平视、俯视都不显眼 */,
     C([0, TY, TZ + .3], [0, TY + .06, TZ - .26], .25, .15, X, { k: .3 })]; // 尾巴：短短一小截白毛尖
   [-1, 1].forEach(s => parts.push(
-    E([s * .7, 1.9, 1.35], [.84, .84, 1.2], X, { k: .7 }) /* 腮：空着时就是收进去的，塞了吃的才鼓（uCk） */, E([s * .16, MT + .1, 3.66], [.27, .24, .4], X, { k: .28 }) /* 嘴边两瓣肉，胡须长在这上面 */,
+    E([s * .8, 1.94, 1.7], [.9, .86, 1.15], X, { k: .6 }) /* 腮：空着时就是收进去的，塞了吃的才鼓（uCk） */, E([s * .22, MT + .14, 3.42], [.32, .24, .4], X, { k: .3 }) /* 嘴边两瓣肉，胡须长在这上面。要比鼻尖靠后、扁扁的：一鼓到鼻子前面就成了猫嘴 */,
     E([s * 1.16, 1.5, -1.65], [1.08, 1.3, 1.65], X, { k: .9 }) /* 大腿根那一大团：真仓鼠站着时，整条后腿都裹在这里面 */, E([s * .74, 1.6, -2.3], [1.16, 1.34, 1.36], X, { k: s < 0 ? .8 : .42 }) /* 屁股两瓣：缝浅浅的就好，深了像人 */,
     E([s * .98, 1.3, 1.0], [.8, 1.0, .95], X, { k: .8 }) /* 肩：前腿从这底下伸出来 */, E([s * .45, 1.34, 1.3], [.95, .98, 1.1], X, { k: .7 }) /* 胸口的毛垂下来，站着时前腿只露出脚 */, E([s * (AX - .3), AY - .72, AZ + .02], [.42, .38, .34], X, { k: .5 }) /* 耳根 */));
   /* 眼睛自己的一套坐标（EF）：C 眼珠中心，W 朝外看的方向（贴着脸的法线），V 朝上，U 朝耳朵那边。都按 +x 那只算，另一只镜像。
      眼睛长在脸往两边斜下去的地方，拿“正面看过去有多深”来描述它，眼睛就被压成一条斜缝 */
   const F0 = (x, y, z) => Sculpt.field(parts, .6, x, y, z), grad = (F, x, y, z, e = .02) => V3(F(x + e, y, z) - F(x - e, y, z), F(x, y + e, z) - F(x, y - e, z), F(x, y, z + e) - F(x, y, z - e)).normalize();
-  const EF = (() => { const C = V3(EX, EY, EZ); for (let i = 0; i < 12; i++) C.addScaledVector(grad(F0, C.x, C.y, C.z, .12), -F0(C.x, C.y, C.z)); const W = grad(F0, C.x, C.y, C.z, .3); W.y *= .3; W.z += .06; /* 再往外偏一点：从侧面看也是圆的，不是一条缝 */ W.normalize(); const V = V3(0, 1, 0).addScaledVector(W, -W.y).normalize(), U = V3().crossVectors(V, W); C.addScaledVector(W, -.17 * ES); C.z += .05; /* 往前挪一点：从正面看，靠鼻梁那边不会被脸挡掉一截，眼睛还是圆的 */ return { C, U, V, W }; })();
+  const EF = (() => { const C = V3(EX, EY, EZ); for (let i = 0; i < 12; i++) C.addScaledVector(grad(F0, C.x, C.y, C.z, .12), -F0(C.x, C.y, C.z)); const W = grad(F0, C.x, C.y, C.z, .3); W.y *= .3; W.z += .06; /* 再往外偏一点：从侧面看也是圆的，不是一条缝 */ W.normalize(); const V = V3(0, 1, 0).addScaledVector(W, -W.y).normalize(), U = V3().crossVectors(V, W); C.addScaledVector(W, -.16 * ES); C.z += .17; /* 往前挪一点：从正面看，靠鼻梁那边不会被脸挡掉一截，眼睛还是圆的 */ return { C, U, V, W }; })();
   const eL = (ax, y, z) => { const d = V3(ax, y, z).sub(EF.C); return V3(d.dot(EF.U), d.dot(EF.V), d.dot(EF.W)); }, eM = (q, s = 1) => { const p = EF.C.clone().addScaledVector(EF.U, q.x).addScaledVector(EF.V, q.y).addScaledVector(EF.W, q.z); p.x *= s; return p; };
   const eyeD = (ax, y, z) => { const q = eL(ax, y, z); return Math.hypot(q.x, q.y / YS, q.z) / ES; };
   // 没有眼窝的话，眼睛这里的脸有多高（沿着 W 量）。拟合成多项式，着色器里随时能算：闭眼时皮毛就落在这个高度，和周围是一张平的脸
@@ -94,7 +94,7 @@ const Hamster = (() => {
   function weigh(x, y, z) {
     const L = limbAt(x, y, z); if (L) { const k = L.f ? ss(.72, 1.28, L.t) : ss(.66, 1.34, L.t); return [[ID[(L.f ? 'arm' : 'leg') + L.i], 1 - k], [ID[(L.f ? 'fore' : 'shin') + L.i], k]]; }
     const o = [], ax = Math.abs(x), i = x > 0 ? 1 : 0, hw = headW(y, z), a0 = ss(-2.5, -.8, z), a1 = ss(-1, .5, z); let h = hw;
-    const e = onEar(ax, y, z) ? 1 : 0 /* 耳朵自己转，头皮不跟。脖子这里已经跟着四块骨头动，再加一块就会挤掉别的，低头时耳朵后面断出一个圆斑 */; if (e > 0) { o.push([ID['ear' + i], h * e]); h *= 1 - e; }
+    const e = onEar(ax, y, z) ? ss(.01, .2, F0(ax, y, z)) /* 贴着头皮的一圈慢慢过渡，耳朵往后贴时根上才不会扯出一个尖角 */ : 0 /* 耳朵自己转，头皮不跟。脖子这里已经跟着四块骨头动，再加一块就会挤掉别的，低头时耳朵后面断出一个圆斑 */; if (e > 0) { o.push([ID['ear' + i], h * e]); h *= 1 - e; }
     const jf = ss(0, MG, lobe(ax) - y), mz = ss(2.95, 3.6, z) * (1 - jf) * (1 - ss(.6, 1.1, ax)) * ss(MT + 1, MT + .6, y), jw = ss(2.0, 2.8, z) * jf * (1 - ss(.6, 1.35, ax)), br = REST.brow1, bw = 1 - ss(.32, .85, Math.hypot(ax - br.x, (y - br.y) * 1.3, z - br.z)); o.push([ID.muz, h * mz], [ID.jaw, h * jw]); h *= Math.max(0, 1 - mz - jw); if (bw > 0) { o.push([ID['brow' + i], h * bw]); h *= 1 - bw; }
     const tl = z < TZ && Math.hypot(x, y - TY) < .4 ? ss(TZ, TZ - .2, z) : 0, b = 1 - hw; o.push([ID.head, h], [ID.chest, a1 * b], [ID.spine, a0 * (1 - a1) * b], [ID.tail, (1 - a0) * b * tl], [ID.hip, (1 - a0) * b * (1 - tl)]);
     return o;
@@ -126,7 +126,7 @@ const Hamster = (() => {
     mesh([E([x, -.25, b + .05], [.72, .98, .86], X), C([x, 0, b], [x, -H, b], .74, .43, X, { k: .3 }), C([x, -H, b], [x, -H - K, b], .4, .2, X, { k: .14 })], { s: LITE ? .14 : .11, k: .3 })]; });
   /* 耳朵：一片薄薄的、竖着的椭圆，根部收窄卷成漏斗，边上微微往外翻，里面有一道浅浅的软骨。泥团的格子有 .15 厘米，捏不出这么薄的东西。
      先在平面上画出轮廓（u 绕一圈，v 从心到边），再弯；ED 是耳朵口朝哪（+x 那只） */
-  const eT = new T.Matrix4(), eTi = new T.Matrix4(), ED = V3(), earW = (y, lo) => .53 * (1 - .42 * lo) * (1 - .06 * ss(.4, 1, y)), earZ = (x, y, r, lo) => -.23 * (1 - r * r) * (1 - .3 * ss(.2, 1, y)) + .05 * ss(.78, 1, r) * ss(-.7, .1, y) + .34 * lo * r * Math.abs(x) + .045 * Math.exp(-(((x + .28 - y * .1) / .16) ** 2)) * ss(.55, .1, Math.abs(y + .1)) - .1 * y * y * ss(0, 1, y);
+  const eT = new T.Matrix4(), eTi = new T.Matrix4(), ED = V3(), earW = (y, lo) => .53 * (1 - .42 * lo) * (1 - .06 * ss(.4, 1, y)), earZ = (x, y, r, lo) => -.23 * (1 - r * r) * (1 - .3 * ss(.2, 1, y)) + .05 * ss(.78, 1, r) * ss(-.7, .1, y) + .16 * lo * r * Math.abs(x) - .3 * lo * lo /* 根部往头里埋，不然下缘会从毛里翘出来一个尖钩 */ + .045 * Math.exp(-(((x + .28 - y * .1) / .16) ** 2)) * ss(.55, .1, Math.abs(y + .1)) - .1 * y * y * ss(0, 1, y);
   { const e = new T.Euler(-.2, .62, -.42, 'YXZ'); eT.makeRotationFromEuler(e); eTi.copy(eT).invert(); ED.set(0, 0, 1).applyMatrix4(eT); }
   const earGeo = (() => { const nu = LITE ? 28 : 44, nv = LITE ? 7 : 11, P = [], I = [], v = V3(); let o = 0, k = AS / .74;
     for (const s of [-1, 1]) for (const f of [1, -1]) { // f：1 正面，-1 背面
@@ -144,19 +144,19 @@ const Hamster = (() => {
      paw 脚，arm 鼠眼视角里自己的胳膊；patch 大块的花斑 */
   const cow = (x, y, z) => { const n = n1(x * .8 + 1, y * .7, z * .8) * .5, d = (a, b, c, r) => Math.hypot(x - a, y - b, (z - c) * .85) - r + n * .8; return ss(.16, -.16, Math.min(d(1.5, 3.3, 2.5, 1.35), d(-AX, AY, AZ, 1.1), d(-.7, 4, -1.4, 1.75), d(1.8, 2.2, -2.7, 1.5))); };
   const COATS = {
-    caramel: { name: '焦糖', back: '#cf9b69', side: '#e7c69e', belly: '#fff8ec', stripe: '#6d4630', buff: '#efd0a2', sa: .95, arc: .5, ag: .45, ear: '#b98a70', paw: '#fdf3e4', arm: '#ecd3b2' },
-    pudding: { name: '布丁', back: '#e6bf86', side: '#f0d8ae', belly: '#fff8ec', stripe: '#cc9860', buff: '#f6e0b4', sa: .5, arc: .2, ag: .2, ear: '#e0ab86', paw: '#fff3dc', arm: '#f4e2c4' },
-    winter: { name: '三线', back: '#6a5f58', side: '#8c7e75', belly: '#ffffff', stripe: '#1d1614', buff: '#c6b3a0', sa: 1.05, arc: 1, ag: .3, ear: '#6b6461', paw: '#f7f1e9', arm: '#cbc3bb' },
-    pearl: { name: '银狐', back: '#f1ece5', side: '#f8f5f0', belly: '#ffffff', stripe: '#9d9794', buff: '#f6f1e8', sa: .7, arc: .22, ag: .3, ear: '#c9b9b4', paw: '#ffffff', arm: '#efe9e1' },
-    lilac: { name: '紫仓', back: '#9d97ab', side: '#bab3c2', belly: '#f8f5f7', stripe: '#4e485e', buff: '#cbc0c6', sa: .9, arc: .75, ag: .6, ear: '#90869a', paw: '#f5f0f4', arm: '#d2cad8' },
-    cow: { name: '奶牛', back: '#fbf6ee', side: '#fdf9f3', belly: '#ffffff', stripe: '#fbf6ee', buff: '#fdf9f3', sa: 0, arc: 0, ag: 0, ear: '#6d5f5d', paw: '#fffaf4', arm: '#f3ece2', spot: '#463c3b', patch: cow },
-  }; // arm 是第一人称里看见的那两条胳膊：和身上一样，越往爪子越白
+    caramel: { name: '焦糖', back: '#cf9b69', side: '#e7c69e', belly: '#fff8ec', stripe: '#6d4630', buff: '#efd0a2', sa: .95, arc: .5, ag: .45, ear: '#b98a70', paw: '#fdf3e4', arm: '#f8ead6' },
+    pudding: { name: '布丁', back: '#e6bf86', side: '#f0d8ae', belly: '#fff8ec', stripe: '#cc9860', buff: '#f6e0b4', sa: .5, arc: .2, ag: .2, ear: '#e0ab86', paw: '#fff3dc', arm: '#faeed8' },
+    winter: { name: '三线', back: '#6b6461', side: '#918780', belly: '#ffffff', stripe: '#211c1b', buff: '#cbbfb2', sa: 1.05, arc: 1, ag: .3, ear: '#6b6461', paw: '#f7f1e9', arm: '#efe9e2' },
+    pearl: { name: '银狐', back: '#f1ece5', side: '#f8f5f0', belly: '#ffffff', stripe: '#9d9794', buff: '#f6f1e8', sa: .7, arc: .22, ag: .3, ear: '#c9b9b4', paw: '#ffffff', arm: '#f6f2ec' },
+    lilac: { name: '紫仓', back: '#9d97ab', side: '#bab3c2', belly: '#f8f5f7', stripe: '#4e485e', buff: '#cbc0c6', sa: .9, arc: .75, ag: .6, ear: '#90869a', paw: '#f5f0f4', arm: '#ece7ed' },
+    cow: { name: '奶牛', back: '#fbf6ee', side: '#fdf9f3', belly: '#ffffff', stripe: '#fbf6ee', buff: '#fdf9f3', sa: 0, arc: 0, ag: 0, ear: '#6d5f5d', paw: '#fffaf4', arm: '#f7f1e9', spot: '#463c3b', patch: cow },
+  }; // arm 是第一人称里看见的那两条胳膊：和第三人称的前腿一样是白的，只比爪子深一点点
   for (const k in COATS) for (const p of ['back', 'side', 'belly', 'stripe', 'buff', 'ear', 'paw', 'arm', 'spot']) if (COATS[k][p]) COATS[k][p] = col(COATS[k][p]);
   const K = { pink: col('#e9a99c'), nose: col('#e78e8b'), liner: col('#1d1311') }, c0 = new T.Color(), c1 = new T.Color(), n1 = (x, y, z) => Math.sin(x * 2.1 + Math.sin(z * 1.3) * 1.4) * Math.sin(z * 1.7 + y) * .5, n2 = (x, y, z) => Math.sin(x * 9.1 + z * 6.7 + Math.sin(y * 5)) * Math.sin(y * 8.3 - z * 5.1 + x * 2) * .5;
   const earD = (ax, y, z) => Math.hypot((ax - AX) / (.95 * AS), (y - AY) / (1.02 * AS), (z - AZ) / .72), tailD = (x, y, z) => z < TZ + .02 ? Math.hypot(x, y - TY - .02 - (TZ - z) * .2) : 9;
   const inEar = (x, nx, ny, nz) => ss(.0, .3, nx * Math.sign(x) * ED.x + ny * ED.y + nz * ED.z); // 是不是耳朵朝里的那一面
   // 白肚子到哪里为止：身侧三个尖往下扎、中间两道白拱往上顶，腮帮子底下再连成一片
-  const CUSP = z => { const a = z > -.98 ? (z - 1.02) / 2 : -1 - (z + .98) / -1.86 * -1; return Math.abs(Math.sin(Math.PI * a)) ** .8; }, whiteTop = z => z > 1.02 ? lerp(lerp(1.5, 1.86, ss(1.1, 2, z)), MT + .02, ss(2.1, 3.1, z)) : lerp(z > -.4 ? 1.5 : 1.74, z > -.98 ? 2.72 : 2.5, CUSP(z)) - .5 * ss(-2.9, -3.3, z);
+  const CUSP = z => { const a = z > -.98 ? (z - 1.02) / 2 : -1 - (z + .98) / -1.86 * -1; return Math.abs(Math.sin(Math.PI * a)) ** .8; }, whiteTop = z => z > 1.02 ? lerp(lerp(1.5, 1.86, ss(1.1, 2, z)), MT + .3, ss(2.1, 3.1, z)) : lerp(z > -.4 ? 1.5 : 1.74, z > -.98 ? 2.72 : 2.5, CUSP(z)) - .5 * ss(-2.9, -3.3, z);
   // 某个位置该是什么颜色。皮和每根毛都问它，所以换花色时重新问一遍就行
   function tint(o, x, y, z, nx, ny, nz, C) {
     let ax = Math.abs(x); const L = limbAt(x, y, z);
@@ -172,22 +172,22 @@ const Hamster = (() => {
     // 身侧三道拱
     { const zz = z + w * .3 + (y - 2) * .16 /* 拱往后斜一点，毛是往后倒的 */, c = CUSP(zz), yb = whiteTop(zz), h = y + w * .2 + w2 * .16 - yb, side = ss(1, 1.75, ax), body = ss(1.95, 1.2, z);
       o.lerp(C.buff, .5 * C.arc * Math.exp(-(((h - .1) / .3) ** 2)) * side); o.lerp(C.stripe, C.arc * (.22 + .74 * (1 - c) ** 1.1) * Math.exp(-(((h - .5) / .44) ** 2)) * side * body * ss(-3.3, -2.6, z)); { const f = ss(1.3, 2.3, z); o.lerp(C.buff, .5 * f * Math.exp(-(((h - .35) / .42) ** 2))); o.lerp(C.belly, ss(lerp(.2, .5, f), lerp(-.26, -.34, f), h)); } } /* 脸上的白是慢慢化开的，从嘴边扫到眼睛底下；身侧的才是清楚的边 */
-    { const d = Math.hypot((ax - .3) / .5, (y - MT - .02) / .5, (z - 3.95) / .75) + w2 * .12; o.lerp(C.belly, .85 * ss(1.15, .35, d) * (1 - .75 * ss(.24, .1, ax) * ss(MT + .2, MT + .4, y))); } // 鼻子两边那两瓣白；正中间的深色一直连到鼻头，脸才显得窄、有轮廓
+    { const d = Math.hypot((ax - .34) / .62, (y - MT - .1) / .62, (z - 3.75) / 1) + w2 * .12; o.lerp(C.belly, .92 * ss(1.2, .5, d) * (1 - .75 * ss(.24, .1, ax) * ss(MT + .2, MT + .4, y))); } // 鼻子两边那两瓣白；正中间的深色一直连到鼻头，脸才显得窄、有轮廓
     { const q = eL(ax, y, z); o.lerp(C.buff, .3 * ss(.75, .1, Math.hypot(q.x * .7 + .1, q.y - .5, q.z)));  } /* 眼睛上面一点点浅色，淡到看不出形状：再白就成了一对八字眉。眼眶那圈深色在着色器里（rimc）：睁眼时才有，闭上眼那里就是脸 */
     o.lerp(C.buff, .4 * C.arc * ss(1, .3, Math.hypot((ax - 1.75) / .5, (y - 3.55) / .55, (z - .7) / .6))); // 耳朵后面那撮浅毛
     if (z < -2.2) { o.lerp(C.belly, .92 * ss(.95, .4, Math.hypot(x * .95, y - TY + .28)) * ss(-2.4, -2.9, z)); o.multiplyScalar(1 - .2 * Math.exp(-((ax / .12) ** 2)) * ss(-2.7, -3, z) * ss(TY + .1, TY - .25, y) * ss(.5, 1, y)); } // 尾巴底下一小片白，缝里暗一点
     o.multiplyScalar(1 - .2 * ss(1.0, .3, Math.hypot(x / 1.2, (y - MT + .72) / .42, (z - 2.75) / .8))); // 下巴底下暗一点，头和胸口才分得开
     if (C.patch) o.lerp(C.spot, C.patch(x, y, z) * ss(1.2, 1.7, y));
-    if (E1) { const q = E1.r, n = inEar(x, nx, ny, nz), on = ss(-1, -.72, E1.y); /* 耳背：短短的深色绒毛，边上一圈浅；里面是带点灰的肉色，越往里越深，边上有一层细白毛 */ o.lerp(C.ear, on * (.55 + .45 * ss(-.6, .4, E1.y))); o.lerp(C.side, .5 * on * ss(.72, .98, q) * (1 - n)); c1.copy(K.pink).lerp(C.ear, .42).multiplyScalar(1 - .5 * ss(.8, .05, Math.hypot(q, 0) - .25 * ss(0, -.8, E1.y))); o.lerp(c1, n * ss(-1.02, -.9, E1.y)); o.lerp(C.belly, .34 * n * on * ss(.6, .95, q)); }
+    if (E1) { const q = E1.r, n = inEar(x, nx, ny, nz), on = ss(-1, -.72, E1.y); /* 耳背：短短的深色绒毛，边上一圈浅；里面是带点灰的肉色，越往里越深，边上有一层细白毛 */ o.lerp(C.ear, on * (.55 + .45 * ss(-.6, .4, E1.y))); o.lerp(C.side, .5 * on * ss(.72, .98, q) * (1 - n)); c1.copy(K.pink).lerp(C.ear, .28).lerp(C.belly, .22).multiplyScalar(1 - .42 * ss(.8, .05, Math.hypot(q, 0) - .25 * ss(0, -.8, E1.y))); o.lerp(c1, n * ss(-1.02, -.9, E1.y)); o.lerp(C.belly, .34 * n * on * ss(.6, .95, q)); }
     { const q = tailD(x, y, z); if (q < .5) o.lerp(C.belly, ss(.44, .26, q)); } return o;
   }
-  const FL = .42; // 毛整体多长。短而顺，看得见身子的轮廓；毛一长，轮廓全糊掉，就是一颗炸毛的球
+  const FL = .52; // 毛整体多长。短而顺，看得见身子的轮廓；毛一长，轮廓全糊掉，就是一颗炸毛的球
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i), ax = Math.abs(x), nx = nor.getX(i), ny = nor.getY(i), nz = nor.getZ(i), er = earD(ax, y, z), E1 = onEar(ax, y, z), eye = z > 1.6 ? eyeD(ax, y, z) : 9, L = limbAt(x, y, z);
     let len = lerp(.54, .33, headW(y, z)); /* 短而密，像毛绒玩具；长毛一条条的，反而显老 */ len = lerp(len, .4, ss(1.5, .8, Math.hypot((ax - 1.6) / 1.1, (y - 1.7) / .9, (z - 1.7) / 1.2))) /* 腮后面那一圈蓬一点，头和身子之间才不是硬硬的一道 */; len = lerp(len, .13, ss(2.7, 3.45, z) * (1 - ss(.8, 1.4, ax))); len *= lerp(1, .86, ss(1.4, .5, y));
     len = lerp(len, Math.min(len, .26), 1 - ss(1.1, 1.7, er)); // 耳朵周围一圈也收短，不然耳根会炸毛
     if (E1) len = lerp(.11, E1.r > .62 ? .09 : .02, inEar(x, nx, ny, nz));
-    if (eye < 1.25) len = lerp(len, Math.min(len, .13), ss(1.25, .85, eye)) * ss(.5, .65, eye); // 眼睛一圈的毛收短：毛太长会搭到眼珠上，边缘像被啃过
+    if (eye < 1.25) len = lerp(len, Math.min(len, .09), ss(1.25, .85, eye)) * ss(.5, .65, eye); // 眼睛一圈的毛收短：毛太长会搭到眼珠上，边缘像被啃过
     if (z > 3.1) { const d = seam(x, y), nb = Math.hypot(ax * .8, y - MT - .42); len = lerp(len, .12, ss(.85, .5, Math.hypot(ax * .85, y - MT - .05))); len *= lerp(ss(.014, .09, d), ss(.0, .045, d), ss(MT - .02, MT + .06, y)); if (nb < .36) len = Math.min(len, lerp(.06, .12, ss(.17, .36, nb))); } // 嘴边是一层贴着肉的短绒，越靠近嘴缝和鼻子越短
     if (L) len = L.f ? lerp(.44, .25, ss(.4, 1.6, L.t)) : lerp(.5, .28, ss(.6, 1.7, L.t)), len *= lerp(1, .3, ss(1.72, 1.98, L.t)); // 胳膊腿也是毛茸茸的：毛太短就成了一根白塑料管。到手腕收短：那一头塞在爪子里，长毛会从爪子上面翻出来打结
     else { const q = tailD(x, y, z); if (q < .9) len = q < .34 ? .16 : len * ss(.05, .8, q); }
@@ -217,7 +217,7 @@ const Hamster = (() => {
   float ew(vec3 p){float w=smoothstep(.66,.54,el(p));return w>0.?w*max(uBk,lm(p)):0.;}
   float cw(vec3 p){return uBk*smoothstep(1.16,.7,el(p));} // 闭上以后，眼窝和它外面一圈一起落到脸的高度，不留坑也不鼓包
   vec3 ey(vec3 p){if(el(p)>1.2)return p;vec3 q=eL(p),d=q/${ES.toFixed(3)};d.y/=${YS};vec2 g=q.xy*1.06;float a=${ES.toFixed(3)}*sqrt(max(.006,.262-dot(d.xy,d.xy)*.98))+(${EIN.toFixed(3)})-uSk,b=ef(g),h=clamp(.5+(a-b)*8.,0.,1.);vec3 r=mix(q,vec3(g,mix(b,a,h)+h*(1.-h)*.0625),ew(p)); /* 眼皮：贴着眼珠，但四周不低于脸。只贴眼珠的话，边上凹进去一圈，眨到一半就是脸上凸着一颗毛球 */float k=cw(p);if(k>0.){vec2 f=q.xy*(1.+.06*smoothstep(.66,.54,length(d)));r=mix(r,vec3(f,ef(f)),k);}return eO(r,p.x<0.?-1.:1.);}
-  vec3 rimc(vec3 c,vec3 p,float ec){c*=1.-vec3(.74,.8,.82)*(1.-.32*smoothstep(.35,.8,dot(c,vec3(.33))))*(1.-uBk)*smoothstep(.7,.58,el(p))*(1.-ec)*(1.-.85*(p.z>1.5?lm(p):0.));return mix(c,${lin(K.liner)},smoothstep(.66,.55,el(p))*(1.-ec));} // 眼眶的深色：睁眼时才有
+  vec3 rimc(vec3 c,vec3 p,float ec){float lo=p.z>1.5?smoothstep(.06,-.2,eL(p).y):0.; /* 眼圈上深下浅：下眼角外侧也描黑，眼睛就往下耷拉，像在委屈 */c*=1.-(1.-.75*lo)*vec3(.74,.8,.82)*(1.-.32*smoothstep(.35,.8,dot(c,vec3(.33))))*(1.-uBk)*smoothstep(.7,.58,el(p))*(1.-ec)*(1.-.85*(p.z>1.5?lm(p):0.));return mix(c,${lin(K.liner)},smoothstep(.66,.55,el(p))*(1.-ec)*(1.-.55*lo));} // 眼眶的深色：睁眼时才有
   vec3 blush(vec3 c,vec3 p){return mix(c,vec3(.93,.4,.34),uBl*smoothstep(.22,.6,dot(c,vec3(.33)))*smoothstep(.8,.1,length((vec3(abs(p.x),p.yz)-${g3(BLUSH)})*vec3(1.,1.4,.8))));} // 腮红：平时淡淡一点，高兴时更红。只染浅色的毛：灰毛上抹粉色，看着像脏了一块
   vec3 de(vec3 p,vec3 n){vec3 a=df(ey(p)),t=normalize(abs(n.y)<.9?cross(n,vec3(0.,1.,0.)):cross(n,vec3(1.,0.,0.))),b=cross(n,t);return normalize(cross(df(ey(p+t*.03))-a,df(ey(p+b*.03))-a));}\n`;
   // 底下一层皮，颜色压暗：万一毛丝之间漏出缝，看到的是毛根的深色
@@ -233,7 +233,7 @@ const Hamster = (() => {
     #if defined(USE_SHADOWMAP)&&NUM_DIR_LIGHT_SHADOWS>0
     h=receiveShadow?getShadow(directionalShadowMap[0],directionalLightShadows[0].shadowMapSize,directionalLightShadows[0].shadowBias-.004,directionalLightShadows[0].shadowRadius,vDirectionalShadowCoord[0]):1.;
     #endif
-    reflectedLight.directDiffuse+=directionalLights[0].color*diffuseColor.rgb*vec3(1.,.44,.32)*b*h*e*.42;}}
+    reflectedLight.directDiffuse+=directionalLights[0].color*diffuseColor.rgb*vec3(1.,.56,.47)*b*h*e*.26;}}
     #endif`) /* 耳朵薄，太阳在后面时透出一片红：影子往前让一点，不然它会被自己那半毫米厚的背面挡住 */.replace('#include <dithering_fragment>', '#include <dithering_fragment>\ngl_FragColor.rgb+=diffuseColor.rgb*uLift*uLiC*(.55+.45*normalize(normal).y);gl_FragColor.a=.5;');
   }; hide.customProgramCacheKey = () => 'hamhide'; hide.shadowSide = T.FrontSide; // 默认用背光面投影子，肚子离地太近会漏一圈光，在硬地板上看着像浮着；改用受光面，影子就贴着脚
   { const q = new T.Mesh(geo, hide); q.frustumCulled = false; q.receiveShadow = q.castShadow = true; inner.add(q); skin.push(q); }
@@ -262,9 +262,9 @@ const Hamster = (() => {
   const slit = lash(a => .02 - Math.cos(a * 1.45) * .24, .044), arch = lash(a => -.16 + Math.cos(a * 1.4) * .36, .052);
   const sz = (x, y) => { let b = 0, bd = 9; for (let i = 0; i < pos.count; i++) if (pos.getZ(i) > 2.4) { const d = Math.hypot(pos.getX(i) - x, pos.getY(i) - y); if (d < bd) { bd = d; b = pos.getZ(i); } } return b; }, on = (x, y, o = .02) => [x, y, sz(x, y) + o]; // 贴在脸的表面上
   /* 鼻子：上宽下窄的小心形，两个逗号形的鼻孔朝外下方开。以前是一颗光滑的粉色软糖，没有鼻孔，一近看就像塑料 */
-  const NY = MT + .4, nz0 = sz(0, NY), nq = [-1, 1], NK = '#d3a096', nose = mesh([E([0, NY + .045, nz0 - .03], [.225, .125, .17], NK), ...nq.map(s => E([s * .095, NY + .005, nz0 + .015], [.13, .12, .125], NK, { k: .09 })), E([0, NY - .09, nz0 + .03], [.095, .12, .115], NK, { k: .11 }),
+  const NY = MT + .4, nz0 = sz(0, NY), nq = [-1, 1], NK = '#dda3a1', nose = mesh([E([0, NY + .045, nz0 - .03], [.225, .125, .17], NK), ...nq.map(s => E([s * .095, NY + .005, nz0 + .015], [.13, .12, .125], NK, { k: .09 })), E([0, NY - .09, nz0 + .03], [.095, .12, .115], NK, { k: .11 }),
     ...nq.flatMap(s => [E([s * .092, NY - .05, nz0 + .14], [.036, .026, .09], NK, { sub: 1, k: .03, rot: [0, 0, s * .7] }), C([s * .11, NY - .04, nz0 + .14], [s * .2, NY + .012, nz0 + .085], .014, .004, NK, { sub: 1, k: .03 }), E([s * .094, NY - .049, nz0 + .11], [.056, .044, .1], '#3a1012', { sub: 1, paint: 1, k: .05, rot: [0, 0, s * .7] }), C([s * .11, NY - .04, nz0 + .12], [s * .19, NY + .008, nz0 + .08], .026, .012, '#93423f', { sub: 1, paint: 1, k: .06 })])], { s: LITE ? .034 : .024, k: .08 });
-  nose.translate(0, -NY, -nz0 + .02).scale(.62, .62, .62).translate(0, NY + .01, nz0 + .015);
+  nose.translate(0, -NY, -nz0 + .02).scale(.82, .79, .76).translate(0, NY, nz0 + (LITE ? .012 : -.004));
   face(nose, solid({ vertexColors: true, roughness: .42, envMapIntensity: .9 }, 'hgt=vn(vO*70.)*.0007;rgh=vn(vO*40.)*.1;K*=mix(vec3(.86,.68,.68),vec3(1.),smoothstep(' + (nz0 - .03).toFixed(3) + ',' + (nz0 + .09).toFixed(3) + ',vO.z))*mix(vec3(.34,.22,.22),vec3(1.),smoothstep(.6,1.2,length(vec2((abs(vO.x)-.062)/.034,(vO.y-' + (NY - .02).toFixed(3) + ')/.024))));' /* 鼻孔直接涂深：鼻头缩小以后，坑浅得照得进光，不涂就是两个白洞 */), 'nose', 'df0(vec3(position.x*(1.+uNo*2.2),position.y+uNo,position.z))', by(['muz', 1]));
   const EYW = { value: [V3(), V3()] }; const wm = new T.MeshBasicMaterial({ color: 0xfff6e4, transparent: true, opacity: .5, fog: false });
   /* 胡须：细、多、长短不一，从嘴边那块肉上散开长。[根部 x, 根部 y, 梢往外, 梢的高度, 梢往后] */
@@ -289,18 +289,19 @@ const Hamster = (() => {
   const bed = face(sph(1, 0, LL - .01, mS(0, LL) - .5, .27, .1, .36), new T.MeshStandardMaterial({ color: col('#ec8388'), roughness: .5, envMapIntensity: .4 }), 'bed', 'df0(position+vec3(0.,.1,.06)*uYa)', by(['jaw', 1])); // 舌头平躺在下巴里
   const MZ = mS(0, MT - .18), tongue = face((G => { const P = G.attributes.position; for (let i = 0; i < P.count; i++) if (P.getY(i) > MT - .18) P.setY(i, P.getY(i) - .035 * Math.exp(-((P.getX(i) / .045) ** 2))); G.computeVertexNormals(); return G; })(sph(1, 0, MT - .18, MZ - .3, .17, .06, .3)), new T.MeshStandardMaterial({ color: col('#ee8f94'), roughness: .42, envMapIntensity: .6 }), 'tongue', `df0(position+vec3(0.,.21-1.9*pow(max(0.,position.z-${(MZ - .3).toFixed(3)}),2.),.33)*uTo)`, by(['muz', .35], ['jaw', .65])); // 中间有一道沟，伸出来时舌尖往下弯；只在喝水、理毛时伸
 
-  // ---------- 爪子：平时只从毛底下露出一点粉色 ----------
-  /* 真的仓鼠爪子：前脚四根细指头，后脚五根、脚掌细长，指尖有一点点小爪尖；脚背长着白毛（侏儒仓鼠又叫“毛足鼠”），肉色只露在指头和脚掌边上 */
-  const FU = '#edc899', PK = '#eeb2a5', CL = '#e9d3c6', small = { n: LITE ? 1500 : 2600, w: LITE ? .034 : .026, clump: .14, gather: .3, fall: [0, -.35, 1], len: .23, lift, mine: true };
-  const toe = (x, y, z, X1, Z1, r) => [C([x, y, z], [lerp(x, X1, .6), y + .015, lerp(z, Z1, .6)], r, r * .86, PK, { k: .05, fur: 0 }), C([lerp(x, X1, .6), y + .015, lerp(z, Z1, .6)], [X1, y - .035, Z1], r * .86, r * .92, PK, { k: .03, fur: 0 }), C([X1, y - .02, Z1 + r * .5], [X1 * 1.03, y - .065, Z1 + r * 2.1], .026, .008, CL, { k: .015, ck: .03, fur: 0 })];
-  const front = mesh([E([0, .13, .0], [.25, .13, .27], PK, { fur: 0 }), ...toe(-.17, .1, .14, -.27, .4, .072), ...toe(-.06, .1, .2, -.09, .5, .076), ...toe(.06, .1, .2, .09, .5, .076), ...toe(.17, .1, .14, .27, .4, .072), E([0, .21, .0], [.19, .1, .22], FU, { k: .08, ck: .1 }), C([0, .24, -.08], [0, .52, -.24], .19, .19, FU, { k: .14, ck: .2 })], { s: LITE ? .06 : .042, k: .1 });
-  const hind = mesh([E([0, .12, -.18], [.25, .12, .66], PK, { fur: 0 }), E([0, .12, .22], [.29, .11, .24], PK, { k: .12, fur: 0 }), ...toe(-.24, .1, .12, -.36, .4, .066), ...toe(-.14, .1, .32, -.19, .68, .074), ...toe(0, .1, .36, 0, .75, .076), ...toe(.14, .1, .32, .19, .68, .074), ...toe(.24, .1, .12, .36, .4, .066), E([0, .21, -.2], [.2, .1, .5], FU, { k: .08, ck: .1 }), E([0, .26, -.68], [.2, .22, .2], FU, { k: .12, ck: .16 })], { s: LITE ? .065 : .046, k: .1 });
+  // ---------- 爪子 ----------
+  /* 真的仓鼠爪子：前脚四根细指头，后脚五根、脚掌细长，指尖有一点点小爪尖。侏儒仓鼠又叫“毛足鼠”：脚背、指头、脚底全长着白毛，只比身上短、比身上薄。
+     肉色留在毛底下的皮上（TO、SO 里掺的那点 PK），毛缝里透出来一点就够，不能整块露着，不然就成了一双光脚 */
+  const FU = '#edc899', PK = '#eeb2a5', CL = '#e9d3c6', mixC = (a, b, k) => '#' + new T.Color(a).lerp(new T.Color(b), k).getHexString(), TO = mixC(FU, PK, .14), TI = mixC(FU, PK, .32), SO = mixC(FU, PK, .22), small = { n: LITE ? 2600 : 5200, w: LITE ? .03 : .021, clump: .14, gather: .3, fall: [0, -.8, 1] /* 往下多倒一点：毛的旋儿落在脚跟上面、小腿底下，不会在脚跟后面炸成一个绒球 */, len: .23, lift, mine: true };
+  const toe = (x, y, z, X1, Z1, r) => [C([x, y, z], [lerp(x, X1, .6), y + .015, lerp(z, Z1, .6)], r, r * .9, TO, { k: .05, fur: .42 }), C([lerp(x, X1, .6), y + .015, lerp(z, Z1, .6)], [X1, y - .035, Z1], r * .9, r * .94, TI, { k: .03, fur: .32 }), C([X1, y - .02, Z1 + r * .5], [X1 * 1.03, y - .065, Z1 + r * 2.1], .026, .008, CL, { k: .015, ck: .03, fur: 0 })];
+  const front = mesh([E([0, .13, .0], [.25, .13, .27], SO, { fur: .42 }), ...toe(-.17, .1, .12, -.24, .34, .08), ...toe(-.06, .1, .18, -.08, .43, .084), ...toe(.06, .1, .18, .08, .43, .084), ...toe(.17, .1, .12, .24, .34, .08), E([0, .21, .0], [.2, .1, .24], FU, { k: .08, ck: .1 }), C([0, .24, -.08], [0, .52, -.24], .19, .19, FU, { k: .14, ck: .2 })], { s: LITE ? .06 : .042, k: .1 });
+  const hind = mesh([E([0, .12, -.18], [.25, .12, .66], SO, { fur: .5 }), E([0, .12, .22], [.29, .11, .24], SO, { k: .12, fur: .42 }), ...toe(-.24, .1, .12, -.32, .36, .074), ...toe(-.14, .1, .3, -.17, .6, .08), ...toe(0, .1, .34, 0, .66, .082), ...toe(.14, .1, .3, .17, .6, .08), ...toe(.24, .1, .12, .32, .36, .074), E([0, .21, -.18], [.22, .1, .54], FU, { k: .08, ck: .1 }), E([0, .26, -.68], [.2, .22, .2], FU, { k: .12, ck: .16, fur: .7 })], { s: LITE ? .065 : .046, k: .1 });
   const feet = [[-1, 1], [1, 1], [-1, 0], [1, 0]].map(([s, f]) => { const q = furred(f ? front : hind, small); q.userData = { s, f }; inner.add(q); return q; });
 
   // ---------- 摔懵时头顶转的小星星 ----------
   const stars = new T.Group(); { const sh = new T.Shape(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5, r = i % 2 ? .2 : .42; sh[i ? 'lineTo' : 'moveTo'](Math.sin(a) * r, Math.cos(a) * r); } const sg = new T.ExtrudeGeometry(sh, { depth: .06, bevelEnabled: true, bevelThickness: .07, bevelSize: .06, bevelSegments: 2 }).center(), sm = new T.MeshBasicMaterial({ color: new T.Color(1.1, .62, .08), fog: false }); for (let i = 0; i < 3; i++) stars.add(new T.Mesh(sg, sm)); stars.visible = false; g.add(stars); }
   // ---------- 换花色 ----------
-  // 脚和胳膊是另外的模型：粉色的肉垫不变，只把毛的部分从原来的颜色 a 换成 key 指的颜色
+  // 脚和胳膊是另外的模型：皮里那点肉色不变，只把毛的部分从原来的颜色 a 换成 key 指的颜色
   const limbs = [], limb = (o, a, key) => limbs.push({ o, a: col(a), key }), dv = new T.Color(); feet.forEach(q => limb(q, FU, 'paw')); let coat = 'caramel';
   function dye(k) {
     const C = COATS[k] || COATS.caramel; coat = COATS[k] ? k : 'caramel'; U.uAg.value = C.ag; for (let i = 0; i < pos.count; i++) { tint(c0, pos.getX(i), pos.getY(i), pos.getZ(i), nor.getX(i), nor.getY(i), nor.getZ(i), C); cc.setXYZ(i, c0.r, c0.g, c0.b); } cc.needsUpdate = true;
@@ -338,7 +339,7 @@ const Hamster = (() => {
       if (w < .002) return ZERO; const u0 = gp / TAU + lerp(OFF[i][0], OFF[i][1], gal), u = u0 - Math.floor(u0), vx = gw * z0 * SC, vz = gv - gw * x0 * SC, a = am * w / Math.max(se, .5), t = u < D ? 1 - 2 * u / D : 0;
       if (u < D) { const h = ss(.62, 1, u / D) * (f ? .45 : .4 + .22 * gal) * w; return { x: vx * a * t, z: vz * a * t, y: Math.sin(h) * (f ? .3 : .5), rx: h }; } // 踩着：匀速往后；快离地时脚跟先起来
       const v = (u - D) / (1 - D), q = -1 + 2 * (v * v * (3 - 2 * v)) + .16 * Math.sin(Math.PI * v) * v, up = Math.sin(Math.PI * v ** .8); // 抬起来：收着爪子往前甩，落地前脚尖翘一下
-      return { x: vx * a * q, z: vz * a * q, y: (up * ((f ? .42 : .3) + .34 * gal * (f ? 1 : .7)) + (1 - v) ** 2 * (f ? .13 : .2)) * w, rx: (lerp(f ? 1.05 : .75 + .35 * gal /* 后脚蹬完往上一翻，从后面看得见粉色的脚底一闪一闪 */, f ? -.5 : -.32, ss(0, .85, v)) * (1 - ss(.85, 1, v))) * w };
+      return { x: vx * a * q, z: vz * a * q, y: (up * ((f ? .42 : .3) + .34 * gal * (f ? 1 : .7)) + (1 - v) ** 2 * (f ? .13 : .2)) * w, rx: (lerp(f ? 1.05 : .75 + .35 * gal /* 后脚蹬完往上一翻，从后面看得见脚底一闪一闪 */, f ? -.5 : -.32, ss(0, .85, v)) * (1 - ss(.85, 1, v))) * w };
     } };
   }
   // ---------- 骨头 ----------
