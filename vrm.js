@@ -159,7 +159,7 @@ void RE_Skin(const in IncidentLight directLight,const in GeometricContext geomet
     function pose() {
       D[hb.head].copy(D0); follow.forEach(i => D[i].copy(D0)); [hb.leftEye, hb.rightEye].forEach(n => rot(n, q.setFromAxisAngle(AY, ex).multiply(nq.setFromAxisAngle(AX, ey)), a.copy(rest[n]).applyMatrix4(D0))); gleam.forEach(m => m.matrix.multiplyMatrices(D[m.userData.e], m.userData.at));
       const nk = a.copy(rest[hb.neck]).applyMatrix4(D0); hi.copy(h.quaternion).conjugate();
-      if (body && awake) { ci.copy(hi).multiply(body.cq); /* 胸口相对头的朝向 */ J0.set(0, -3.9, -.6).applyQuaternion(body.cq).add(body.N).sub(h.position).applyQuaternion(hi); nq.copy(ci).slerp(Qt(), .5); rot(hb.neck, nq, b.copy(J0).lerp(nk, .35)); rot(hb.upperChest, ci, b.copy(rest[hb.upperChest]).sub(rest[hb.neck]).applyQuaternion(ci).add(J0)); }
+      if (body && awake) { ci.copy(hi).multiply(body.cq); /* 胸口相对头的朝向 */ J0.set(0, -3.9, -.6).applyQuaternion(body.cq).add(body.N).sub(h.position).applyQuaternion(hi); const w = h.low || 0; nq.copy(ci).slerp(Qt(), lerp(.5, .6, w)); rot(hb.neck, nq, b.copy(J0).lerp(nk, .35 * (1 - w))); /* 低头时脖子根留在胸口上，不跟着头往后跑 */ rot(hb.upperChest, ci, b.copy(rest[hb.upperChest]).sub(rest[hb.neck]).applyQuaternion(ci).add(J0)); }
       else { D[hb.neck].copy(D0); D[hb.upperChest].copy(D0); }
       [hb.chest, hb.spine, hb.hips, hb.leftShoulder, hb.rightShoulder, hb.leftUpperArm, hb.rightUpperArm].forEach(n => D[n].copy(D[hb.upperChest]));
       rest.forEach((_, i) => { if (/Bust/.test(d.nodes[i].name)) D[i].copy(D[hb.upperChest]); });
@@ -200,7 +200,7 @@ void RE_Skin(const in IncidentLight directLight,const in GeometricContext geomet
     return { ms, pj, show: v => { ms.forEach(m => m.visible = v); pj.visible = !v; if (!v && lastJ) hem.tick(0, true, D, lastJ, LQ); /* 白天不算衣摆，所以一换上就得先摆好，不然头一帧衣摆还在老地方 */ }, hem, pose({ J, TL, TP, TQ, hdQ, head, dt, cut }) { lastJ = J;
       const at = l => { let j = 0; while (j < TL.length - 2 && l > TL[j + 1]) j++; const t = clamp((l - TL[j]) / (TL[j + 1] - TL[j]), 0, 1.3); P.lerpVectors(TP[j], TP[j + 1], t); Q.copy(TQ[j]).slerp(TQ[j + 1], Math.min(1, t)); };
       spine.forEach(n => { const r = rest[n]; at(NR.y - r.y); set(n, Q, a.set(r.x - NR.x, 0, r.z - NR.z).applyQuaternion(Q).add(P)); });
-      q1.copy(J.cq).slerp(hdQ, .5); set(hb.neck, q1, a.set(0, -3.9, -.6).applyQuaternion(J.cq).add(J.N)); set(hb.head, hdQ, a.copy(OFF).applyQuaternion(hdQ).add(head.position));
+      q1.copy(J.cq).slerp(hdQ, lerp(.5, .6, head.low || 0)); set(hb.neck, q1, a.set(0, -3.9, -.6).applyQuaternion(J.cq).add(J.N)); set(hb.head, hdQ, a.copy(OFF).applyQuaternion(hdQ).add(head.position));
       arm.forEach(([S, U, L, H, s], i) => {
         b.set(s, 0, 0).applyQuaternion(J.cq); a.subVectors(J.el[i], J.sh[i]).normalize(); q1.setFromUnitVectors(b, a); q2.identity().slerp(q1, .3).multiply(J.cq); set(S, q2, t0.set(rest[S].x - NR.x, rest[S].y - NR.y, rest[S].z - NR.z).applyQuaternion(J.cq).add(J.N).clone()); q1.multiply(J.cq); set(U, q1, J.sh[i]);
         b.set(s, 0, 0).applyQuaternion(q1); a.subVectors(J.wr[i], J.el[i]).normalize(); q2.setFromUnitVectors(b, a).multiply(q1); set(L, q2, J.el[i]); set(H, q2, J.wr[i]); fing.forEach(([n, l]) => l === i && D[n].copy(D[H]));

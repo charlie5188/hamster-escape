@@ -5,7 +5,7 @@
 来源：https://huggingface.co/datasets/gbionics/cmu-fbx（CMU 数据的 FBX 版），原始数据 http://mocap.cs.cmu.edu 。可以用在商业产品里，不能单独转卖数据。
 
 录像里的人和她身材不一样，所以不存骨头的角度，只存“比自然站着时变了多少”，再按腿长换算到她身上。
-这里会把 moves.json 整个重写，跑完要再跑一次 pack-kneel.py，不然跪下、站起来的动作会丢。
+这里会把 moves.json 整个重写，跑完要再跑一次 pack-kneel.py 和 pack-walk.py，不然跪下、站起来和夜里的两种走法会丢。
 加新动作：在最后的 clips 里加一段。一直循环的照 walk / idle 写，有头有尾的用 prog(名字, [(文件, 第几帧开始, 第几帧结束)])。
 """
 import bpy, glob, json, os, sys
