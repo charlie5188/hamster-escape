@@ -24,8 +24,8 @@ const Reel = (() => {
   // 每 0.1 秒记一笔。a：那一帧仓鼠的全部姿势；v：这一刻有多好看
   function rec(dt, a, live) {
     top = Math.max(top, S.cheeks); if (!live) { acc = 0; return; } if ((acc += dt) < 1 / HZ) return; acc %= 1 / HZ;
-    const w = S.tow?.q, room = S.zone === 'room', mv = P.speed > 2 || S.climb || S.hang;
-    log.push({ t: S.night, a: { ...a, warp: false, eye: 0 }, w, wp: w && [w.x, w.y, w.z, w.a, w.up], p: [a.x, a.y, a.z], v: (w ? 4 : 0) + (S.jam || S.squeeze ? 4 : 0) + (S.climb || S.hang ? 1.6 : 0) + (S.stuff ? 1.5 : 0) + (S.wheel ? .5 : 0) + (room ? mv ? 1.2 : .5 : 0) + (room ? Math.min(2, S.cheeks / 5) : 0) });
+    const w = S.fly?.q || S.cup?.q || S.tow?.q || S.wind?.q || Loose.list.find(q => q.car && q.live) /* 自己跑着的小车也要拍到 */, room = S.zone === 'room', mv = P.speed > 2 || S.climb || S.hang;
+    log.push({ t: S.night, a: { ...a, warp: false, eye: 0 }, m: !!S.memo /* 背上贴着便利贴 */, w, wp: w && [w.x, w.y, w.z, w.a, w.up, w.bank || 0], c: w && w.car ? S.cargo.filter(k => !Loose.of(k)).join() : '' /* 车斗里装着什么 */, p: [a.x, a.y, a.z], v: (w ? 4 : 0) + (S.jam || S.squeeze ? 4 : 0) + (S.climb || S.hang ? 1.6 : 0) + (S.stuff ? 1.5 : 0) + (S.wheel ? .5 : 0) + (room ? mv ? 1.2 : .5 : 0) + (room ? Math.min(2, S.cheeks / 5) : 0) });
   }
   // 摄像头看得见 p 吗：别朝着床，别太近太远，中间没东西挡着
   function sees(p, bed) { // bed：连床那边也算。镜头可以转过去看，但那边拍到的不进录像
@@ -44,21 +44,21 @@ const Reel = (() => {
   const NUM = ['x', 'y', 'z', 'speed', 'step', 'cheeks', 'flat', 'rear', 'tilt', 'pitch', 'look', 'reach', 'strain', 'fear', 'spin', 'held', 'dig'];
   function pose(u) { // u：第几笔（带小数）
     const i = Math.min(u | 0, q.seg.length - 1), A = q.seg[i], B = q.seg[Math.min(i + 1, q.seg.length - 1)], k = cl(u - i), o = { ...A.a }; for (const n of NUM) if (typeof A.a[n] === 'number' && typeof B.a[n] === 'number') o[n] = mix(A.a[n], B.a[n], k); const d = B.a.yaw - A.a.yaw; o.yaw = A.a.yaw + Math.atan2(Math.sin(d), Math.cos(d)) * k;
-    if (A.w && B.w) Loose.put(A.w, A.wp.map((v, n) => n === 3 ? v + Math.atan2(Math.sin(B.wp[3] - v), Math.cos(B.wp[3] - v)) * k : mix(v, B.wp[n], k))); return [o, A];
+    if (A.w && A.w === B.w) Loose.put(A.w, A.wp.map((v, n) => n === 3 ? v + Math.atan2(Math.sin(B.wp[3] - v), Math.cos(B.wp[3] - v)) * k : mix(v, B.wp[n], k))); if (A.w?.car && Room.truck.key !== A.c) Room.truck.show(A.c ? A.c.split(',') : []); return [o, A];
   }
   const was = () => [person.visible, World.sleeper.visible, World.torch.position.toArray(), World.torch.angle];
   function open() { on = true; person.visible = body.g.visible = false; Shell.hide(); beam.visible = Room.petcam.g.visible = false; World.setNight(true); World.setLamp(0); document.body.classList.remove('shut'); $('hud').hidden = true; cv.hidden = false; g.globalCompositeOperation = 'source-over'; g.fillStyle = '#000'; g.fillRect(0, 0, cv.width, cv.height); }
   // 播。返回 false：今晚没什么可看的
   function play(done) {
     const b = pick(); if (!b) { clear(); return false; }
-    const seg = log.slice(b.i, b.j), c = EYE(), tows = [...new Set(seg.map(s => s.w).filter(Boolean))], pos = new T.Vector3(...c), aim = new T.Vector3(...seg[0].p); q = { t: 0, seg, pos, aim, len: (seg.length - 1) / HZ, fov: 40, did: {}, done, tows: tows.map(w => [w, [w.x, w.y, w.z, w.a, w.up]]), was: was(), big: top, no: S.day, clock: TIMES[(S.day - 1) % 4], tick: 0, name: null }; clear();
+    const seg = log.slice(b.i, b.j), c = EYE(), tows = [...new Set(seg.map(s => s.w).filter(Boolean))], pos = new T.Vector3(...c), aim = new T.Vector3(...seg[0].p); q = { t: 0, seg, pos, aim, len: (seg.length - 1) / HZ, fov: 40, did: {}, done, tows: tows.map(w => [w, [w.x, w.y, w.z, w.a, w.up, w.bank || 0]]), was: was(), big: top, no: S.day, clock: TIMES[(S.day - 1) % 4], tick: 0, name: null }; clear();
 open(); A.click(); return true;
   }
   const at = (n, t) => q.t >= t && !q.did[n] && (q.did[n] = true);
   function view(dt) { // 代替游戏平时那套镜头
     if (q.tape) return tapeView(dt); q.t += dt; const t = q.t, L = q.len, f = t - L - .5, tor = World.torch; let a, s; const wide = innerWidth > innerHeight;
     if (f < 0) {
-      [a, s] = pose(Math.max(0, t - .5) * HZ); a.warp = at('w', 0); q.name = s.w ? s.w.name : null; const h = new T.Vector3(a.x, a.y + 2.5, a.z), d = h.distanceTo(q.pos); q.aim.lerp(h, q.t < .1 ? 1 : 1 - Math.exp(-dt * 2.2)); // 跟得慢半拍，像真的自动跟踪
+      [a, s] = pose(Math.max(0, t - .5) * HZ); a.warp = at('w', 0); q.name = s.w && Math.hypot(s.wp[0] - a.x, s.wp[2] - a.z) < 22 /* 小车冲出画面了就别再念它的名字 */ ? s.w.name : null; q.load = !!s.c; q.m = s.m; const h = new T.Vector3(a.x, a.y + 2.5, a.z), d = h.distanceTo(q.pos); q.aim.lerp(h, q.t < .1 ? 1 : 1 - Math.exp(-dt * 2.2)); // 跟得慢半拍，像真的自动跟踪
       const fv = cl(2 * Math.atan(11.5 / d) * 180 / Math.PI, 12, 62); q.fov = q.t < .1 ? fv : mix(q.fov, fv, 1 - Math.exp(-dt * .9)); cam.position.copy(q.pos); cam.fov = q.fov * (wide ? 1 : 1.35); cam.lookAt(q.aim); q.last = a;
     } else { // 补拍：镜头放平，脸从纸箱边上冒上来，左右嗅嗅，贴上来
       const dir = q.dir ||= new T.Vector3(q.aim.x - q.pos.x, 0, q.aim.z - q.pos.z).normalize(), up = ez(f / .55), near = ez((f - 1.5) / .3), D = mix(12.4, 9.2, near), big = Math.max(.5, face(q.big)) + (q.big > 6 ? .12 : 0), sn = calm ? 0 : Math.sin(f * 2.6) * .55 * (1 - near); if (at('f', L + .5)) A.squeak(.5, .4); if (at('b', L + 2.2)) { A.knock(); Hamster.bump(4); } if (at('n1', L + 1) || at('n2', L + 1.6)) A.sniff?.();
@@ -106,7 +106,7 @@ open(); A.click(); return true;
   // 识别框：跟着仓鼠走。识别的字是一本正经地认错
   function box(w, h, u, f) {
     if (q.t < .9 || f > 0 && f < .75) return; const v = new T.Vector3(q.a.x, q.a.y + (f > 0 ? 4.9 : 2.6), q.a.z), d = v.distanceTo(cam.position); v.project(cam); const r = (f > 0 ? 4 : 5.4) / d / Math.tan(cam.fov * Math.PI / 360) * h / 2, x = cl((v.x + 1) / 2 * w, r * .4, w - r * .4), y = (1 - v.y) / 2 * h, a = r * .34, X = r * (f > 0 ? 1.1 + .3 * face(q.big) : 1.15);
-    frame(w, h, u, x, y, X, r, f > 0 ? q.big > 6 ? tr('脸太大，无法识别') : tr('识别到人脸 97%') : q.name ? tr('{0}自己在动？', tr(q.name)) : tr('检测到移动'));
+    frame(w, h, u, x, y, X, r, f > 0 ? q.big > 6 ? tr('脸太大，无法识别') : tr('识别到人脸 97%') : q.name ? tr(q.load ? '{0}在运粮？' : '{0}自己在动？', tr(q.name)) : tr('检测到移动'));
   }
   function frame(w, h, u, x, y, X, r, l) {
     const a = r * .34; g.strokeStyle = '#d6ff6a'; g.lineWidth = 2.6 * u; g.beginPath(); for (const [i, j] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { g.moveTo(x + i * X, y + j * (r - a)); g.lineTo(x + i * X, y + j * r); g.lineTo(x + i * (X - a), y + j * r); } g.stroke(); lab(w, u, x, Math.max(y - r - 16 * u, (q.tape ? 22 : 92) * u), l);
@@ -139,5 +139,5 @@ open(); A.click(); return true;
     if (!on) return; on = false; still = null; const [pv, sv, tp, ta] = q.was, d = q.done, fin = !!q.tape; if (q.shot) keep(q.no, q.clock, q.shot); q.tows.forEach(([w, v]) => Loose.put(w, v)); person.visible = false; Room.petcam.g.visible = true; World.sleeper.visible = sv; const tor = World.torch; tor.intensity = 0; tor.angle = ta; tor.position.fromArray(tp); g.globalCompositeOperation = 'source-over'; g.fillStyle = '#120e1b'; g.fillRect(0, 0, cv.width, cv.height); q = null; d(); setTimeout(() => { if (!on) { cv.hidden = true; $('hud').hidden = fin; } }, 900);
   }
   for (const e of ['pointerdown', 'keydown']) addEventListener(e, v => { if (!on || q.tape?.[q.i]?.hold || q.t < (q.tape ? .35 : .8) || v.repeat || v.metaKey || v.ctrlKey) return; v.stopPropagation(); if (v.code !== 'Tab') v.preventDefault(); q.tape ? next() : stop(); }, true);
-  return { use(o) { ({ S, P, cam, ren, person, body, beam, face, tr, $, A } = o); }, rec, play, tape, view, draw, clear, stop, keep, get clips() { return clips; }, trim(n) { clips = clips.filter(c => c.no < n); } /* 重新开一局，旧的那几段就不算了；真存盘要等新的第一段 */, get on() { return on; }, get log() { return log; }, get q() { return q; }, pick, sees, hide() { on = false; still = null; Room.petcam.g.visible = true; if (q?.tape) { q.tape[q.i]?.off?.(); World.torch.intensity = 0; World.torch.angle = q.was[3]; World.torch.position.fromArray(q.was[2]); } q = null; cv.hidden = true; clear(); } };
+  return { use(o) { ({ S, P, cam, ren, person, body, beam, face, tr, $, A } = o); }, rec, play, tape, view, draw, clear, stop, keep, get clips() { return clips; }, trim(n) { clips = clips.filter(c => c.no < n); } /* 重新开一局，旧的那几段就不算了；真存盘要等新的第一段 */, get on() { return on; }, get memo() { return !!q?.m; }, get log() { return log; }, get q() { return q; }, pick, sees, hide() { on = false; still = null; Room.petcam.g.visible = true; if (q?.tape) { q.tape[q.i]?.off?.(); World.torch.intensity = 0; World.torch.angle = q.was[3]; World.torch.position.fromArray(q.was[2]); } q = null; cv.hidden = true; clear(); } };
 })();

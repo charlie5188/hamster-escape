@@ -4,6 +4,45 @@
    口吻：仓鼠自言自语，短、嘴硬。日语不写「私」，主人叫「あの人」；卡片和说明里叫「飼い主」。英语里主人是 she。 */
 const Lang = (() => {
   const ROWS = [
+    // ---- 玩具：小车、纸飞机、便利贴、闹钟、抱枕 ----
+    ['发条小车', '發條小車', 'ゼンマイの車', 'wind-up truck'], ['按住，拧紧发条小车', '按住，轉緊發條小車', '長押しで、車のゼンマイを巻く', 'Hold to wind up the truck'], ['松手就冲', '放開就衝', '離すと走りだす', 'Let go and it’s off'],
+    ['跑得比我还快。', '跑得比我還快。', 'こっちより速いじゃん。', 'It’s faster than me.'],
+    ['纸飞机', '紙飛機', '紙飛行機', 'paper plane'], ['坐上纸飞机', '坐上紙飛機', '紙飛行機に乗る', 'Climb on the paper plane'], ['飞——！', '飛——！', 'とんだー！', 'Wheee—!'],
+    ['直接到家。……以后都这么走。', '直接到家。……以後都這麼走。', 'おうちに直行。……これからは毎回これで。', 'Straight home. …This is how I travel now.'],
+    ['撞上了。……塞太多，飞不高。', '撞上了。……塞太多，飛不高。', 'ぶつかった。……つめこみすぎて、高く飛べない。', 'Bonk. …Too much in my cheeks to stay up.'],
+    ['撞上了。……该拐弯的。', '撞上了。……該轉彎的。', 'ぶつかった。……曲がればよかった。', 'Bonk. …Should’ve turned.'],
+    ['……再来一次。', '……再來一次。', '……もう一回。', '…Again.'],
+    ['……粘住了。甩不掉。', '……黏住了。甩不掉。', '……くっついた。とれない。', '…It’s stuck to me. Won’t shake off.'],
+    ['光停了一下，又走了。……我是一张便利贴。', '光停了一下，又走了。……我是一張便利貼。', '光が止まって、また行った。……ふせんのふり、成功。', 'The light stopped, then moved on. …I’m a sticky note.'],
+    ['趴平，装成便利贴', '趴平，裝成便利貼', 'ぺたんこになって、ふせんのふり', 'Lie flat and be a sticky note'], ['像张便利贴', '像張便利貼', 'ふせんみたい', 'Sticky note'],
+    ['每天早上叫醒她的，就是这个小盒子。……按掉会怎样？', '每天早上叫醒她的，就是這個小盒子。……按掉會怎樣？', '毎朝あの人を起こすのは、この箱。……止めたら、どうなる？', 'This little box wakes her up every morning. …What if I turn it off?'],
+    ['按掉闹钟', '按掉鬧鐘', '目覚ましを止める', 'Turn off the alarm'], ['嘀。……明天她起不来了。', '嗶。……明天她起不來了。', 'ピッ。……あしたは寝坊だね。', 'Beep. …She’s sleeping in tomorrow.'],
+    ['闹钟没响，她睡过头了。……不是我。', '鬧鐘沒響，她睡過頭了。……不是我。', '目覚ましが鳴らなくて、寝坊したらしい。……知らないよ。', 'Her alarm didn’t go off, so she overslept. …Wasn’t me.'],
+    ['……弹起来了。再高点！', '……彈起來了。再高一點！', '……はねた。もっと高く！', '…It’s bouncy. Higher!'],
+    ['光去照那边了。……我在这儿呢。', '光去照那邊了。……我在這裡呢。', '光があっちに行った。……ここだよ。', 'The light went over there. …I’m right here.'],
+    ['她折了只纸飞机，摆在桌角。……正对着我家。', '她摺了一架紙飛機，擺在桌角。……正對著我家。', '机のかどに紙飛行機がある。……うちのほうを向いてる。', 'She left a paper plane on the corner of the desk. …It’s pointing right at my house.'],
+    ['哪儿响，她就往哪儿照。……那我可以挑地方。', '哪裡響，她就往哪裡照。……那我可以挑地方。', '音がしたほうを照らすんだよね。……じゃあ、場所はこっちで選べる。', 'She points the light wherever the noise is. …So I get to pick where.'],
+    ['弄响别的东西，把手电引开', '弄響別的東西，把手電筒引開', '物音を立てて、ライトをそらす', 'Make a noise elsewhere to draw her flashlight away'], ['骑着纸飞机飞回笼顶', '騎著紙飛機飛回籠頂', '紙飛行機でケージの上まで帰る', 'Fly the paper plane back to the top of the cage'],
+    ['装成一张便利贴，骗过手电', '裝成一張便利貼，騙過手電筒', 'ふせんのふりで、ライトをやりすごす', 'Fool her flashlight as a sticky note'], ['按掉她的闹钟', '按掉她的鬧鐘', 'あの人の目覚ましを止める', 'Turn off her alarm clock'],
+    // ---- 小车运粮 ----
+    ['都倒进车斗', '都倒進車斗', '荷台にぜんぶ出す', 'Empty my cheeks into it'], ['从车斗里拿', '從車斗裡拿', '荷台からほおばる', 'Take food from it'], ['拿', '拿', 'とる', 'Take'],
+    ['放这儿。……脸轻多了。', '放這兒。……臉輕多了。', 'ここに置こう。……ほっぺが軽い。', 'In it goes. …My face feels lighter already.'],
+    ['装不下了。……再放要掉出来。', '裝不下了。……再放要掉出來。', 'もういっぱい。……これ以上はこぼれる。', 'It’s full. …Any more would fall off.'],
+    ['撒了一地。……她没听见吧？', '撒了一地。……她沒聽見吧？', '床にばらまいちゃった。……聞こえてないよね？', 'It went everywhere. …She didn’t hear that, did she?'],
+    ['撞在软的上面。……一颗没掉。', '撞在軟的上面。……一顆沒掉。', 'やわらかいものに当たった。……ひとつも落ちてない。', 'It hit something soft. …Didn’t lose a single one.'],
+    ['到家门口了。……剩下的，自己搬上去。', '到家門口了。……剩下的，自己搬上去。', '家の前まで来た。……あとは自分で運ぶ。', 'Made it to my front door. …I’ll carry it up from here.'],
+    ['用小车把吃的运到家门口', '用小車把吃的運到家門口', '車で食べものを家の前まで運ぶ', 'Truck food all the way home'],
+    ['那辆小车后面有个斗。……能装不少吃的吧？', '那輛小車後面有個斗。……能裝不少吃的吧？', 'あの車、うしろに荷台がある。……食べもの、たくさん積めそう。', 'That toy truck has a bed in the back. …Bet it holds a lot of food.'],
+    ['她往小车里看了一眼，笑了。……没拿走。', '她往小車裡看了一眼，笑了。……沒拿走。', 'あの人が車をのぞいて、笑った。……持っていかなかった。', 'She peeked into the truck and smiled. …She left it all there.'],
+    ['{0}在运粮？', '{0}在運糧？', '{0}が食べものを運んでいます？', 'Is the {0} hauling food?'],
+    // ---- 泡面杯 ----
+    ['泡面杯', '泡麵杯', 'カップ麺の容器', 'noodle cup'], ['钻进泡面杯', '鑽進泡麵杯', 'カップにもぐりこむ', 'Crawl under the cup'], ['钻出来', '鑽出來', '外に出る', 'Crawl out'],
+    ['……一股泡面味。能顶着走。', '……一股泡麵味。能頂著走。', '……ラーメンのにおい。このまま歩ける。', '…Smells like noodles. I can walk with it on.'],
+    ['光来了就别动。……杯子不会走路。', '光來了就別動。……杯子不會走路。', '光が来たら、とまる。……カップは歩かないから。', 'Freeze when the light comes. …Cups don’t walk.'],
+    ['……她在盯着看。别动。', '……她在盯著看。別動。', '……じっと見てる。動かない、動かない。', '…She’s staring. Don’t move.'],
+    ['光走了。……我只是个杯子。', '光走了。……我只是個杯子。', '光が行った。……ただのカップだよ。', 'The light’s gone. …Just a cup.'],
+    ['像个杯子', '像個杯子', 'カップみたい', 'Just a cup'], ['顶着泡面杯，从她眼皮底下走过去', '頂著泡麵杯，從她眼皮底下走過去', 'カップをかぶって、目の前を通りぬける', 'Sneak past her under a noodle cup'],
+    ['她吃完的泡面杯，倒扣在地上。……我钻得进去。', '她吃完的泡麵杯，倒扣在地上。……我鑽得進去。', '食べおわったカップ麺が、床にふせてある。……入れそう。', 'Her empty noodle cup is upside down on the floor. …I’d fit in there.'],
     // ---- 吱一声；早上看她吃瘪；入夜的坏主意 ----
     ['叫一声', '叫一聲', '鳴く', 'Squeak'], ['吱', '吱', 'キュッ', 'Eep'], ['叫一声，把手电骗到别处', '叫一聲，把手電筒騙到別處', '鳴き声で、ライトをよそへ向けさせる', 'Squeak to send her flashlight the wrong way'],
     ['唔。……嘴里塞着东西，叫不出来。', '唔。……嘴裡塞著東西，叫不出來。', 'むぐ。……口がいっぱいで、声が出ない。', 'Mmf. …My mouth’s too full to squeak.'],
@@ -357,7 +396,7 @@ const Lang = (() => {
   ];
   // 印在模型上的字。和上面分开：同一个词，印在包装上和说出来不是一种写法
   const SIGNS = {
-    fragile: ['易碎', '易碎品', 'ワレモノ', 'FRAGILE'], password: ['请输入密码', '請輸入密碼', 'パスワードを入力', 'Enter password'], todo: ['待办', '待辦事項', 'やること', 'To do'], nuts: ['坚果', '堅果', 'ナッツ', 'NUTS'],
+    noodle: ['泡面', '泡麵', 'ラーメン', 'NOODLES'], memo: ['喂仓鼠！', '餵倉鼠！', 'エサ！', 'FEED HAM!'], fragile: ['易碎', '易碎品', 'ワレモノ', 'FRAGILE'], password: ['请输入密码', '請輸入密碼', 'パスワードを入力', 'Enter password'], todo: ['待办', '待辦事項', 'やること', 'To do'], nuts: ['坚果', '堅果', 'ナッツ', 'NUTS'],
     book: ['仓鼠饲养入门', '倉鼠飼養入門', 'はじめてのハムスター', 'Your First Hamster'], slow: ['从旁边，慢慢来', '從旁邊，慢慢來', '横から、ゆっくり', 'From the side, slowly'], worms: ['面包虫干', '麵包蟲乾', 'ミルワーム', 'MEALWORMS'], treat: ['仓鼠零食', '倉鼠零食', 'ハムスターのおやつ', 'HAMSTER TREATS'],
   };
   const IDS = ['zh', 'tw', 'ja', 'en'], HTML = { zh: 'zh-CN', tw: 'zh-TW', ja: 'ja', en: 'en' }, D = new Map(ROWS.map(r => [r[0], r])), subs = [], signs = [];
