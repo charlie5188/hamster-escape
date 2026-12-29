@@ -176,7 +176,7 @@ body.tp:not(.touch) #low{bottom:max(3.5%,22px)}body.tp:not(.touch) #acts{positio
 .touch.tp #low{bottom:49%}
 @media(orientation:portrait){.touch.tp.gaze #low{bottom:auto;top:116px}} /* 抬头看她：字别盖住她的脸 */
 #pad button{padding:0;white-space:nowrap;position:fixed;border-radius:50%;background:#fff3dc2e;border:2px solid #fff3dcaa;display:grid;place-items:center;touch-action:none;font-size:16px;font-weight:600;text-shadow:0 1px 4px #0009}
-#bAct{right:22px;bottom:34px;width:84px;height:84px}#bStand{right:118px;bottom:26px;width:62px;height:62px}#bSpit{right:30px;bottom:130px;width:62px;height:62px}#bFlat{right:104px;bottom:100px;width:62px;height:62px}#bView{right:14px;top:max(64px,calc(env(safe-area-inset-top) + 52px));width:44px;height:44px;border:0!important;border-radius:12px!important;background:#1d163099!important;font-size:13px!important}
+#bAct{right:22px;bottom:34px;width:84px;height:84px}#bStand{right:118px;bottom:26px;width:62px;height:62px}#bSpit{right:30px;bottom:130px;width:62px;height:62px}#bFlat{right:104px;bottom:100px;width:62px;height:62px}#bSq{right:190px;bottom:62px;width:52px;height:52px}#bView{right:14px;top:max(64px,calc(env(safe-area-inset-top) + 52px));width:44px;height:44px;border:0!important;border-radius:12px!important;background:#1d163099!important;font-size:13px!important}
 /* 暂停：只给触屏，电脑上按 Esc。玩的时候语言菜单收起来，正好用它空出的位置；闭眼过场时停不下来，就先不显示 */
 #pad #bPause{right:66px;top:max(12px,env(safe-area-inset-top));width:44px;height:44px;border:0;border-radius:12px;background:#1d163099}#bPause svg{width:22px;height:22px}.shut #bPause{display:none}
 #pad button,#top,#acts,#seeds{transition:opacity .3s}:is(.cut,.shut) :is(#pad button:not(#bPause):not(#bView),#top,#acts,#seeds){opacity:0!important;pointer-events:none}
@@ -211,7 +211,7 @@ body.tp:not(.touch) #low{bottom:max(3.5%,22px)}body.tp:not(.touch) #acts{positio
 <div id="card"><h2 id="cardH"></h2><p id="cardP"></p></div>
 
 <div id="pad"><div id="stick" hidden><i></i></div>
-  <button id="bStand" data-ta data-t aria-label="跳，按住站起来">跳</button><button id="bFlat" data-t>趴平</button><button id="bView" data-t aria-pressed="false">视角</button><button id="bSpit" data-t hidden>吐</button><button id="bAct" data-t>动手</button><button id="bPause" data-ta aria-label="暂停"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M8.500 6v12M15.500 6v12"/></svg></button></div>
+  <button id="bStand" data-ta data-t aria-label="跳，按住站起来">跳</button><button id="bFlat" data-t>趴平</button><button id="bView" data-t aria-pressed="false">视角</button><button id="bSpit" data-t hidden>吐</button><button id="bSq" data-t data-ta aria-label="叫一声">吱</button><button id="bAct" data-t>动手</button><button id="bPause" data-ta aria-label="暂停"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M8.500 6v12M15.500 6v12"/></svg></button></div>
 
 <section class="panel" id="title">
   <h1 data-t>仓鼠越狱模拟器</h1>
@@ -221,7 +221,7 @@ body.tp:not(.touch) #low{bottom:max(3.5%,22px)}body.tp:not(.touch) #acts{positio
   <div class="coat"><div id="coats" role="radiogroup" data-ta aria-label="花色"></div><b id="coatN"></b></div>
   <div class="two"><button class="go" id="play" disabled><i class="fill"></i><span data-t>正在铺木屑…</span></button><button id="fresh" data-t hidden>从第 1 天重新开始</button><button class="lk logB" id="logT" hidden></button></div>
   <div class="bar">
-    <div class="mini"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><i data-t>走</i></span><span><kbd data-t>鼠标</kbd><i data-t>看</i></span><span><kbd>Shift</kbd><i data-t>跑</i></span><span><kbd data-t>空格</kbd><i data-t>跳</i></span><span><kbd>E</kbd><i data-t>动手</i></span><span><kbd>Esc</kbd><i data-t>暂停</i></span></div>
+    <div class="mini"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><i data-t>走</i></span><span><kbd data-t>鼠标</kbd><i data-t>看</i></span><span><kbd>Shift</kbd><i data-t>跑</i></span><span><kbd data-t>空格</kbd><i data-t>跳</i></span><span><kbd>E</kbd><i data-t>动手</i></span><span><kbd>F</kbd><i data-t>叫一声</i></span><span><kbd>Esc</kbd><i data-t>暂停</i></span></div>
     <button class="sw" role="switch" aria-checked="false"><i></i><span data-t>像真仓鼠一样分不清红色</span></button>
     <p class="touchonly pre" data-t>左半屏拖动走路，推到底是跑；右半屏拖动看四周。
 “跳”按住不放，是站起来张望。</p>
@@ -237,6 +237,7 @@ body.tp:not(.touch) #low{bottom:max(3.5%,22px)}body.tp:not(.touch) #acts{positio
     <span><kbd>Shift</kbd></span><span data-t>跑</span>
     <span><kbd data-t>空格</kbd></span><span data-t>跳，按住是站起来张望</span>
     <span><kbd>C</kbd></span><span data-t>趴平躲手电；钻进裤腿、拖鞋更安全</span>
+    <span><kbd>F</kbd></span><span data-t>叫一声</span>
     <span><kbd>Q</kbd></span><span data-t>吐出一样</span>
   </div>
   <div class="row"><button class="sw" role="switch" aria-checked="false"><i></i><span data-t>像真仓鼠一样分不清红色</span></button><div class="turn"><span data-t>画质</span><div class="seg spd look" role="group" data-ta aria-label="画质"><button data-g="" data-t aria-pressed="true">自动</button><button data-g="0" data-t aria-pressed="false">高</button><button data-g="1" data-t="中 " aria-pressed="false">中</button><button data-g="2" data-t aria-pressed="false">低</button></div></div></div></section>

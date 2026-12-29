@@ -25,6 +25,7 @@ To link to a specific language, add `?lang=en`, `?lang=ja`, `?lang=zh` or `?lang
 | Shift | Run |
 | Space | Jump, or climb out through the roof hatch. Hold to stand and look around |
 | C | Lie flat to dodge the flashlight |
+| F | Squeak. By day, your human answers. At night, it wakes them, or draws the flashlight away from you |
 | Q | Spit one item out |
 | Esc | Pause |
 
